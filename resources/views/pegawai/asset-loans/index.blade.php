@@ -81,7 +81,7 @@
                         <td><span class="code-tag" data-convert="full">{{ $l->loan_number }}</span></td>
                         <td><div class="cell-main" style="min-width:180px"><span class="cell-title">{{ $asset }}</span></div></td>
                         <td style="white-space:nowrap" data-convert="digit">{{ $date }}</td>
-                        <td><span class="badge {{ $badgeOf($l->status) }}"><span class="dot"></span><span data-translate>{{ $label }}</span></span></td>
+                        <td><span class="badge {{ $badgeOf($l->status) }}"><span class="dot"></span><span data-translate>{{ $label }}</span></span>@include('partials.rejection-reason', ['item' => $l])</td>
                     </tr>
                 @endforeach
             </tbody>

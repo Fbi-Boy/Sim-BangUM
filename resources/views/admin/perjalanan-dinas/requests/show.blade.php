@@ -38,7 +38,7 @@
             <h2>Detail Pengajuan Perjalanan Dinas</h2>
             <p>Periksa kelengkapan informasi sebelum mengambil keputusan.</p>
         </div>
-        <span class="td-status">{{ ucfirst(str_replace('_', ' ', $travelRequest->status ?? 'Menunggu')) }}</span>
+        <span class="td-status">{{ ['submitted' => 'Diajukan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan', 'completed' => 'Selesai'][$travelRequest->status] ?? Str::headline($travelRequest->status) }}</span>
     </div>
 
     <div class="td-card">
@@ -68,7 +68,7 @@
         @if($travelRequest->participants && $travelRequest->participants->count())
             <div class="td-participants">
                 @foreach($travelRequest->participants as $participant)
-                    <span class="td-person">{{ $participant->name ?? $participant->user->name ?? '-' }}</span>
+                    <span class="td-person">{{ $participant->participant_name ?? '-' }}</span>
                 @endforeach
             </div>
         @else
@@ -76,32 +76,15 @@
         @endif
     </div>
 
-    @if(($travelRequest->status ?? '') === 'pending')
-        <div class="td-actions">
-            <div class="td-action">
-                <h3>Setujui pengajuan</h3>
-                <p>Pastikan tujuan, waktu, dan keperluan perjalanan telah sesuai.</p>
-                <form method="POST" action="{{ route('admin.perjalanan-dinas.requests.approve', $travelRequest) }}" onsubmit="return confirm('Setujui pengajuan perjalanan dinas ini?')">
-                    @csrf
-                    <button type="submit" class="td-btn td-approve">✓ Setujui Pengajuan</button>
-                </form>
-            </div>
-
-            <div class="td-action">
-                <h3>Tolak pengajuan</h3>
-                <p>Berikan alasan yang jelas agar pemohon memahami keputusan.</p>
-                <form method="POST" action="{{ route('admin.perjalanan-dinas.requests.reject', $travelRequest) }}" onsubmit="return confirm('Yakin ingin menolak pengajuan ini?')">
-                    @csrf
-                    <textarea class="td-input" name="rejection_reason" rows="3" required placeholder="Tuliskan alasan penolakan...">{{ old('rejection_reason') }}</textarea>
-                    @error('rejection_reason')<small style="color:#dc6464;display:block;margin:-6px 0 10px;">{{ $message }}</small>@enderror
-                    <button type="submit" class="td-btn td-reject">Tolak Pengajuan</button>
-                </form>
-            </div>
+    @if($travelRequest->status === 'submitted')
+        <div class="td-card">
+            <h3>Keputusan pengajuan</h3>
+            <p style="font-size:12px;color:var(--text-muted);margin:0;">Menunggu persetujuan pejabat.</p>
         </div>
     @else
         <div class="td-card">
             <h3>Keputusan pengajuan</h3>
-            <p style="font-size:12px;color:var(--text-muted);margin:0;">Pengajuan ini sudah diproses dengan status <strong>{{ ucfirst(str_replace('_', ' ', $travelRequest->status)) }}</strong>.</p>
+            <p style="font-size:12px;color:var(--text-muted);margin:0;">Pengajuan ini sudah diproses dengan status <strong>{{ ['submitted' => 'Diajukan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan', 'completed' => 'Selesai'][$travelRequest->status] ?? Str::headline($travelRequest->status) }}</strong>.</p>
             @if($travelRequest->rejection_reason ?? false)
                 <div class="td-description" style="margin-top:12px;">{{ $travelRequest->rejection_reason }}</div>
             @endif

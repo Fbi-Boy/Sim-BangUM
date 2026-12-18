@@ -12,12 +12,14 @@ class AssetLoanRequestController extends Controller
     public function index()
     {
         $loans = AssetLoan::with('asset')->where('requester_user_id', auth()->id())->latest()->paginate(15);
+
         return view('pegawai.asset-loans.index', compact('loans'));
     }
 
     public function create()
     {
         $assets = Asset::where('status', 'available')->orderBy('name')->get();
+
         return view('pegawai.asset-loans.create', compact('assets'));
     }
 
@@ -25,7 +27,7 @@ class AssetLoanRequestController extends Controller
     {
         $data = $request->validate([
             'asset_id' => 'required|exists:assets,id',
-            'starts_at' => 'required|date',
+            'starts_at' => 'required|date|after_or_equal:today',
             'expected_return_at' => 'required|date|after:starts_at',
             'purpose' => 'required|string',
         ]);
@@ -35,12 +37,16 @@ class AssetLoanRequestController extends Controller
         }
         $year = now()->year;
         $seq = (AssetLoan::whereYear('created_at', $year)->count() ?? 0) + 1;
-        $data['loan_number'] = "LOAN-{$year}-" . str_pad($seq, 4, '0', STR_PAD_LEFT);
+        $data['loan_number'] = "LOAN-{$year}-".str_pad($seq, 4, '0', STR_PAD_LEFT);
         $data['requester_user_id'] = auth()->id();
         $data['status'] = 'submitted';
         AssetLoan::create($data);
+
         return redirect()->route('pegawai.asset-loans.index')->with('success', 'Pengajuan terkirim.');
     }
 
-    public function show(AssetLoan $assetLoan) { return redirect()->route('pegawai.asset-loans.index'); }
+    public function show(AssetLoan $assetLoan)
+    {
+        return redirect()->route('pegawai.asset-loans.index');
+    }
 }

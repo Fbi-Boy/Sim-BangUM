@@ -197,7 +197,7 @@
                                 <span class="badge badge-muted" data-translate>Belum ditugaskan</span>
                             @endif
                         </td>
-                        <td><span class="badge {{ $badgeOf($r->status) }}"><span class="dot"></span><span data-translate>{{ $label }}</span></span></td>
+                        <td><span class="badge {{ $badgeOf($r->status) }}"><span class="dot"></span><span data-translate>{{ $label }}</span></span>@include('partials.rejection-reason', ['item' => $r])</td>
                     </tr>
                 @endforeach
             </tbody>

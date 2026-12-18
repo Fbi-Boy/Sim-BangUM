@@ -55,6 +55,8 @@
     </div>
 </div>
 
+@include('partials.flash')
+
 <!-- ===== STATISTIK ===== -->
 <div class="stat-grid">
     <div class="stat-card">
@@ -124,13 +126,16 @@
                         <td><span class="badge {{ $badgeOf($l->status) }}"><span class="dot"></span><span data-translate>{{ $label }}</span></span></td>
                         <td class="col-action">
                             @if($l->status === 'submitted')
-                                <form method="POST" action="{{ route('admin.inventaris.loans.approve', $l) }}" class="act-form">
+                                <span class="no-act">Menunggu persetujuan pejabat</span>
+                            @elseif($l->status === 'approved')
+                                <form method="POST" action="{{ route('admin.inventaris.loans.issue', $l) }}" class="act-form">
                                     @csrf
                                     <button type="submit" class="btn-act approve">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>
-                                        <span data-translate>Setujui</span>
+                                        <span data-translate>Serahkan</span>
                                     </button>
                                 </form>
+                                @include('partials.cancel-request', ['url' => route('admin.inventaris.loans.cancel', $l)])
                             @elseif($l->status === 'issued')
                                 <form method="POST" action="{{ route('admin.inventaris.loans.return', $l) }}" class="act-form">
                                     @csrf

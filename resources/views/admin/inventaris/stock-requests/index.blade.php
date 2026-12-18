@@ -10,6 +10,7 @@
         'issued'    => ['Dikeluarkan', 'badge-success'],
         'completed' => ['Selesai',     'badge-success'],
         'rejected'  => ['Ditolak',     'badge-danger'],
+        'cancelled' => ['Dibatalkan',  'badge-danger'],
     ];
     $statusInfo = fn($s) => $statusMap[$s] ?? [ucwords(str_replace('_', ' ', (string) $s)), 'badge-muted'];
     $num = fn($v) => rtrim(rtrim(number_format((float) $v, 2, ',', '.'), '0'), ',');
@@ -101,6 +102,7 @@
     </div>
 </div>
 
+@if(session('error'))<div class="alert-box err" role="alert">{{ session('error') }}</div>@endif
 @if(session('success') || session('status'))
     <div class="alert-box ok" role="status">{{ session('success') ?? session('status') }}</div>
 @endif
@@ -198,19 +200,7 @@
                         <td><span class="badge {{ $stClass }}"><span class="dot"></span>{{ $stLabel }}</span></td>
                         <td class="col-action">
                             @if($r->status === 'submitted')
-                                <div class="decide">
-                                    <button type="button" class="btn-act approve" data-mode="approve"
-                                            data-url="{{ route('admin.inventaris.stock-requests.approve', $r) }}"
-                                            data-no="{{ $r->request_number }}" data-by="{{ $r->requester->name }}" data-purpose="{{ $r->purpose }}"
-                                            data-items="{{ json_encode($itemsData) }}">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Setujui
-                                    </button>
-                                    <button type="button" class="btn-act reject" data-mode="reject"
-                                            data-url="{{ route('admin.inventaris.stock-requests.reject', $r) }}"
-                                            data-no="{{ $r->request_number }}" data-by="{{ $r->requester->name }}" data-purpose="{{ $r->purpose }}">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Tolak
-                                    </button>
-                                </div>
+                                <span class="no-act">Menunggu persetujuan pejabat</span>
                             @elseif($r->status === 'approved')
                                 <div class="decide">
                                     <button type="button" class="btn-act issue" data-mode="issue"
@@ -219,6 +209,9 @@
                                             data-items="{{ json_encode($itemsData) }}">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg>Keluarkan Stok
                                     </button>
+                                    <button type="button" class="btn-act reject" data-mode="reject"
+                                            data-url="{{ route('admin.inventaris.stock-requests.reject', $r) }}"
+                                            data-no="{{ $r->request_number }}" data-by="{{ $r->requester->name }}" data-purpose="{{ $r->purpose }}">Batalkan</button>
                                 </div>
                             @else
                                 <span class="no-act">—</span>

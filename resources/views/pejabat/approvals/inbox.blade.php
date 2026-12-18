@@ -12,12 +12,14 @@
         'travel'  => '<path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>',
     ];
 
+    $range = fn($from, $to) => $from->format('d/m/Y H:i').' – '.($from->isSameDay($to) ? $to->format('H:i') : $to->format('d/m/Y H:i'));
+
     $sections = [
-        ['key' => 'asset-loan',      'label' => 'Peminjaman Aset',   'ico' => 'asset',   'badge' => 'badge-info',    'items' => $asset_loans,       'title' => fn($i) => $i->asset->name,                          'sub' => fn($i) => 'Peminjaman aset'],
-        ['key' => 'vehicle-request', 'label' => 'Kendaraan Dinas',   'ico' => 'vehicle', 'badge' => 'badge-warning', 'items' => $vehicle_requests,  'title' => fn($i) => $i->destination,                         'sub' => fn($i) => 'Tujuan perjalanan'],
-        ['key' => 'room-booking',    'label' => 'Booking Ruangan',   'ico' => 'room',    'badge' => 'badge-success', 'items' => $room_bookings,     'title' => fn($i) => $i->room->name,                           'sub' => fn($i) => $i->purpose],
-        ['key' => 'stock-request',   'label' => 'Permintaan ATK',    'ico' => 'atk',     'badge' => 'badge-danger',  'items' => $stock_requests,    'title' => fn($i) => $i->purpose,                              'sub' => fn($i) => 'Permintaan barang'],
-        ['key' => 'travel-request',  'label' => 'Perjalanan Dinas',  'ico' => 'travel',  'badge' => 'badge-muted',   'items' => $travel_requests,   'title' => fn($i) => $i->destination,                         'sub' => fn($i) => 'Tujuan perjalanan'],
+        ['key' => 'asset-loan',      'label' => 'Peminjaman Aset',   'ico' => 'asset',   'badge' => 'badge-info',    'items' => $asset_loans,       'title' => fn($i) => $i->asset->name,                          'sub' => fn($i) => $range($i->starts_at, $i->expected_return_at).' · '.$i->purpose],
+        ['key' => 'vehicle-request', 'label' => 'Kendaraan Dinas',   'ico' => 'vehicle', 'badge' => 'badge-warning', 'items' => $vehicle_requests,  'title' => fn($i) => $i->destination,                         'sub' => fn($i) => $range($i->starts_at, $i->ends_at).' · '.$i->passenger_count.' orang · '.$i->purpose],
+        ['key' => 'room-booking',    'label' => 'Booking Ruangan',   'ico' => 'room',    'badge' => 'badge-success', 'items' => $room_bookings,     'title' => fn($i) => $i->room->name,                           'sub' => fn($i) => $range($i->starts_at, $i->ends_at).' · '.$i->attendee_count.' dari kapasitas '.$i->room->capacity.' orang · '.$i->purpose],
+        ['key' => 'stock-request',   'label' => 'Permintaan ATK',    'ico' => 'atk',     'badge' => 'badge-danger',  'items' => $stock_requests,    'title' => fn($i) => $i->purpose,                              'sub' => fn($i) => $i->items->map(fn($it) => ($it->supplyItem->name ?? '-').' '.(float) $it->requested_quantity.' '.($it->supplyItem->unit ?? '').' (stok '.(float) ($it->supplyItem->current_stock ?? 0).')')->join(', ')],
+        ['key' => 'travel-request',  'label' => 'Perjalanan Dinas',  'ico' => 'travel',  'badge' => 'badge-muted',   'items' => $travel_requests,   'title' => fn($i) => $i->destination,                         'sub' => fn($i) => $range($i->departure_at, $i->return_at).' · '.max(1, $i->participants->count()).' peserta · '.$i->purpose],
     ];
 
     $initials = fn($name) => mb_strtoupper(collect(preg_split('/\s+/', trim($name)))->take(2)->map(fn($w) => mb_substr($w, 0, 1))->join(''));
@@ -36,6 +38,8 @@
                 'sub'     => $s['sub']($item),
                 'by'      => $item->requester->name,
                 'created' => $item->created_at,
+                'past'    => (bool) ($item->starts_at ?? $item->departure_at ?? null)?->isPast(),
+                'own'     => (int) $item->requester_user_id === (int) auth()->id(),
                 'url'     => route('pejabat.approvals.decide', [$s['key'], $item->id]),
             ]);
         }
@@ -109,6 +113,9 @@
 @if(session('success') || session('status'))
     <div class="alert-box ok" role="status">{{ session('success') ?? session('status') }}</div>
 @endif
+@if(session('error'))
+    <div class="alert-box err" role="alert">{{ session('error') }}</div>
+@endif
 @if($errors->any())
     <div class="alert-box err" role="alert">{{ $errors->first() }}</div>
 @endif
@@ -169,6 +176,7 @@
                             <div class="cell-main">
                                 <span class="cell-title">{{ $r['title'] }}</span>
                                 <span class="cell-sub">{{ $r['sub'] }}</span>
+                                @if($r['past'])<span class="cell-sub" style="color:#dc2626; font-weight:600;">Jadwal sudah lewat</span>@endif
                             </div>
                         </td>
                         <td>
@@ -179,11 +187,14 @@
                         </td>
                         <td>
                             <div class="age {{ $isLate ? 'late' : '' }}">
-                                <b>{{ $r['created']->translatedFormat('j M Y') }}</b>
-                                <span>{{ $r['created']->diffForHumans() }}</span>
+                                <b>{{ $r['created']->locale('id')->translatedFormat('j M Y') }}</b>
+                                <span>{{ $r['created']->locale('id')->diffForHumans() }}</span>
                             </div>
                         </td>
                         <td class="col-action">
+                            @if($r['own'])
+                                <span class="cell-sub">Pengajuan Anda sendiri</span>
+                            @else
                             <div class="decide">
                                 <button type="button" class="btn-act approve" data-decision="approve" data-url="{{ $r['url'] }}" data-title="{{ $r['title'] }}" data-by="{{ $r['by'] }}" data-label="{{ $r['label'] }}">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Setujui
@@ -192,6 +203,7 @@
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Tolak
                                 </button>
                             </div>
+                            @endif
                         </td>
                     </tr>
                 @endforeach
@@ -209,6 +221,29 @@
         <div class="foot-info" id="apInfo"></div>
     </div>
 </div>
+
+@if($history->isNotEmpty())
+    @php $typeLabels = collect($sections)->mapWithKeys(fn($s) => [\App\Support\RequestApproval::TYPES[$s['key']] => $s['label']]); @endphp
+    <h3 style="font-size:16px; margin:24px 0 12px;">Keputusan terakhir Anda</h3>
+    <div class="table-card">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>Pengajuan</th><th>Pemohon</th><th>Keputusan</th><th>Catatan</th><th>Waktu</th></tr></thead>
+                <tbody>
+                @foreach($history as $h)
+                    <tr>
+                        <td><div class="cell-main"><span class="cell-title">{{ $typeLabels[$h->subject_type] ?? '-' }}</span><span class="cell-sub">{{ $h->subject?->loan_number ?? $h->subject?->booking_number ?? $h->subject?->request_number ?? '-' }}</span></div></td>
+                        <td>{{ $h->subject?->requester?->name ?? '-' }}</td>
+                        <td><span class="badge badge-{{ $h->decision === 'approved' ? 'success' : 'danger' }}"><span class="dot"></span>{{ ['approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan'][$h->decision] ?? $h->decision }}</span></td>
+                        <td>{{ $h->note ?: '-' }}</td>
+                        <td>{{ $h->created_at->format('d/m/Y H:i') }}</td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endif
 
 <!-- MODAL KEPUTUSAN -->
 <div class="modal-ov" id="apModal" role="dialog" aria-modal="true" aria-labelledby="apMTitle">

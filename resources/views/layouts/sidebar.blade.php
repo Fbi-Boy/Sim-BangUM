@@ -1,5 +1,6 @@
 @php
 $u = auth()->user();
+$taskCounts = $u ? \App\Support\TaskCounts::for($u) : [];
 
 /* Dashboard satu-satunya menu tunggal. Semua menu lain wajib masuk grup (submenu). */
 $dashboard = ['label'=>'Dashboard','route'=>'dashboard'];
@@ -418,7 +419,8 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
                             <button type="button" class="sb-group-btn" aria-expanded="{{ $hasActive ? 'true' : 'false' }}" title="{{ $meta['label'] }}">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="sb-ico">{!! $icons[$meta['icon']] ?? '' !!}</svg>
                                 <span class="sb-group-label">{{ $meta['label'] }}</span>
-                                <span class="sb-count" data-no-i18n>{{ $visible->count() }}</span>
+                                @php $pending = $visible->sum(fn($i) => $taskCounts[$i['route']] ?? 0); @endphp
+                                @if($pending)<span class="sb-count" style="opacity:1; transform:none;" title="{{ $pending }} menunggu tindakan" data-no-i18n>{{ $pending }}</span>@endif
                                 <svg class="sb-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                             </button>
 
@@ -429,6 +431,7 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
                                         @php $active = $isActive($it['route']); @endphp
                                         <a href="{{ route($it['route']) }}" class="sb-subitem {{ $active ? 'active' : '' }}" style="--dot: {{ $dots[$loop->index % count($dots)] }}">
                                             <span>{{ $it['label'] }}</span>
+                                            @if($taskCounts[$it['route']] ?? 0)<span style="margin-left:auto; padding:1px 8px; border-radius:20px; background:var(--sb-accent-soft); color:var(--sb-accent); font-size:11px; font-weight:700;" data-no-i18n>{{ $taskCounts[$it['route']] }}</span>@endif
                                         </a>
                                     @endforeach
                                 </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Fasilitas;
 use App\Http\Controllers\Controller;
 use App\Models\Room;
 use App\Models\RoomBooking;
+use App\Support\RequestApproval;
 use Illuminate\Http\Request;
 
 class RoomController extends Controller
@@ -12,10 +13,14 @@ class RoomController extends Controller
     public function index()
     {
         $rooms = Room::latest()->paginate(15);
+
         return view('admin.fasilitas.rooms.index', compact('rooms'));
     }
 
-    public function create() { return view('admin.fasilitas.rooms.create'); }
+    public function create()
+    {
+        return view('admin.fasilitas.rooms.create');
+    }
 
     public function store(Request $request)
     {
@@ -28,34 +33,28 @@ class RoomController extends Controller
         ]);
         $data['status'] = 'active';
         Room::create($data);
+
         return redirect()->route('admin.fasilitas.rooms.index')->with('success', 'Ruangan ditambahkan.');
     }
 
-    public function show(Room $room) { return redirect()->route('admin.fasilitas.rooms.index'); }
+    public function show(Room $room)
+    {
+        return redirect()->route('admin.fasilitas.rooms.index');
+    }
 
     public function bookings()
     {
         $bookings = RoomBooking::with(['room', 'requester'])->latest()->paginate(15);
-        return view('admin.fasilitas.bookings.index', compact('bookings'));
-    }
 
-    public function approveBooking(RoomBooking $booking)
-    {
-        $conflict = RoomBooking::where('room_id', $booking->room_id)
-            ->where('id', '!=', $booking->id)
-            ->whereIn('status', ['approved', 'in_use'])
-            ->where('starts_at', '<', $booking->ends_at)
-            ->where('ends_at', '>', $booking->starts_at)
-            ->exists();
-        if ($conflict) { return back()->with('error', 'Jadwal bentrok dengan booking lain.'); }
-        $booking->update(['status' => 'approved']);
-        return back()->with('success', 'Booking disetujui.');
+        return view('admin.fasilitas.bookings.index', compact('bookings'));
     }
 
     public function rejectBooking(Request $request, RoomBooking $booking)
     {
-        $data = $request->validate(['rejection_reason' => 'required|string']);
-        $booking->update(['status' => 'rejected', 'rejection_reason' => $data['rejection_reason']]);
-        return back()->with('success', 'Booking ditolak.');
+        $data = $request->validate(['rejection_reason' => 'required|string|max:500']);
+
+        return RequestApproval::cancel($booking, $request->user(), $data['rejection_reason'])
+            ? back()->with('success', 'Booking dibatalkan.')
+            : back()->with('error', 'Hanya booking yang sudah disetujui yang bisa dibatalkan.');
     }
 }

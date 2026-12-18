@@ -3,6 +3,7 @@
 
 @section('content')
 @include('partials.ui-extras')
+@include('partials.flash')
 <style>
     .btn-act.reject { background: rgba(239,68,68,.13); color: #dc2626; }
     .btn-act.reject:hover { background: #dc2626; color: #fff; }
@@ -38,7 +39,7 @@
 <div class="page-head">
     <div>
         <h2 data-translate>Booking Ruangan</h2>
-        <p data-translate>Tinjau pengajuan booking ruangan, lalu setujui atau tolak.</p>
+        <p data-translate>Pantau booking ruangan. Persetujuan dilakukan pejabat; batalkan bila ruangan tidak bisa dipakai.</p>
     </div>
 </div>
 
@@ -109,22 +110,9 @@
                         <td><span class="badge {{ $badgeOf($b->status) }}"><span class="dot"></span><span data-translate>{{ $label }}</span></span></td>
                         <td class="col-action">
                             @if($b->status === 'submitted')
-                                <div class="act-group">
-                                    <form method="POST" action="{{ route('admin.fasilitas.bookings.approve', $b) }}" class="act-form">
-                                        @csrf
-                                        <button type="submit" class="btn-act approve">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>
-                                            <span data-translate>Setujui</span>
-                                        </button>
-                                    </form>
-                                    <form method="POST" action="{{ route('admin.fasilitas.bookings.reject', $b) }}" class="act-form">
-                                        @csrf
-                                        <button type="submit" class="btn-act reject">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-                                            <span data-translate>Tolak</span>
-                                        </button>
-                                    </form>
-                                </div>
+                                <span class="no-act">Menunggu persetujuan pejabat</span>
+                            @elseif($b->status === 'approved')
+                                @include('partials.cancel-request', ['url' => route('admin.fasilitas.bookings.reject', $b)])
                             @else
                                 <span class="no-act">-</span>
                             @endif

@@ -325,7 +325,7 @@
                                 <span data-no-i18n>-</span>
                             @endif
                         </td>
-                        <td><span class="pt-badge {{ $cls }}">{{ $statusLabel }}</span></td>
+                        <td><span class="pt-badge {{ $cls }}">{{ $statusLabel }}</span>@include('partials.rejection-reason', ['item' => $r])</td>
                     </tr>
                 @empty
                     <tr>

@@ -3,6 +3,7 @@
 
 @section('content')
 @include('partials.ui-extras')
+@include('partials.flash')
 <style>
     /* ================= HERO ================= */
     .rq-hero {
@@ -84,7 +85,7 @@
 @php
     $onPage    = $requests->count();
     $total     = $requests instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator ? $requests->total() : $onPage;
-    $submitted = $requests->where('status', 'submitted')->count();
+    $toAssign = $requests->where('status', 'approved')->count();
     $vehicles  = \App\Models\Vehicle::where('status', 'available')->get();   // sekali saja, bukan per baris
 
     /* opsi untuk dropdown penugasan */
@@ -113,8 +114,8 @@
 <!-- HERO -->
 <section class="rq-hero">
     <div class="rq-text">
-        @if($submitted > 0)
-            <span class="rq-pill"><i></i><span><b data-convert="digit">{{ number_format($submitted, 0, ',', '.') }}</b> <span data-translate>Menunggu penugasan</span></span></span>
+        @if($toAssign > 0)
+            <span class="rq-pill"><i></i><span><b data-convert="digit">{{ number_format($toAssign, 0, ',', '.') }}</b> <span data-translate>Menunggu penugasan</span></span></span>
         @endif
         <h2 data-translate>Permohonan Kendaraan</h2>
         <p data-translate>Tinjau permohonan kendaraan dinas dan tugaskan mobil serta pengemudi.</p>
@@ -158,7 +159,7 @@
     <div class="stat-card">
         <div class="stat-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
         <div>
-            <div class="stat-val" data-convert="digit">{{ number_format($submitted, 0, ',', '.') }}</div>
+            <div class="stat-val" data-convert="digit">{{ number_format($toAssign, 0, ',', '.') }}</div>
             <div class="stat-lbl"><span data-translate>Menunggu penugasan</span> <small>(<span data-translate>halaman ini</span>)</small></div>
         </div>
     </div>
@@ -195,7 +196,7 @@
                         $time  = $r->starts_at?->format('H:i') ?? '';
                         $label = $labelOf($r->status);
                     @endphp
-                    <tr class="{{ $r->status === 'submitted' ? 'is-pending' : '' }}" data-filter="{{ $r->status }}" data-filter-label="{{ $label }}"
+                    <tr class="{{ $r->status === 'approved' ? 'is-pending' : '' }}" data-filter="{{ $r->status }}" data-filter-label="{{ $label }}"
                         data-search="{{ strtolower($r->request_number . ' ' . $who . ' ' . $r->destination . ' ' . $label . ' ' . $r->status) }}">
                         <td><span class="code-tag" data-convert="full">{{ $r->request_number }}</span></td>
                         <td>
@@ -222,6 +223,8 @@
                         <td><span class="badge {{ $badgeOf($r->status) }}"><span class="dot"></span><span data-translate>{{ $label }}</span></span></td>
                         <td class="col-action">
                             @if($r->status === 'submitted')
+                                <span class="no-act">Menunggu persetujuan pejabat</span>
+                            @elseif($r->status === 'approved')
                                 <form method="POST" action="{{ route('admin.kendaraan.requests.approve', $r) }}" class="act-form assign-form vr-assign">
                                     @csrf
                                     <x-dropdown name="vehicle_id" :options="$vehicleOptions" placeholder="Pilih mobil" icon="car" size="sm" required />
@@ -231,6 +234,7 @@
                                         <span data-translate>Tugaskan</span>
                                     </button>
                                 </form>
+                                @include('partials.cancel-request', ['url' => route('admin.kendaraan.requests.reject', $r)])
                             @else
                                 <span class="no-act">-</span>
                             @endif
