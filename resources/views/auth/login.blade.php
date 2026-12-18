@@ -179,6 +179,18 @@
         .bottom-link { text-align: center; font-size: 11px; color: #8a8fa3; margin-top: 22px; }
         .bottom-link a { color: var(--primary); text-decoration: underline; }
 
+        .caps { display: none; font-size: 11px; color: #b7791f; margin-top: 6px; }
+        .caps.show { display: block; }
+        .btn-submit { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-submit[disabled] { cursor: progress; opacity: .9; transform: none; }
+        .spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; display: none; animation: spin .7s linear infinite; }
+        .btn-submit[disabled] .spinner { display: block; }
+        .head { animation: nod 3.2s ease-in-out infinite; transform-box: view-box; transform-origin: 185px 140px; }
+        @keyframes nod { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-3deg) translateY(1px); } 60% { transform: rotate(2deg); } }
+        .glow { animation: glow 2.6s ease-in-out infinite; }
+        @keyframes glow { 50% { opacity: .55; } }
+        .illustration.busy .typing { animation-duration: .18s; }
+        .illustration.busy .bar { animation-duration: .8s; }
         .alert { padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 16px; background: #fee2e2; color: #dc2626; }
         .alert.ok { background: #dcfce7; color: #166534; }
 
@@ -214,7 +226,7 @@
             <h1 data-i18n-html="title">Kelola Administrasi <span>Bagian Umum</span> Lebih Mudah &amp; Cepat.</h1>
         </div>
 
-        <div class="illustration">
+        <div class="illustration" id="illus">
             <svg viewBox="0 0 300 262" fill="none" aria-hidden="true">
                 <!-- orbit & glow -->
                 <circle cx="150" cy="150" r="104" fill="#fff" opacity=".10"/>
@@ -297,6 +309,7 @@
 
                 <!-- leher & kepala -->
                 <rect x="179" y="136" width="12" height="16" rx="5" fill="#f2bf98"/>
+                <g class="head">
                 <circle cx="185" cy="122" r="18" fill="#f6cfaa"/>
                 <circle cx="167" cy="124" r="3.5" fill="#f2bf98"/><circle cx="203" cy="124" r="3.5" fill="#f2bf98"/>
                 <path d="M166 120c-3-22 38-24 38 0-5-9-12-12-19-12s-14 3-19 12z" fill="#1d1d33"/>
@@ -307,6 +320,7 @@
                 <ellipse class="blink" cx="192" cy="123" rx="2" ry="2.3" fill="#2a2118"/>
                 <circle cx="173" cy="129" r="3" fill="#ff9aa8" opacity=".5"/><circle cx="197" cy="129" r="3" fill="#ff9aa8" opacity=".5"/>
                 <path d="M178 130q7 7 14 0" stroke="#b5533a" stroke-width="2" stroke-linecap="round" fill="none"/>
+                </g>
 
                 <!-- meja -->
                 <rect x="34" y="195" width="232" height="10" rx="4" fill="#2230e0"/>
@@ -318,6 +332,7 @@
                 <rect x="62" y="192" width="32" height="4" rx="2" fill="#aeb3d9"/>
                 <rect x="40" y="124" width="96" height="62" rx="6" fill="#e9ebf8"/>
                 <rect x="45" y="129" width="86" height="52" rx="3.5" fill="#0d1650"/>
+                <path class="glow" d="M131 140l40 -6v44l-40 -4z" fill="#8f9cff" opacity=".18"/>
                 <circle cx="53" cy="137" r="3" fill="#34d399"/>
                 <rect x="60" y="135" width="30" height="4" rx="2" fill="#4a5bd8"/>
                 <!-- bar chart di layar -->
@@ -380,7 +395,7 @@
         @if($errors->any()) <div class="alert">{{ $errors->first() }}</div> @endif
         @if(session('status')) <div class="alert ok">{{ session('status') }}</div> @endif
 
-        <form method="POST" action="{{ route('login') }}">
+        <form id="loginForm" method="POST" action="{{ route('login') }}">
             @csrf
             <div class="form-group">
                 <input type="email" name="email" value="{{ old('email') }}" required autofocus placeholder="Alamat Email" data-i18n-ph="email">
@@ -392,6 +407,7 @@
                         <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19M14.12 14.12a3 3 0 11-4.24-4.24M1 1l22 22"/>
                     </svg>
                 </button>
+                <div class="caps" id="capsHint" data-i18n="caps">Caps Lock aktif.</div>
             </div>
 
             <div class="row">
@@ -399,7 +415,7 @@
                 <a href="#" data-i18n="forgot">Lupa password?</a>
             </div>
 
-            <button type="submit" class="btn-submit" data-i18n="submit">Masuk</button>
+            <button type="submit" class="btn-submit" id="submitBtn"><span class="spinner" aria-hidden="true"></span><span data-i18n="submit">Masuk</span></button>
         </form>
 
         <div class="divider" data-i18n="or">Atau Masuk Dengan</div>
@@ -435,7 +451,7 @@ const I18N = {
         brandSub: 'Pemda · Bagian Umum',
         title: 'Kelola Administrasi <span>Bagian Umum</span> Lebih Mudah &amp; Cepat.',
         heading: 'Masuk ke Akun', email: 'Alamat Email', password: 'Password',
-        remember: 'Ingat saya', forgot: 'Lupa password?', submit: 'Masuk',
+        remember: 'Ingat saya', forgot: 'Lupa password?', submit: 'Masuk', loading: 'Memproses…', caps: 'Caps Lock aktif.',
         or: 'Atau Masuk Dengan', help: 'Butuh bantuan akses?', contact: 'Hubungi Admin'
     },
     en: {
@@ -443,7 +459,7 @@ const I18N = {
         brandSub: 'Local Government · General Affairs',
         title: 'Manage <span>General Affairs</span> Administration Easier &amp; Faster.',
         heading: 'Sign In to Your Account', email: 'Email Address', password: 'Password',
-        remember: 'Remember me', forgot: 'Forgot password?', submit: 'Sign In',
+        remember: 'Remember me', forgot: 'Forgot password?', submit: 'Sign In', loading: 'Signing in…', caps: 'Caps Lock is on.',
         or: 'Or Sign In With', help: 'Need access help?', contact: 'Contact Admin'
     },
     ar: {
@@ -451,7 +467,7 @@ const I18N = {
         brandSub: 'الحكومة المحلية · الشؤون العامة',
         title: 'أدِر إدارة <span>الشؤون العامة</span> بسهولة وسرعة.',
         heading: 'تسجيل الدخول إلى حسابك', email: 'البريد الإلكتروني', password: 'كلمة المرور',
-        remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', submit: 'تسجيل الدخول',
+        remember: 'تذكرني', forgot: 'نسيت كلمة المرور؟', submit: 'تسجيل الدخول', loading: 'جارٍ الدخول…', caps: 'زر الأحرف الكبيرة مفعّل.',
         or: 'أو سجّل الدخول عبر', help: 'تحتاج مساعدة في الوصول؟', contact: 'تواصل مع المسؤول'
     }
 };
@@ -459,7 +475,9 @@ const I18N = {
 const langBox = document.getElementById('lang');
 const langBtn = document.getElementById('langBtn');
 
+let current = 'id';
 function setLang(key) {
+    current = I18N[key] ? key : 'id';
     const t = I18N[key] || I18N.id;
     document.documentElement.lang = key;
     document.documentElement.dir = t.dir;
@@ -498,6 +516,19 @@ document.getElementById('togglePass').addEventListener('click', () => {
     const show = pass.type === 'password';
     pass.type = show ? 'text' : 'password';
     eye.innerHTML = show ? shownIcon : hiddenIcon;
+});
+
+/* ===== CAPS LOCK & KIRIM ===== */
+const caps = document.getElementById('capsHint');
+['keydown', 'keyup'].forEach(ev => pass.addEventListener(ev, e => {
+    if (e.getModifierState) caps.classList.toggle('show', e.getModifierState('CapsLock'));
+}));
+pass.addEventListener('blur', () => caps.classList.remove('show'));
+document.getElementById('loginForm').addEventListener('submit', () => {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.querySelector('[data-i18n="submit"]').textContent = I18N[current].loading;
+    document.getElementById('illus').classList.add('busy');
 });
 
 /* ===== BACKGROUND: JARINGAN PARTIKEL INTERAKTIF ===== */
