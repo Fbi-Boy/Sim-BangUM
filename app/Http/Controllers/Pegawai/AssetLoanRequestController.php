@@ -5,13 +5,15 @@ namespace App\Http\Controllers\Pegawai;
 use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Models\AssetLoan;
+use App\Support\RequestDocuments;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AssetLoanRequestController extends Controller
 {
     public function index()
     {
-        $loans = AssetLoan::with('asset')->where('requester_user_id', auth()->id())->latest()->paginate(15);
+        $loans = AssetLoan::with(['asset', 'documents'])->where('requester_user_id', auth()->id())->latest()->paginate(15);
 
         return view('pegawai.asset-loans.index', compact('loans'));
     }
@@ -31,6 +33,7 @@ class AssetLoanRequestController extends Controller
             'expected_return_at' => 'required|date|after:starts_at',
             'purpose' => 'required|string',
         ]);
+        RequestDocuments::validate($request);
         $asset = Asset::findOrFail($data['asset_id']);
         if ($asset->status !== 'available') {
             return back()->withErrors(['asset_id' => 'Aset tidak tersedia.'])->withInput();
@@ -40,7 +43,7 @@ class AssetLoanRequestController extends Controller
         $data['loan_number'] = "LOAN-{$year}-".str_pad($seq, 4, '0', STR_PAD_LEFT);
         $data['requester_user_id'] = auth()->id();
         $data['status'] = 'submitted';
-        AssetLoan::create($data);
+        DB::transaction(fn () => RequestDocuments::store(AssetLoan::create($data), $request));
 
         return redirect()->route('pegawai.asset-loans.index')->with('success', 'Pengajuan terkirim.');
     }

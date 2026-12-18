@@ -162,7 +162,7 @@
                                 @endforelse
                             </div>
                         </td>
-                        <td><span class="badge {{ $badgeOf($r->status) }}"><span class="dot"></span><span data-translate>{{ $label }}</span></span>@include('partials.rejection-reason', ['item' => $r])</td>
+                        <td><span class="badge {{ $badgeOf($r->status) }}"><span class="dot"></span><span data-translate>{{ $label }}</span></span>@include('partials.rejection-reason', ['item' => $r])@include('partials.request-documents', ['item' => $r])</td>
                     </tr>
                 @endforeach
             </tbody>

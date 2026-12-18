@@ -36,7 +36,7 @@
     <div class="td-head">
         <div>
             <h2>Detail Pengajuan Perjalanan Dinas</h2>
-            <p>Periksa kelengkapan informasi sebelum mengambil keputusan.</p>
+            <p>Keputusan diambil pejabat lewat Inbox Persetujuan.</p>
         </div>
         <span class="td-status">{{ ['submitted' => 'Diajukan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan', 'completed' => 'Selesai'][$travelRequest->status] ?? Str::headline($travelRequest->status) }}</span>
     </div>
@@ -60,6 +60,7 @@
         <div style="margin-top:20px;">
             <div class="td-item" style="margin-bottom:8px;"><small>Keperluan perjalanan</small></div>
             <div class="td-description">{{ $travelRequest->purpose ?? '-' }}</div>
+            @include('partials.request-documents', ['item' => $travelRequest])
         </div>
     </div>
 

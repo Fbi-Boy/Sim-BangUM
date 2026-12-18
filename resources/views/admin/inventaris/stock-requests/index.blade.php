@@ -181,7 +181,7 @@
                                 <span>{{ $r->requester->name }}</span>
                             </div>
                         </td>
-                        <td><div class="cell-main" style="min-width:160px"><span class="cell-title" style="font-weight:500">{{ $r->purpose }}</span></div></td>
+                        <td><div class="cell-main" style="min-width:160px"><span class="cell-title" style="font-weight:500">{{ $r->purpose }}</span>@include('partials.request-documents', ['item' => $r])</div></td>
                         <td>
                             <div class="items">
                                 @foreach($r->items as $it)

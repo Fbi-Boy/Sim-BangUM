@@ -45,7 +45,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('pegawai.travel-requests.store') }}">
+    <form method="POST" action="{{ route('pegawai.travel-requests.store') }}" enctype="multipart/form-data">
         @csrf
         <div class="trip-layout">
             <div>
@@ -100,12 +100,13 @@
                         <div class="trip-field full" style="margin-bottom:0;">
                             <label class="trip-label" for="participants">Peserta perjalanan</label>
                             <textarea class="trip-control" id="participants" name="participants" placeholder="Tuliskan nama peserta lain jika ada...">{{ old('participants') }}</textarea>
-                            <small style="font-size:10px;color:var(--text-muted);display:block;margin-top:6px;">Isi sesuai format yang diterima controller aplikasi.</small>
+                            <small style="font-size:10px;color:var(--text-muted);display:block;margin-top:6px;">Tulis satu nama per baris. Nama Anda sudah otomatis tercatat.</small>
                             @error('participants')<div class="trip-error">{{ $message }}</div>@enderror
                         </div>
                     </div>
                 </section>
 
+                @include('partials.document-input', ['class' => 'trip-card'])
                 <div class="trip-actions">
                     <a href="{{ route('pegawai.travel-requests.index') }}" class="trip-btn secondary">Batal</a>
                     <button type="submit" class="trip-btn primary">Kirim Pengajuan →</button>

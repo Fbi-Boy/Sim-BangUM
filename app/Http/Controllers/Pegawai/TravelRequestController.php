@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pegawai;
 use App\Http\Controllers\Controller;
 use App\Models\OfficialTravelParticipant;
 use App\Models\OfficialTravelRequest;
+use App\Support\RequestDocuments;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -12,7 +13,7 @@ class TravelRequestController extends Controller
 {
     public function index()
     {
-        $requests = OfficialTravelRequest::where('requester_user_id', auth()->id())->latest()->paginate(15);
+        $requests = OfficialTravelRequest::with('documents')->where('requester_user_id', auth()->id())->latest()->paginate(15);
 
         return view('pegawai.travel-requests.index', compact('requests'));
     }
@@ -31,7 +32,8 @@ class TravelRequestController extends Controller
             'transport_mode' => 'nullable|string|max:30',
             'participants' => 'nullable|string',
         ]);
-        DB::transaction(function () use ($d) {
+        RequestDocuments::validate($r);
+        DB::transaction(function () use ($d, $r) {
             $year = now()->year;
             $seq = (OfficialTravelRequest::whereYear('created_at', $year)->count() ?? 0) + 1;
             $req = OfficialTravelRequest::create([
@@ -56,6 +58,7 @@ class TravelRequestController extends Controller
                     ]);
                 }
             }
+            RequestDocuments::store($req, $r);
         });
 
         return redirect()->route('pegawai.travel-requests.index')->with('success', 'Pengajuan terkirim.');

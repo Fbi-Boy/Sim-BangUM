@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Asset;
 use App\Models\AssetCategory;
 use App\Models\AssetLoan;
+use App\Models\Document;
 use App\Models\Role;
 use App\Models\Room;
 use App\Models\RoomBooking;
@@ -16,6 +17,8 @@ use App\Models\Vehicle;
 use App\Models\VehicleAssignment;
 use App\Models\VehicleRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ApprovalFlowTest extends TestCase
@@ -160,6 +163,42 @@ class ApprovalFlowTest extends TestCase
         $this->actingAs($admin)->post(route('admin.fasilitas.bookings.reject', $booking), ['rejection_reason' => 'AC rusak'])->assertSessionHas('success');
 
         $this->actingAs($this->pegawai)->get(route('pegawai.room-bookings.index'))->assertOk()->assertSee('AC rusak');
+    }
+
+    public function test_request_attachments_reach_approver_and_module_admin_but_not_outsiders(): void
+    {
+        Storage::fake('local');
+        $assetId = $this->loan()->asset_id;
+        $roomId = $this->booking()->room_id;
+        $category = SupplyCategory::firstOrCreate(['code' => 'LMP'], ['name' => 'Lampiran']);
+        $supply = SupplyItem::create(['sku' => 'LMP-1', 'supply_category_id' => $category->id, 'name' => 'Map', 'unit' => 'pcs', 'current_stock' => 10, 'minimum_stock' => 1, 'is_active' => true]);
+        $from = now()->addDays(5)->format('Y-m-d H:i');
+        $to = now()->addDays(6)->format('Y-m-d H:i');
+        $forms = [
+            'asset-loans' => ['admin_inventaris', ['asset_id' => $assetId, 'starts_at' => $from, 'expected_return_at' => $to, 'purpose' => 'Rapat']],
+            'room-bookings' => ['admin_fasilitas', ['room_id' => $roomId, 'attendee_count' => 1, 'starts_at' => $from, 'ends_at' => $to, 'purpose' => 'Rapat']],
+            'vehicle-requests' => ['admin_kendaraan', ['destination' => 'Kota', 'passenger_count' => 1, 'starts_at' => $from, 'ends_at' => $to, 'purpose' => 'Rapat']],
+            'stock-requests' => ['admin_inventaris', ['items' => [['id' => $supply->id, 'qty' => 1]], 'purpose' => 'Rapat']],
+            'travel-requests' => ['admin_perjalanan_dinas', ['destination' => 'Kota', 'departure_at' => $from, 'return_at' => $to, 'purpose' => 'Rapat']],
+        ];
+
+        foreach ($forms as $menu => [$adminRole, $fields]) {
+            $file = "surat-$menu.pdf";
+            $this->actingAs($this->pegawai)->post(route("pegawai.$menu.store"), $fields + ['documents' => [UploadedFile::fake()->create($file, 20, 'application/pdf')]])
+                ->assertSessionHasNoErrors()->assertRedirect(route("pegawai.$menu.index"));
+            $this->get(route("pegawai.$menu.index"))->assertOk()->assertSee($file);
+
+            $url = route('requests.documents.download', Document::where('original_filename', $file)->firstOrFail());
+            $this->get($url)->assertOk();
+            $this->actingAs($this->kabag)->get(route('pejabat.approvals.index'))->assertOk()->assertSee($file);
+            $this->get($url)->assertOk()->assertDownload($file);
+            $this->actingAs($this->userWithRole($adminRole))->get($url)->assertOk();
+            $this->actingAs($this->userWithRole('pegawai'))->get($url)->assertForbidden();
+        }
+
+        $this->actingAs($this->pegawai)->post(route('pegawai.vehicle-requests.store'), $forms['vehicle-requests'][1] + ['documents' => [UploadedFile::fake()->create('virus.exe', 5)]])
+            ->assertSessionHasErrors('documents.0');
+        $this->assertSame(1, VehicleRequest::count());
     }
 
     public function test_every_sidebar_menu_opens_for_every_role(): void

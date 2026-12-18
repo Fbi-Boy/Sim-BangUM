@@ -144,7 +144,7 @@
         <div class="stat-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
         <div>
             <div class="stat-val" data-convert="digit">{{ number_format($submitted, 0, ',', '.') }}</div>
-            <div class="stat-lbl"><span data-translate>Menunggu penugasan</span> <small>(<span data-translate>halaman ini</span>)</small></div>
+            <div class="stat-lbl"><span data-translate>Menunggu persetujuan</span> <small>(<span data-translate>halaman ini</span>)</small></div>
         </div>
     </div>
     <div class="stat-card">
@@ -197,7 +197,7 @@
                                 <span class="badge badge-muted" data-translate>Belum ditugaskan</span>
                             @endif
                         </td>
-                        <td><span class="badge {{ $badgeOf($r->status) }}"><span class="dot"></span><span data-translate>{{ $label }}</span></span>@include('partials.rejection-reason', ['item' => $r])</td>
+                        <td><span class="badge {{ $badgeOf($r->status) }}"><span class="dot"></span><span data-translate>{{ $label }}</span></span>@include('partials.rejection-reason', ['item' => $r])@include('partials.request-documents', ['item' => $r])</td>
                     </tr>
                 @endforeach
             </tbody>

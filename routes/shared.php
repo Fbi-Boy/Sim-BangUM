@@ -3,6 +3,7 @@
 use App\Http\Controllers\Shared\DashboardController;
 use App\Http\Controllers\Shared\LetterDocumentController;
 use App\Http\Controllers\Shared\ReportController;
+use App\Http\Controllers\Shared\RequestDocumentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/dashboard', [
@@ -28,3 +29,7 @@ Route::get('/letters/{incomingLetter}/documents/{document}/download', [LetterDoc
 // Unduh lampiran hasil pekerjaan disposisi
 Route::get('/dispositions/{disposition}/documents/{document}/download', [LetterDocumentController::class, 'downloadResult'])
     ->name('dispositions.documents.download');
+
+// Unduh lampiran pengajuan pegawai
+Route::get('/requests/documents/{document}/download', [RequestDocumentController::class, 'download'])
+    ->name('requests.documents.download');

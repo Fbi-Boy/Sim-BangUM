@@ -43,7 +43,7 @@ class SupplyItemController extends Controller
 
     public function requests()
     {
-        $requests = StockRequest::with(['requester', 'items.supplyItem'])->latest()->paginate(15);
+        $requests = StockRequest::with(['requester', 'items.supplyItem', 'documents'])->latest()->paginate(15);
 
         return view('admin.inventaris.stock-requests.index', compact('requests'));
     }

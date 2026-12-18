@@ -44,7 +44,7 @@ class RoomController extends Controller
 
     public function bookings()
     {
-        $bookings = RoomBooking::with(['room', 'requester'])->latest()->paginate(15);
+        $bookings = RoomBooking::with(['room', 'requester', 'documents'])->latest()->paginate(15);
 
         return view('admin.fasilitas.bookings.index', compact('bookings'));
     }

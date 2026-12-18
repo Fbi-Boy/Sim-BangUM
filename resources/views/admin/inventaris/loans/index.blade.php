@@ -115,7 +115,7 @@
                     <tr data-status="{{ $l->status }}" data-label="{{ $label }}"
                         data-search="{{ strtolower($l->loan_number . ' ' . $asset . ' ' . $who . ' ' . $label . ' ' . $l->status) }}">
                         <td><span class="code-tag" data-convert="full">{{ $l->loan_number }}</span></td>
-                        <td><div class="cell-main" style="min-width:160px"><span class="cell-title">{{ $asset }}</span></div></td>
+                        <td><div class="cell-main" style="min-width:160px"><span class="cell-title">{{ $asset }}</span>@include('partials.request-documents', ['item' => $l])</div></td>
                         <td>
                             <div class="person">
                                 <div class="avatar-sm">{{ $initialsOf($who) ?: '?' }}</div>

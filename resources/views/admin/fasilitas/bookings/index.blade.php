@@ -94,7 +94,7 @@
                     <tr data-filter="{{ $b->status }}" data-filter-label="{{ $label }}"
                         data-search="{{ strtolower($b->booking_number . ' ' . $room . ' ' . $who . ' ' . $day . ' ' . $label . ' ' . $b->status) }}">
                         <td><span class="code-tag" data-convert="full">{{ $b->booking_number }}</span></td>
-                        <td><div class="cell-main" style="min-width:150px"><span class="cell-title">{{ $room }}</span></div></td>
+                        <td><div class="cell-main" style="min-width:150px"><span class="cell-title">{{ $room }}</span>@include('partials.request-documents', ['item' => $b])</div></td>
                         <td>
                             <div class="person">
                                 <div class="avatar-sm">{{ $initialsOf($who) ?: '?' }}</div>

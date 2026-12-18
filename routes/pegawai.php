@@ -11,11 +11,11 @@ use App\Support\DispositionHierarchy;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('pegawai')->name('pegawai.')->group(function () {
-    Route::resource('asset-loans', AssetLoanRequestController::class);
-    Route::resource('vehicle-requests', VehicleRequestController::class);
-    Route::resource('room-bookings', RoomBookingRequestController::class);
-    Route::resource('stock-requests', StockRequestController::class);
-    Route::resource('travel-requests', TravelRequestController::class);
+    Route::resource('asset-loans', AssetLoanRequestController::class)->only(['index', 'create', 'store', 'show']);
+    Route::resource('vehicle-requests', VehicleRequestController::class)->only(['index', 'create', 'store', 'show']);
+    Route::resource('room-bookings', RoomBookingRequestController::class)->only(['index', 'create', 'store', 'show']);
+    Route::resource('stock-requests', StockRequestController::class)->only(['index', 'create', 'store', 'show']);
+    Route::resource('travel-requests', TravelRequestController::class)->only(['index', 'create', 'store', 'show']);
 });
 
 // Pantau Disposisi (didaftarkan sebelum /dispositions/{disposition})

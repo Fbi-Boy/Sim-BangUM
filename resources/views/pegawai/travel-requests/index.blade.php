@@ -69,7 +69,7 @@
 
     .pt-cloud { position: absolute; background: rgba(255,255,255,.22); border-radius: 50px; animation: ptdrift linear infinite; }
     .pt-cloud::before, .pt-cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
-    .pt-cloud.c1 { width: 120px; height: 28px; top: 22px; inset-inline-start: 6%; animation-duration: 26s; }
+    .pt-cloud.c1 { width: 120px; height: 28px; top: 22px; inset-inline-start: 52%; animation-duration: 26s; }
     .pt-cloud.c1::before { width: 46px; height: 46px; top: -22px; inset-inline-start: 18px; }
     .pt-cloud.c1::after  { width: 34px; height: 34px; top: -14px; inset-inline-start: 60px; }
     .pt-cloud.c2 { width: 90px; height: 22px; bottom: 26px; inset-inline-start: 40%; animation-duration: 34s; animation-direction: reverse; opacity: .8; }
@@ -325,7 +325,7 @@
                                 <span data-no-i18n>-</span>
                             @endif
                         </td>
-                        <td><span class="pt-badge {{ $cls }}">{{ $statusLabel }}</span>@include('partials.rejection-reason', ['item' => $r])</td>
+                        <td><span class="pt-badge {{ $cls }}">{{ $statusLabel }}</span>@include('partials.rejection-reason', ['item' => $r])@include('partials.request-documents', ['item' => $r])</td>
                     </tr>
                 @empty
                     <tr>

@@ -5,13 +5,15 @@ namespace App\Http\Controllers\Pegawai;
 use App\Http\Controllers\Controller;
 use App\Models\Room;
 use App\Models\RoomBooking;
+use App\Support\RequestDocuments;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RoomBookingRequestController extends Controller
 {
     public function index()
     {
-        $bookings = RoomBooking::with('room')->where('requester_user_id', auth()->id())->latest()->paginate(15);
+        $bookings = RoomBooking::with(['room', 'documents'])->where('requester_user_id', auth()->id())->latest()->paginate(15);
 
         return view('pegawai.room-bookings.index', compact('bookings'));
     }
@@ -32,6 +34,7 @@ class RoomBookingRequestController extends Controller
             'starts_at' => 'required|date|after_or_equal:today',
             'ends_at' => 'required|date|after:starts_at',
         ]);
+        RequestDocuments::validate($request);
         $room = Room::findOrFail($data['room_id']);
         if ($data['attendee_count'] > $room->capacity) {
             return back()->withErrors(['attendee_count' => 'Melebihi kapasitas ('.$room->capacity.' orang).'])->withInput();
@@ -41,7 +44,7 @@ class RoomBookingRequestController extends Controller
         $data['booking_number'] = "RB-{$year}-".str_pad($seq, 4, '0', STR_PAD_LEFT);
         $data['requester_user_id'] = auth()->id();
         $data['status'] = 'submitted';
-        RoomBooking::create($data);
+        DB::transaction(fn () => RequestDocuments::store(RoomBooking::create($data), $request));
 
         return redirect()->route('pegawai.room-bookings.index')->with('success', 'Booking terkirim.');
     }

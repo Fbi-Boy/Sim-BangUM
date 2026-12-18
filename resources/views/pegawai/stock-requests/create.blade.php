@@ -52,7 +52,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('pegawai.stock-requests.store') }}" id="stockForm">
+    <form method="POST" action="{{ route('pegawai.stock-requests.store') }}" enctype="multipart/form-data" id="stockForm">
         @csrf
 
         <div class="st-card">
@@ -133,6 +133,7 @@
             </div>
         </div>
 
+        @include('partials.document-input', ['class' => 'st-card'])
         <div class="st-actions">
             <a href="{{ route('pegawai.stock-requests.index') }}" class="st-btn secondary">Batal</a>
             <button type="submit" class="st-btn primary">Kirim Permintaan →</button>
@@ -168,7 +169,8 @@
         allRows.forEach(row => {
             const select = row.querySelector('.item-select');
             const qty = row.querySelector('.qty-input');
-            if (select.value) kinds++;
+            if (! select.value) { return; }
+            kinds++;
             total += Math.max(0, Number(qty.value) || 0);
         });
 

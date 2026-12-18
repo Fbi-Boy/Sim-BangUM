@@ -34,6 +34,7 @@
                 'badge'   => $s['badge'],
                 'ico'     => $s['ico'],
                 'id'      => $item->id,
+                'item'    => $item,
                 'title'   => $s['title']($item),
                 'sub'     => $s['sub']($item),
                 'by'      => $item->requester->name,
@@ -177,6 +178,7 @@
                                 <span class="cell-title">{{ $r['title'] }}</span>
                                 <span class="cell-sub">{{ $r['sub'] }}</span>
                                 @if($r['past'])<span class="cell-sub" style="color:#dc2626; font-weight:600;">Jadwal sudah lewat</span>@endif
+                                @include('partials.request-documents', ['item' => $r['item']])
                             </div>
                         </td>
                         <td>

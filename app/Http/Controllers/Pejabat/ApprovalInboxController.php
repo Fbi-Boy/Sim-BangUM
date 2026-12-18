@@ -17,11 +17,11 @@ class ApprovalInboxController extends Controller
     public function index()
     {
         return view('pejabat.approvals.inbox', [
-            'asset_loans' => AssetLoan::with(['asset', 'requester'])->where('status', 'submitted')->get(),
-            'vehicle_requests' => VehicleRequest::with('requester')->where('status', 'submitted')->get(),
-            'room_bookings' => RoomBooking::with(['room', 'requester'])->where('status', 'submitted')->get(),
-            'stock_requests' => StockRequest::with(['requester', 'items.supplyItem'])->where('status', 'submitted')->get(),
-            'travel_requests' => OfficialTravelRequest::with(['requester', 'participants'])->where('status', 'submitted')->get(),
+            'asset_loans' => AssetLoan::with(['asset', 'requester', 'documents'])->where('status', 'submitted')->get(),
+            'vehicle_requests' => VehicleRequest::with(['requester', 'documents'])->where('status', 'submitted')->get(),
+            'room_bookings' => RoomBooking::with(['room', 'requester', 'documents'])->where('status', 'submitted')->get(),
+            'stock_requests' => StockRequest::with(['requester', 'items.supplyItem', 'documents'])->where('status', 'submitted')->get(),
+            'travel_requests' => OfficialTravelRequest::with(['requester', 'participants', 'documents'])->where('status', 'submitted')->get(),
             'history' => ApprovalLog::with('subject.requester')->where('approver_user_id', auth()->id())->latest('id')->take(10)->get(),
         ]);
     }

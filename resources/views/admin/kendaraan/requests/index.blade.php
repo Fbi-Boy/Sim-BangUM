@@ -198,7 +198,7 @@
                     @endphp
                     <tr class="{{ $r->status === 'approved' ? 'is-pending' : '' }}" data-filter="{{ $r->status }}" data-filter-label="{{ $label }}"
                         data-search="{{ strtolower($r->request_number . ' ' . $who . ' ' . $r->destination . ' ' . $label . ' ' . $r->status) }}">
-                        <td><span class="code-tag" data-convert="full">{{ $r->request_number }}</span></td>
+                        <td><span class="code-tag" data-convert="full">{{ $r->request_number }}</span>@include('partials.request-documents', ['item' => $r])</td>
                         <td>
                             <div class="person">
                                 <div class="avatar-sm">{{ $initialsOf($who) ?: '?' }}</div>

@@ -49,7 +49,7 @@ class VehicleController extends Controller
 
     public function requests()
     {
-        $requests = VehicleRequest::with(['vehicle', 'requester'])
+        $requests = VehicleRequest::with(['vehicle', 'requester', 'documents'])
             ->latest()
             ->paginateSimbu();  // ⬅️ GANTI
 

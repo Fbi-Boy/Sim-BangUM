@@ -48,7 +48,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('pegawai.asset-loans.store') }}">
+    <form method="POST" action="{{ route('pegawai.asset-loans.store') }}" enctype="multipart/form-data">
         @csrf
 
         <div class="as-layout">
@@ -105,6 +105,7 @@
                     </div>
                 </section>
 
+                @include('partials.document-input', ['class' => 'as-card'])
                 <div class="as-actions">
                     <a href="{{ route('pegawai.asset-loans.index') }}" class="as-btn secondary">Batal</a>
                     <button type="submit" class="as-btn primary">Ajukan Peminjaman →</button>

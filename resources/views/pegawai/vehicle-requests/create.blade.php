@@ -47,7 +47,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('pegawai.vehicle-requests.store') }}">
+    <form method="POST" action="{{ route('pegawai.vehicle-requests.store') }}" enctype="multipart/form-data">
         @csrf
         <div class="vh-layout">
             <div>
@@ -92,6 +92,7 @@
                     </div>
                 </div>
 
+                @include('partials.document-input', ['class' => 'vh-card'])
                 <div class="vh-actions">
                     <a href="{{ route('pegawai.vehicle-requests.index') }}" class="vh-btn vh-secondary">Batal</a>
                     <button type="submit" class="vh-btn vh-primary">Kirim Pengajuan →</button>
