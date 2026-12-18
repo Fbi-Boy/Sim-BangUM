@@ -1,11 +1,11 @@
 @extends('layouts.app')
-@section('title', 'Review Hasil Pegawai')
+@section('title', 'Review Hasil')
 
 @section('content')
 <div class="page-head">
     <div>
-        <h2>Review Hasil Pegawai</h2>
-        <p>Tugas yang sudah dikirim pegawai untuk diperiksa.</p>
+        <h2>Review Hasil</h2>
+        <p>Hasil disposisi yang dikirim bawahan untuk Anda periksa.</p>
     </div>
 </div>
 
@@ -17,7 +17,7 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Pegawai</th>
+                    <th>Penerima Disposisi</th>
                     <th>Surat</th>
                     <th>Instruksi</th>
                     <th>Dikirim</th>
@@ -53,7 +53,7 @@
                         <div class="empty-state">
                             <div class="empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
                             <h3>Belum ada hasil yang perlu direview</h3>
-                            <p>Tugas yang dikirim pegawai akan muncul di sini.</p>
+                            <p>Hasil yang dikirim bawahan akan muncul di sini.</p>
                         </div>
                     </td>
                 </tr>

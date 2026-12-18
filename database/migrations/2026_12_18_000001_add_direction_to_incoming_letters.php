@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('incoming_letters', function (Blueprint $table) {
+            $table->foreignId('directed_to_user_id')->nullable()->after('registered_by_user_id')
+                ->constrained('users')->nullOnDelete();
+            $table->dateTime('forwarded_at')->nullable()->after('directed_to_user_id');
+            $table->dateTime('completed_at')->nullable()->after('forwarded_at');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('incoming_letters', function (Blueprint $table) {
+            $table->dropConstrainedForeignId('directed_to_user_id');
+            $table->dropColumn(['forwarded_at', 'completed_at']);
+        });
+    }
+};

@@ -5,18 +5,19 @@ namespace App\Http\Controllers\Admin\Persuratan;
 use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Models\IncomingLetter;
-use App\Models\LetterDisposition;
-use App\Models\User;
 use App\Support\ActivityLogger;
+use App\Support\DispositionHierarchy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class IncomingLetterController extends Controller
 {
     public function index()
     {
         $letters = IncomingLetter::latest()->paginateSimbu();
+
         return view('admin.persuratan.incoming-letters.index', compact('letters'));
     }
 
@@ -52,8 +53,10 @@ class IncomingLetterController extends Controller
         $uploadedCount = 0;
         if ($request->hasFile('document')) {
             foreach ($request->file('document') as $file) {
-                if (! $file->isValid()) continue;
-                $path = $file->store('letters/' . $letter->id, 'local');
+                if (! $file->isValid()) {
+                    continue;
+                }
+                $path = $file->store('letters/'.$letter->id, 'local');
                 Document::create([
                     'title' => $file->getClientOriginalName(),
                     'documentable_type' => IncomingLetter::class,
@@ -69,62 +72,52 @@ class IncomingLetterController extends Controller
             }
         }
 
-        ActivityLogger::log('letter.incoming.created', $letter, 'Surat masuk: ' . $letter->subject . ' · ' . $uploadedCount . ' lampiran');
+        ActivityLogger::log('letter.incoming.created', $letter, 'Surat masuk: '.$letter->subject.' · '.$uploadedCount.' lampiran');
 
         return redirect()->route('admin.persuratan.incoming-letters.show', $letter)
-            ->with('success', 'Surat terdaftar dengan ' . $uploadedCount . ' lampiran.');
+            ->with('success', 'Surat terdaftar dengan '.$uploadedCount.' lampiran.');
     }
 
     public function show(IncomingLetter $incomingLetter)
     {
-        $incomingLetter->load(['recipientUnit', 'registeredBy', 'documents', 'dispositions.fromUser']);
-
-        $currentUser = \Illuminate\Support\Facades\Auth::user();
-
-        // LOGIKA FILTER DROPDOWN DISPOSISI
-        if ($currentUser->hasAnyRole(['super_admin', 'admin_persuratan'])) {
-            // Admin hanya bisa kirim ke Pejabat
-            $users = \App\Models\User::whereHas('roles', function($q) {
-                $q->whereIn('code', ['kepala_bagian', 'kasubbag']);
-            })->orderBy('name')->get();
-
-        } elseif ($currentUser->hasAnyRole(['kepala_bagian', 'kasubbag'])) {
-            // Pejabat bisa kirim ke Staf/Pegawai/Admin lain
-            $users = \App\Models\User::whereHas('roles', function($q) {
-                $q->whereIn('code', ['pegawai', 'pengemudi', 'admin_inventaris', 'petugas_arsip']);
-            })->orderBy('name')->get();
-
-        } else {
-            // Role lain (misal Pegawai) tidak boleh mendisposisikan dari halaman ini
-            $users = collect(); // Kosongkan
-        }
+        $incomingLetter->load([
+            'recipientUnit', 'registeredBy', 'documents', 'directedTo',
+            'dispositions' => fn ($q) => $q->with(['fromUser', 'toUser'])->oldest(),
+        ]);
 
         return view('admin.persuratan.incoming-letters.show', [
             'incomingLetter' => $incomingLetter,
             'dispositions' => $incomingLetter->dispositions,
-            'users' => $users
+            'heads' => DispositionHierarchy::heads(),
         ]);
     }
 
-    public function storeDisposition(Request $request, IncomingLetter $incomingLetter)
+    /**
+     * Admin persuratan tidak menunjuk pelaksana. Surat hanya diteruskan ke
+     * Kepala Bagian, yang kemudian memberi disposisi.
+     */
+    public function forwardToHead(Request $request, IncomingLetter $incomingLetter)
     {
+        if (! in_array($incomingLetter->status, [IncomingLetter::STATUS_REGISTERED, IncomingLetter::STATUS_AWAITING_DIRECTION])) {
+            return back()->with('error', 'Surat sudah didisposisikan, tidak bisa diteruskan ulang.');
+        }
+
         $data = $request->validate([
-            'to_user_id' => 'required|exists:users,id',
-            'instruction' => 'required|string',
-            'priority' => 'required|in:normal,urgent,immediate',
-            'due_at' => 'nullable|date',
+            'directed_to_user_id' => ['required', 'integer', Rule::in(DispositionHierarchy::heads()->pluck('id'))],
+        ], [
+            'directed_to_user_id.in' => 'Penerima harus Kepala Bagian.',
         ]);
-        $data['incoming_letter_id'] = $incomingLetter->id;
-        $data['from_user_id'] = Auth::id();
-        $data['status'] = 'assigned';
 
-        $disp = LetterDisposition::create($data);
-        ActivityLogger::log('letter.disposition.created', $disp, 'Disposisi ke user #' . $data['to_user_id']);
+        $incomingLetter->update([
+            'directed_to_user_id' => $data['directed_to_user_id'],
+            'forwarded_at' => now(),
+            'status' => IncomingLetter::STATUS_AWAITING_DIRECTION,
+        ]);
 
-        $incomingLetter->update(['status' => 'awaiting_direction']);
+        ActivityLogger::log('letter.incoming.forwarded', $incomingLetter, 'Diteruskan ke Kepala Bagian user #'.$data['directed_to_user_id']);
 
         return redirect()->route('admin.persuratan.incoming-letters.show', $incomingLetter)
-            ->with('success', 'Disposisi berhasil dikirim.');
+            ->with('success', 'Surat diteruskan ke Kepala Bagian.');
     }
 
     public function downloadDocument(IncomingLetter $incomingLetter, Document $document)
@@ -132,6 +125,7 @@ class IncomingLetterController extends Controller
         if ($document->documentable_type !== IncomingLetter::class || $document->documentable_id !== $incomingLetter->id) {
             abort(404);
         }
+
         return Storage::disk($document->disk)->download($document->path, $document->original_filename);
     }
 }

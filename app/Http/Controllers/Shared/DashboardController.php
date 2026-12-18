@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Shared;
 
 use App\Http\Controllers\Controller;
+use App\Support\DispositionSummary;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -11,7 +12,7 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login');
         }
 
@@ -34,7 +35,12 @@ class DashboardController extends Controller
 
         foreach ($dashboards as $role => $view) {
             if ($user->hasRole($role)) {
-                return view($view);
+                $pending = DispositionSummary::pending($user);
+
+                return view($view, [
+                    'dispositionNotifs' => DispositionSummary::notifications($pending),
+                    'dispositionStats' => $view === 'dashboard.pejabat' ? DispositionSummary::forPejabat($user, $pending) : null,
+                ]);
             }
         }
 

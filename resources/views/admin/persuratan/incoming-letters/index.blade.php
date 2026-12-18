@@ -6,8 +6,8 @@
     $totalLetters = $letters->total();
     $registeredCount = $letters->where('status', 'registered')->count();
     $awaitingCount = $letters->where('status', 'awaiting_direction')->count();
-    $archivedCount = $letters->where('status', 'archived')->count();
-    $statusList = $letters->map(fn($l) => \Illuminate\Support\Str::headline($l->status))->unique()->values();
+    $doneCount = $letters->whereIn('status', ['completed', 'archived'])->count();
+    $statusList = $letters->map(fn($l) => $l->statusLabel())->unique()->values();
 @endphp
 
 <div class="page-head">
@@ -24,15 +24,15 @@
     </div>
     <div class="stat-card">
         <div class="stat-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
-        <div><div class="stat-val">{{ $registeredCount }}</div><div class="stat-lbl">Terkonfirmasi</div></div>
+        <div><div class="stat-val">{{ $registeredCount }}</div><div class="stat-lbl">Baru Dicatat</div></div>
     </div>
     <div class="stat-card">
         <div class="stat-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></div>
-        <div><div class="stat-val">{{ $awaitingCount }}</div><div class="stat-lbl">Butuh Disposisi</div></div>
+        <div><div class="stat-val">{{ $awaitingCount }}</div><div class="stat-lbl">Menunggu Disposisi</div></div>
     </div>
     <div class="stat-card">
         <div class="stat-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></div>
-        <div><div class="stat-val">{{ $archivedCount }}</div><div class="stat-lbl">Diarsipkan</div></div>
+        <div><div class="stat-val">{{ $doneCount }}</div><div class="stat-lbl">Selesai</div></div>
     </div>
 </div>
 
@@ -66,7 +66,7 @@
             </thead>
             <tbody>
             @forelse($letters as $l)
-                @php $sLabel = \Illuminate\Support\Str::headline($l->status); @endphp
+                @php $sLabel = $l->statusLabel(); @endphp
                 <tr data-row data-href="{{ route('admin.persuratan.incoming-letters.show', $l) }}" data-status="{{ $sLabel }}" data-search="{{ strtolower($l->subject . ' ' . $l->sender_name . ' ' . $l->register_year . '/' . $l->agenda_sequence) }}">
                     <td style="font-weight:700; color:var(--accent);">{{ $l->register_year }}/{{ str_pad($l->agenda_sequence,4,'0',STR_PAD_LEFT) }}</td>
                     <td>
@@ -79,15 +79,7 @@
                         <div class="due"><span class="due-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> {{ $l->received_at->format('d-m-Y') }}</span></div>
                     </td>
                     <td>
-                        @php
-                            $badge = match($l->status) {
-                                'registered' => 'badge-warning',
-                                'awaiting_direction' => 'badge-info',
-                                'archived' => 'badge-success',
-                                default => 'badge-muted'
-                            };
-                        @endphp
-                        <span class="badge {{ $badge }}"><span class="dot"></span>{{ $sLabel }}</span>
+                        <span class="badge {{ $l->statusBadge() }}"><span class="dot"></span>{{ $sLabel }}</span>
                     </td>
                     <td class="col-action">
                         <a href="{{ route('admin.persuratan.incoming-letters.show', $l) }}" class="btn-open">

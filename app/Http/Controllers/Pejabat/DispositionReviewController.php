@@ -1,9 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Pejabat;
 
 use App\Http\Controllers\Controller;
 use App\Models\LetterDisposition;
 use App\Models\LetterDispositionUpdate;
+use App\Support\DispositionProgress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -23,42 +25,47 @@ class DispositionReviewController extends Controller
 
     public function show(LetterDisposition $disposition)
     {
-        if ($disposition->from_user_id !== Auth::id()) abort(403);
-        $disposition->load(['incomingLetter.documents', 'toUser', 'updates' => fn($q) => $q->latest()]);
+        if ((int) $disposition->from_user_id !== (int) Auth::id()) {
+            abort(403);
+        }
+        $disposition->load(['incomingLetter.documents', 'toUser', 'parent', 'children.toUser', 'children.updates.documents', 'updates' => fn ($q) => $q->with('documents')->latest()]);
+
         return view('pejabat.reviews.show', compact('disposition'));
     }
 
     public function approve(LetterDisposition $disposition)
     {
-        if ($disposition->from_user_id !== Auth::id()) abort(403);
-        if ($disposition->status !== 'submitted') return back()->with('error', 'Status tidak valid.');
+        if ((int) $disposition->from_user_id !== (int) Auth::id()) {
+            abort(403);
+        }
+        if ($disposition->status !== LetterDisposition::STATUS_SUBMITTED) {
+            return back()->with('error', 'Status tidak valid.');
+        }
 
-        DB::transaction(function () use ($disposition) {
+        $message = 'Hasil disetujui.';
+
+        DB::transaction(function () use ($disposition, &$message) {
             $disposition->update([
-                'status' => 'approved',
+                'status' => LetterDisposition::STATUS_APPROVED,
                 'reviewed_at' => now(),
                 'reviewed_by' => Auth::id(),
             ]);
-            // Update parent jika ada
-            if ($disposition->parent_disposition_id) {
-                LetterDisposition::where('id', $disposition->parent_disposition_id)
-                    ->update(['status' => 'approved']);
-            }
-            LetterDispositionUpdate::create([
-                'letter_disposition_id' => $disposition->id,
-                'updated_by_user_id' => Auth::id(),
-                'status' => 'approved',
-                'progress_note' => 'Hasil disetujui. Tugas ditutup.',
-            ]);
+            DispositionProgress::log($disposition, (int) Auth::id(), LetterDisposition::STATUS_APPROVED, 'Hasil disetujui oleh '.Auth::user()->name.'.');
+
+            $message = trim($message.' '.DispositionProgress::afterClosed($disposition, (int) Auth::id()));
         });
 
-        return redirect()->route('pejabat.reviews.index')->with('success', 'Tugas disetujui & ditutup.');
+        return redirect()->route('pejabat.reviews.index')->with('success', $message);
     }
 
     public function reject(Request $request, LetterDisposition $disposition)
     {
-        if ($disposition->from_user_id !== Auth::id()) abort(403);
-        if ($disposition->status !== 'submitted') return back()->with('error', 'Status tidak valid.');
+        if ((int) $disposition->from_user_id !== (int) Auth::id()) {
+            abort(403);
+        }
+        if ($disposition->status !== 'submitted') {
+            return back()->with('error', 'Status tidak valid.');
+        }
 
         $data = $request->validate(['reason' => 'required|string|max:1000']);
 
@@ -68,10 +75,10 @@ class DispositionReviewController extends Controller
                 'letter_disposition_id' => $disposition->id,
                 'updated_by_user_id' => Auth::id(),
                 'status' => 'returned',
-                'progress_note' => 'Ditolak: ' . $data['reason'],
+                'progress_note' => 'Ditolak: '.$data['reason'],
             ]);
         });
 
-        return redirect()->route('pejabat.reviews.index')->with('success', 'Hasil dikembalikan ke pegawai.');
+        return redirect()->route('pejabat.reviews.index')->with('success', 'Hasil dikembalikan ke penerima disposisi.');
     }
 }

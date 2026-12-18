@@ -1,6 +1,6 @@
 
 @extends('layouts.app')
-@section('title','Disposisi Saya')
+@section('title', ! empty($isHistory) ? 'Riwayat Disposisi' : 'Disposisi Saya')
 @section('content')
 
 @php
@@ -15,6 +15,7 @@
             'in_progress'=> 'warning',
             'returned'   => 'danger',
             'submitted'  => 'info',
+            'delegated'  => 'info',
             'approved'   => 'success',
 
             // Kompatibilitas status lama
@@ -51,6 +52,7 @@
             'in_progress'=> 'Dikerjakan',
             'returned'   => 'Dikembalikan',
             'submitted'  => 'Menunggu Review',
+            'delegated'  => 'Diteruskan',
             'approved'   => 'Selesai',
 
             // Kompatibilitas status lama
@@ -114,8 +116,8 @@
 
 <div class="page-head">
     <div>
-        <h2>Kotak Disposisi</h2>
-        <p>Surat yang didisposisikan kepada Anda. Buka untuk membaca instruksi dan menindaklanjuti.</p>
+        <h2>{{ ! empty($isHistory) ? 'Riwayat Disposisi' : 'Kotak Disposisi' }}</h2>
+        <p>{{ ! empty($isHistory) ? 'Disposisi yang hasilnya sudah Anda kirim atau sudah selesai.' : 'Surat yang didisposisikan kepada Anda. Buka untuk membaca instruksi dan menindaklanjuti.' }}</p>
     </div>
 </div>
 
@@ -266,7 +268,7 @@
 
                     <tr
                         data-row
-                        data-href="{{ route('pegawai.dispositions.show', $d) }}"
+                        data-href="{{ route('dispositions.show', $d) }}"
                         data-status="{{ $sLabel }}"
                         data-search="{{ \Illuminate\Support\Str::lower($subject . ' ' . $sender . ' ' . $d->instruction) }}"
                     >
@@ -344,6 +346,10 @@
                                         Dikembalikan
                                         @break
 
+                                    @case('delegated')
+                                        Diteruskan
+                                        @break
+
                                     @case('submitted')
                                         Menunggu Review
                                         @break
@@ -362,7 +368,7 @@
                         <!-- AKSI -->
                         <td class="col-action">
                             <x-button
-                                href="{{ route('pegawai.dispositions.show', $d) }}"
+                                href="{{ route('dispositions.show', $d) }}"
                                 variant="soft"
                                 size="sm"
                             >

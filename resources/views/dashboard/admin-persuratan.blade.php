@@ -897,7 +897,7 @@
     /* ---------- NOTIFIKASI ---------- */
     var notifs = [
         { k: 'approve', t: 'Pengajuan menunggu persetujuan', d: 'REQ-2026-001 (Peminjaman Aset) diajukan oleh Andi Firmansyah.', s: '2 menit lalu', r: false },
-        { k: 'mail',    t: 'Disposisi surat baru', d: 'Surat dari Kepala Bagian menunggu tindak lanjut Anda.', s: '1 jam lalu', r: false },
+        ...@json($dispositionNotifs),
         { k: 'room',    t: 'Booking ruangan diajukan', d: 'RB-2026-004 · Ruang Rapat Utama untuk rapat koordinasi.', s: 'Kemarin', r: true }
     ];
     var nIcons = {
@@ -913,7 +913,7 @@
             b.type = 'button'; b.className = 'np-item' + (n.r ? '' : ' unread');
             b.innerHTML = '<span class="np-ic" style="background:' + ic[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ic[1] + '</svg></span>' +
                 '<span class="np-tx"><b>' + esc(n.t) + '</b><span>' + esc(n.d) + '</span><small>' + esc(n.s) + '</small></span><i class="np-dot"></i>';
-            b.onclick = function () { n.r = true; renderNotifs(); };
+            b.onclick = function () { n.r = true; if (n.u) { window.location.href = n.u; return; } renderNotifs(); };
             l.appendChild(b);
         });
         var u = notifs.filter(function (n) { return !n.r; }).length;

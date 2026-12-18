@@ -950,7 +950,7 @@
           ic: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
         { t: 'Disetujui Bulan Ini', v: '86',  u: '',      s: 'pengajuan disetujui',    d: '+9,5%',  up: true,  good: true,  c: '#10b981', sp: [48, 52, 50, 58, 62, 60, 70, 74, 80, 86],
           ic: '<path d="M5 12l5 5 9-10"/>' },
-        { t: 'Disposisi Tertunda',  v: '7',   u: ' surat', s: 'belum ditindaklanjuti', d: '-2',     up: false, good: true,  c: '#d946ef', sp: [14, 13, 15, 12, 11, 12, 10, 9, 8, 7],
+        { t: 'Disposisi Tertunda',  v: '{{ $dispositionStats['pending'] }}', u: ' surat', s: '{{ $dispositionStats['overdue'] }} lewat tenggat', d: '{{ $dispositionStats['week'] }} minggu ini', up: true, good: true, c: '#d946ef', sp: @json(array_slice($dispositionStats['daily'], -10)),
           ic: '<path d="M3 8l9 6 9-6M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/>' },
         { t: 'Waktu Respon',        v: '1,8', u: ' jam',   s: 'rata-rata persetujuan', d: '-0,4 jam', up: false, good: true, c: '#2563eb', sp: [3.1, 2.9, 2.8, 2.6, 2.5, 2.3, 2.2, 2.1, 1.9, 1.8],
           ic: '<path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/>' }
@@ -984,7 +984,7 @@
        { date: Date, o: buka, h: tertinggi, l: terendah, c: tutup, v: volume } */
     var METRICS = {
         persetujuan: { label: 'Persetujuan',     desc: 'Antrian persetujuan',        base: 14, vol: 5, seed: 11, ic: kpis[0].ic },
-        disposisi:   { label: 'Disposisi Surat', desc: 'Disposisi aktif',            base: 18, vol: 6, seed: 27, ic: kpis[2].ic },
+        disposisi:   { label: 'Disposisi Surat', desc: 'Disposisi masuk & keluar per hari', daily: @json($dispositionStats['daily']), ic: kpis[2].ic },
         pengajuan:   { label: 'Pengajuan Masuk', desc: 'Pengajuan masuk per hari',   base: 30, vol: 8, seed: 43, ic: kpis[1].ic }
     };
     var RANGES = [7, 14, 30];
@@ -1016,6 +1016,12 @@
         if (seriesCache[key]) return seriesCache[key];
         var m = METRICS[key], r = rng(m.seed), out = [], open = m.base, N = 30;
         var today = new Date(); today.setHours(0, 0, 0, 0);
+        if (m.daily) {
+            return (seriesCache[key] = m.daily.map(function (n, i) {
+                var d = new Date(today), prev = i ? m.daily[i - 1] : n; d.setDate(today.getDate() - (N - 1 - i));
+                return { date: d, o: prev, h: Math.max(prev, n), l: Math.min(prev, n), c: n, v: n };
+            }));
+        }
         for (var i = 0; i < N; i++) {
             var close = Math.max(4, Math.round(open + (r() - 0.46) * m.vol * 1.6));
             var hi = Math.round(Math.max(open, close) + r() * m.vol * 0.7);
@@ -1437,7 +1443,7 @@
     /* ---------- NOTIFIKASI ---------- */
     var notifs = [
         { k: 'approve', t: 'Pengajuan menunggu persetujuan', d: 'REQ-2026-014 (Peminjaman Aset) diajukan oleh Andi Firmansyah.', s: '2 menit lalu', r: false },
-        { k: 'mail',    t: 'Disposisi surat baru', d: 'Surat dinas dari Sekretariat menunggu disposisi Anda.', s: '1 jam lalu', r: false },
+        ...@json($dispositionNotifs),
         { k: 'trip',    t: 'Perjalanan dinas diajukan', d: 'TR-2026-015 oleh Dewi Lestari menunggu persetujuan.', s: '3 jam lalu', r: false },
         { k: 'room',    t: 'Pengingat rapat', d: 'Rapat Pimpinan Mingguan Senin 09:00 di Ruang Rapat Utama.', s: 'Kemarin', r: true }
     ];
@@ -1455,7 +1461,7 @@
             b.type = 'button'; b.className = 'np-item' + (n.r ? '' : ' unread');
             b.innerHTML = '<span class="np-ic" style="background:' + ic[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ic[1] + '</svg></span>' +
                 '<span class="np-tx"><b>' + esc(n.t) + '</b><span>' + esc(n.d) + '</span><small>' + esc(n.s) + '</small></span><i class="np-dot"></i>';
-            b.onclick = function () { n.r = true; renderNotifs(); };
+            b.onclick = function () { n.r = true; if (n.u) { window.location.href = n.u; return; } renderNotifs(); };
             l.appendChild(b);
         });
         var u = notifs.filter(function (n) { return !n.r; }).length;
@@ -1511,7 +1517,7 @@
     var prio = [
         { n: 'SK Mutasi',        p: 'Tanda tangan', c: '#2563eb', i: 'SK', jenis: 'Surat Keputusan',  dari: 'Kepegawaian',      tempo: 'Hari ini, 15:00', ket: 'SK mutasi 3 pegawai menunggu tanda tangan Anda.' },
         { n: 'SPT Dinas Luar',   p: 'Tanda tangan', c: '#06b6d4', i: 'SP', jenis: 'Surat Perintah Tugas', dari: 'Admin Travel',  tempo: 'Besok, 10:00',    ket: 'Surat perintah tugas perjalanan dinas 2 hari.' },
-        { n: 'Disposisi Surat',  p: 'Disposisi',    c: '#d946ef', i: 'DS', jenis: 'Surat Masuk',      dari: 'Admin Persuratan', tempo: 'Hari ini, 16:00', ket: 'Surat undangan dari instansi lain menunggu arahan disposisi.' },
+        ...@json($dispositionStats['priority']),
         { n: 'Anggaran ATK',     p: 'Persetujuan',  c: '#f59e0b', i: 'AT', jenis: 'Pengajuan Anggaran', dari: 'Keuangan',       tempo: 'Senin, 09:00',    ket: 'Pengajuan anggaran ATK triwulan terakhir.' }
     ];
     var pw = $('prioScroll');

@@ -1,5 +1,7 @@
 <?php
+
 namespace Database\Seeders;
+
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -10,17 +12,19 @@ class ExtraUsersSeeder extends Seeder
     public function run(): void
     {
         $rows = [
-            ['email'=>'faboy@sim-bu.local',              'name'=>'Fabi Fakhruddin',    'role'=>'super_admin'],
-            ['email'=>'admin.persuratan@sim-bu.local',   'name'=>'Admin Persuratan',   'role'=>'admin_persuratan'],
-            ['email'=>'admin.inventaris@sim-bu.local',   'name'=>'Admin Inventaris',   'role'=>'admin_inventaris'],
-            ['email'=>'admin.kendaraan@sim-bu.local',    'name'=>'Admin Kendaraan',    'role'=>'admin_kendaraan'],
-            ['email'=>'admin.fasilitas@sim-bu.local',    'name'=>'Admin Fasilitas',    'role'=>'admin_fasilitas'],
-            ['email'=>'admin.protokol@sim-bu.local',     'name'=>'Admin Protokol',     'role'=>'admin_protokol'],
-            ['email'=>'admin.travel@sim-bu.local',       'name'=>'Admin Travel',       'role'=>'admin_perjalanan_dinas'],
-            ['email'=>'arsip@sim-bu.local',              'name'=>'Petugas Arsip',      'role'=>'petugas_arsip'],
-            ['email'=>'pegawai3@sim-bu.local',           'name'=>'Rina Pegawai',       'role'=>'pegawai'],
-            ['email'=>'pegawai4@sim-bu.local',           'name'=>'Andi Pegawai',       'role'=>'pegawai'],
-            ['email'=>'pegawai5@sim-bu.local',           'name'=>'Sinta Pegawai',      'role'=>'pegawai'],
+            ['email' => 'faboy@sim-bu.local',              'name' => 'Fabi Fakhruddin',    'role' => 'super_admin'],
+            ['email' => 'admin.persuratan@sim-bu.local',   'name' => 'Admin Persuratan',   'role' => 'admin_persuratan'],
+            ['email' => 'admin.inventaris@sim-bu.local',   'name' => 'Admin Inventaris',   'role' => 'admin_inventaris'],
+            ['email' => 'admin.kendaraan@sim-bu.local',    'name' => 'Admin Kendaraan',    'role' => 'admin_kendaraan'],
+            ['email' => 'admin.fasilitas@sim-bu.local',    'name' => 'Admin Fasilitas',    'role' => 'admin_fasilitas'],
+            ['email' => 'admin.protokol@sim-bu.local',     'name' => 'Admin Protokol',     'role' => 'admin_protokol'],
+            ['email' => 'admin.travel@sim-bu.local',       'name' => 'Admin Travel',       'role' => 'admin_perjalanan_dinas'],
+            ['email' => 'arsip@sim-bu.local',              'name' => 'Petugas Arsip',      'role' => 'petugas_arsip'],
+            ['email' => 'bmd@sim-bu.local',                'name' => 'Pengurus BMD',       'role' => 'pengurus_bmd'],
+            ['email' => 'pengemudi@sim-bu.local',          'name' => 'Pak Joko Pengemudi', 'role' => 'pengemudi'],
+            ['email' => 'pegawai3@sim-bu.local',           'name' => 'Rina Pegawai',       'role' => 'pegawai'],
+            ['email' => 'pegawai4@sim-bu.local',           'name' => 'Andi Pegawai',       'role' => 'pegawai'],
+            ['email' => 'pegawai5@sim-bu.local',           'name' => 'Sinta Pegawai',      'role' => 'pegawai'],
         ];
 
         foreach ($rows as $r) {
@@ -35,13 +39,13 @@ class ExtraUsersSeeder extends Seeder
             );
 
             $user->roles()->syncWithoutDetaching([
-                $role->id => ['valid_from' => now()]
+                $role->id => ['valid_from' => now()],
             ]);
 
             $this->command->info("OK: {$user->email} -> {$role->code}");
         }
 
         $this->command->info('');
-        $this->command->info('TOTAL USERS: ' . User::count());
+        $this->command->info('TOTAL USERS: '.User::count());
     }
 }

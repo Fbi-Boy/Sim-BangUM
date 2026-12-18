@@ -7,8 +7,10 @@ $dashboard = ['label'=>'Dashboard','route'=>'dashboard'];
 $sections = [
     'MENU UTAMA' => ['short'=>'Menu', 'groups'=>[
         'TUGAS' => [
-            ['label'=>'Disposisi Saya','route'=>'pegawai.dispositions.index','show'=>$u?->hasAnyRole(['pegawai','admin_persuratan','kasubbag','kepala_bagian','super_admin'])],
-            ['label'=>'Review Hasil Pegawai','route'=>'pejabat.reviews.index','show'=>$u?->hasAnyRole(['kepala_bagian','kasubbag','super_admin'])], // ⬅️ BARU
+            ['label'=>'Disposisi Saya','route'=>'dispositions.index','show'=>$u?->hasAnyRole(\App\Support\DispositionHierarchy::RECEIVER_ROLES)],
+            ['label'=>'Riwayat Disposisi','route'=>'dispositions.history','show'=>$u?->hasAnyRole(\App\Support\DispositionHierarchy::RECEIVER_ROLES)],
+            ['label'=>'Surat Menunggu Disposisi','route'=>'pejabat.dispositions.index','show'=>$u?->hasAnyRole(['kepala_bagian','super_admin'])],
+            ['label'=>'Review Hasil','route'=>'pejabat.reviews.index','show'=>$u?->hasAnyRole(['kepala_bagian','kasubbag','super_admin'])],
             ['label'=>'Tugas Saya','route'=>'pengemudi.tasks.index','show'=>$u?->hasRole('pengemudi')],
             ['label'=>'Inbox Persetujuan','route'=>'pejabat.approvals.index','show'=>$u?->hasAnyRole(['kepala_bagian','kasubbag','super_admin'])],
         ],
@@ -21,6 +23,7 @@ $sections = [
         'PERSURATAN' => [
             ['label'=>'Surat Masuk','route'=>'admin.persuratan.incoming-letters.index','show'=>$u?->hasAnyRole(['super_admin','admin_persuratan'])],
             ['label'=>'Surat Keluar','route'=>'admin.persuratan.outgoing-letters.index','show'=>$u?->hasAnyRole(['super_admin','admin_persuratan'])],
+            ['label'=>'Pantau Disposisi','route'=>'disposition-tracking','show'=>$u?->hasAnyRole(['super_admin','admin_persuratan','kepala_bagian'])],
         ],
         'ARSIP' => [
             ['label'=>'Daftar Arsip','route'=>'admin.arsip.records.index','show'=>$u?->hasAnyRole(['super_admin','petugas_arsip'])],
@@ -85,7 +88,9 @@ $groupMeta = [
 /* warna titik submenu (bergantian seperti di referensi) */
 $dots = ['#3b82f6','#ef4444','#f59e0b','#8b5cf6','#10b981','#ec4899'];
 
-$isActive = fn($route) => request()->routeIs($route) || request()->routeIs(preg_replace('/\.index$/', '.*', $route));
+// Riwayat punya menu sendiri, jadi "Disposisi Saya" tidak ikut aktif di halaman itu
+$isActive = fn($route) => request()->routeIs($route)
+    || (! request()->routeIs('dispositions.history') && request()->routeIs(preg_replace('/\.index$/', '.*', $route)));
 
 /* set ikon (gaya outline konsisten, 24x24) */
 $icons = [

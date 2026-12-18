@@ -1431,11 +1431,13 @@
 
     /* ---------- NOTIFIKASI ---------- */
     var notifs = [
+        ...@json($dispositionNotifs),
         { k: 'task',    t: 'Tugas baru ditetapkan', d: 'SPT-2026-120 · Pengantaran dokumen ke Kantor Wilayah besok pukul 09:00.', s: '5 menit lalu', r: false },
         { k: 'service', t: 'Jadwal servis kendaraan', d: 'Toyota Avanza N 1034 AB jatuh tempo servis berkala pada 28 Nov 2026.', s: '2 jam lalu', r: false },
         { k: 'alert',   t: 'Masa berlaku SIM', d: 'SIM B1 Anda akan berakhir dalam 45 hari. Segera lakukan perpanjangan.', s: 'Kemarin', r: true }
     ];
     var nIcons = {
+        mail:    ['#2563eb', '<path d="M3 8l9 6 9-6M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/>'],
         task:    ['#2563eb', '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>'],
         service: ['#f97316', '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/>'],
         alert:   ['#eab308', '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>']
@@ -1448,7 +1450,7 @@
             b.type = 'button'; b.className = 'np-item' + (n.r ? '' : ' unread');
             b.innerHTML = '<span class="np-ic" style="background:' + ic[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ic[1] + '</svg></span>' +
                 '<span class="np-tx"><b>' + esc(n.t) + '</b><span>' + esc(n.d) + '</span><small>' + esc(n.s) + '</small></span><i class="np-dot"></i>';
-            b.onclick = function () { n.r = true; renderNotifs(); };
+            b.onclick = function () { n.r = true; if (n.u) { window.location.href = n.u; return; } renderNotifs(); };
             l.appendChild(b);
         });
         var u = notifs.filter(function (n) { return !n.r; }).length;

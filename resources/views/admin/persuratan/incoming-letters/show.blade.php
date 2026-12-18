@@ -10,10 +10,9 @@
     .timeline-disp { border-left: 2px solid var(--border-color); margin-left: 8px; padding-left: 20px; position: relative; margin-bottom: 24px; }
     .timeline-disp::before { content: ''; position: absolute; left: -6px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg-card); }
 
-    .form-control { width: 100%; padding: 11px 14px; background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-main); font-size: 13px; outline: none; }
-    .form-control:focus { border-color: var(--accent); background: var(--bg-card); }
-    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; }
     .sticky-side { position: sticky; top: 84px; }
+    .letter-grid { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
+    @media (max-width: 900px) { .letter-grid { grid-template-columns: 1fr; } .sticky-side { position: static; } }
 </style>
 
 <div class="page-head" style="margin-bottom: 20px;">
@@ -27,13 +26,14 @@
 </div>
 
 @if(session('success'))<div class="alert alert-success" style="margin-bottom:20px;">{{ session('success') }}</div>@endif
+@if(session('error'))<div class="alert alert-error" style="margin-bottom:20px;">{{ session('error') }}</div>@endif
 @if($errors->any())
     <div class="alert alert-error" style="margin-bottom:20px;">
         <ul style="margin-left:16px;">@foreach($errors->all() as $e) <li>{{ $e }}</li> @endforeach</ul>
     </div>
 @endif
 
-<div style="display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start;">
+<div class="letter-grid">
 
     <!-- KOLOM KIRI -->
     <div>
@@ -46,15 +46,7 @@
             <div class="info-grid"><div class="info-label">Tanggal</div><div class="info-val">{{ $incomingLetter->letter_date?->format('d F Y') ?? '-' }}</div></div>
             <div class="info-grid"><div class="info-label">Status</div>
                 <div>
-                    @php
-                        $color = match($incomingLetter->status) {
-                            'registered' => 'badge-warning',
-                            'awaiting_direction' => 'badge-info',
-                            'archived' => 'badge-success',
-                            default => 'badge-muted'
-                        };
-                    @endphp
-                    <span class="badge {{ $color }}"><span class="dot"></span>{{ Str::headline($incomingLetter->status) }}</span>
+                    <span class="badge {{ $incomingLetter->statusBadge() }}"><span class="dot"></span>{{ $incomingLetter->statusLabel() }}</span>
                 </div>
             </div>
             <div class="info-grid" style="margin-bottom:0;"><div class="info-label">Ringkasan</div><div class="info-val" style="font-weight:400; color:var(--text-muted);">{{ $incomingLetter->summary ?? '-' }}</div></div>
@@ -83,17 +75,18 @@
         <div class="table-card" style="padding: 24px;">
             <h3 style="font-size:16px; font-weight:700; margin-bottom:16px; color:var(--text-main);">Riwayat Disposisi ({{ $dispositions->count() }})</h3>
             @forelse($dispositions as $d)
-                <div class="timeline-disp">
+                <div class="timeline-disp" style="{{ $d->parent_disposition_id ? 'margin-left:24px;' : '' }}">
                     <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
-                        <strong style="color:var(--text-main);">{{ $d->fromUser->name }} &rarr; {{ $d->toUser->name ?? '-' }}</strong>
+                        <strong style="color:var(--text-main);">{{ $d->parent_disposition_id ? '↳ ' : '' }}{{ $d->fromUser->name ?? '-' }} &rarr; {{ $d->toUser->name ?? '-' }}</strong>
                         <span style="color:var(--text-muted);">{{ $d->created_at->format('d/m/Y H:i') }}</span>
                     </div>
                     <div style="background:var(--bg-soft); padding:12px; border-radius:8px; font-size:13px; color:var(--text-main); margin-top:8px; border:1px solid var(--border-color);">
                         "{{ $d->instruction }}"
                     </div>
-                    <div style="margin-top:8px; font-size:11px; display:flex; gap:12px; color:var(--text-muted);">
+                    <div style="margin-top:8px; font-size:11px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; color:var(--text-muted);">
                         <span>Prioritas: <strong style="color:{{ $d->priority == 'urgent' ? '#ef4444' : 'inherit' }}">{{ ucfirst($d->priority) }}</strong></span>
-                        <span>Status: <strong>{{ strtoupper($d->status) }}</strong></span>
+                        <span class="badge badge-{{ $d->statusTone() }}"><span class="dot"></span>{{ $d->statusLabel() }}</span>
+                        @if($d->due_at)<span>Tenggat: <strong style="color:{{ $d->isOverdue() ? '#ef4444' : 'inherit' }}">{{ $d->due_at->format('d/m/Y') }}</strong></span>@endif
                     </div>
                 </div>
             @empty
@@ -102,42 +95,45 @@
         </div>
     </div>
 
-    <!-- KOLOM KANAN (FORM DISPOSISI STICKY) -->
+    <!-- KOLOM KANAN: TERUSKAN KE KEPALA BAGIAN -->
     <div class="sticky-side">
         <div class="table-card" style="padding: 24px; border-top: 4px solid var(--accent);">
-            <h3 style="font-size:16px; font-weight:700; margin-bottom:16px; color:var(--text-main);">Beri Disposisi</h3>
-            <form method="POST" action="{{ route('admin.persuratan.incoming-letters.dispositions.store', $incomingLetter) }}">
-                @csrf
-                <div style="margin-bottom:16px;">
-                    <label class="form-label">Penerima *</label>
-                    <select name="to_user_id" required class="form-control">
-                        <option value="">-- Pilih Kaban/Kasubbag --</option>
-                        @foreach($users as $u)
-                            <option value="{{ $u->id }}" {{ old('to_user_id')==$u->id ? 'selected' : '' }}>{{ $u->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
+            <h3 style="font-size:16px; font-weight:700; margin-bottom:8px; color:var(--text-main);">Teruskan ke Kepala Bagian</h3>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px; line-height:1.5;">
+                Kepala Bagian yang menentukan disposisi dan pelaksana surat ini.
+            </p>
 
-                <div style="margin-bottom:16px;">
-                    <label class="form-label">Instruksi *</label>
-                    <textarea name="instruction" rows="4" required class="form-control" placeholder="Tulis instruksi...">{{ old('instruction') }}</textarea>
+            @if(in_array($incomingLetter->status, ['registered', 'awaiting_direction']))
+                @if($incomingLetter->directedTo)
+                    <div style="background:var(--bg-soft); border:1px solid var(--border-color); border-radius:8px; padding:10px 12px; font-size:12.5px; margin-bottom:16px;">
+                        Sudah diteruskan ke <strong>{{ $incomingLetter->directedTo->name }}</strong>
+                        pada {{ $incomingLetter->forwarded_at?->format('d/m/Y H:i') }}. Anda masih bisa mengganti tujuannya sebelum didisposisikan.
+                    </div>
+                @endif
+                <form method="POST" action="{{ route('admin.persuratan.incoming-letters.forward', $incomingLetter) }}">
+                    @csrf
+                    <div style="margin-bottom:20px;">
+                        <label class="form-label" for="directed_to_user_id">Kepala Bagian *</label>
+                        <select name="directed_to_user_id" id="directed_to_user_id" required class="form-control">
+                            <option value="">-- Pilih Kepala Bagian --</option>
+                            @foreach($heads as $h)
+                                <option value="{{ $h->id }}" @selected(old('directed_to_user_id', $incomingLetter->directed_to_user_id) == $h->id)>{{ $h->name }}</option>
+                            @endforeach
+                        </select>
+                        @if($heads->isEmpty())
+                            <p style="font-size:12px; color:#ef4444; margin-top:6px;">Belum ada user dengan role Kepala Bagian.</p>
+                        @endif
+                    </div>
+                    <x-button type="submit" block submit-loading>
+                        {{ $incomingLetter->directedTo ? 'Ganti Tujuan' : 'Teruskan Surat' }}
+                    </x-button>
+                </form>
+            @else
+                <div style="font-size:13px; color:var(--text-main);">
+                    Surat sudah didisposisikan oleh {{ $incomingLetter->directedTo->name ?? 'pejabat' }}.
+                    Pantau tindak lanjutnya di riwayat disposisi.
                 </div>
-
-                <!-- Tumpuk ke bawah -->
-                <div style="margin-bottom:16px;">
-                    <label class="form-label">Prioritas</label>
-                    <select name="priority" class="form-control">
-                        <option value="normal" {{ old('priority') == 'normal' ? 'selected' : '' }}>Normal</option>
-                        <option value="urgent" {{ old('priority') == 'urgent' ? 'selected' : '' }}>Urgent (Mendesak)</option>
-                    </select>
-                </div>
-                <div style="margin-bottom:24px;">
-                    <label class="form-label">Batas Waktu (Tenggat)</label>
-                    <input type="date" name="due_at" value="{{ old('due_at') }}" class="form-control">
-                </div>
-
-                <button type="submit" class="btn" style="width:100%; padding:12px; font-size:13.5px;">Kirim Disposisi</button>
-            </form>
+            @endif
         </div>
     </div>
 

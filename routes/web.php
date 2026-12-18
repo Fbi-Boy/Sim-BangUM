@@ -1,9 +1,8 @@
-
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\TranslateController;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return Auth::check()
@@ -11,7 +10,7 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
 
 Route::middleware(['auth'])->group(function () {
 
@@ -21,14 +20,14 @@ Route::middleware(['auth'])->group(function () {
         [TranslateController::class, 'batch']
     )->name('translate.batch');
 
-    require __DIR__ . '/shared.php';
-    require __DIR__ . '/pegawai.php';
-    require __DIR__ . '/pejabat.php';
-    require __DIR__ . '/pengemudi.php';
-    require __DIR__ . '/auditor.php';
+    require __DIR__.'/shared.php';
+    require __DIR__.'/pegawai.php';
+    require __DIR__.'/pejabat.php';
+    require __DIR__.'/pengemudi.php';
+    require __DIR__.'/auditor.php';
 });
 
-require __DIR__ . '/super-admin.php';
+require __DIR__.'/super-admin.php';
 
 foreach ([
     ['admin.persuratan', 'admin/persuratan', 'super_admin,admin_persuratan'],
@@ -45,6 +44,6 @@ foreach ([
         ->prefix($prefix)
         ->name("{$name}.")
         ->group(function () use ($prefix) {
-            require __DIR__ . "/{$prefix}.php";
+            require __DIR__."/{$prefix}.php";
         });
 }

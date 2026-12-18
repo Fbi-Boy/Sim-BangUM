@@ -106,6 +106,19 @@ body.dark-mode .due.overdue .due-date, body.dark-mode .due.overdue .due-note { c
 .btn-open:hover { background: #2563eb; color: #fff; }
 .btn-open:hover svg { transform: translateX(3px); }
 
+/* ---------- form & pesan ---------- */
+.form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; }
+.form-control {
+    width: 100%; padding: 11px 14px; background: var(--bg-soft, #f3f6fd); border: 1px solid var(--border-color);
+    border-radius: 10px; color: var(--text-main); font-size: 13px; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.form-control:focus { border-color: var(--accent, #2563eb); box-shadow: 0 0 0 3px var(--accent-soft, #eef3ff); }
+.alert { padding: 12px 16px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+.alert-success { background: rgba(16,185,129,.13); color: #059669; }
+.alert-error   { background: rgba(239,68,68,.13);  color: #dc2626; }
+body.dark-mode .alert-success { color: #34d399; }
+body.dark-mode .alert-error   { color: #f87171; }
+
 /* ---------- keadaan kosong ---------- */
 .empty-state { text-align: center; padding: 56px 20px; }
 .empty-ico { width: 70px; height: 70px; border-radius: 22px; margin: 0 auto 16px; display: grid; place-items: center; background: var(--accent-soft, #eef3ff); color: var(--accent, #2563eb); }

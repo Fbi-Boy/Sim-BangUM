@@ -87,7 +87,7 @@
 
 <div class="page-head" style="margin-bottom: 24px;">
     <div>
-        <a href="{{ route('pegawai.dispositions.index') }}" style="color: var(--text-muted); font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+        <a href="{{ route('dispositions.index') }}" style="color: var(--text-muted); font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             Kembali ke Kotak Disposisi
         </a>
@@ -97,7 +97,7 @@
 </div>
 
 @if(session('success'))
-    <div class="alert alert-success" style="background: #dcfce7; color: #166534; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; font-weight: 500;">
+    <div class="alert alert-success" style="margin-bottom:16px;">
         {{ session('success') }}
     </div>
 @endif
@@ -133,7 +133,7 @@
         </div>
 
         <div class="card-custom">
-            <h3 class="card-title">Instruksi Dari Atasan</h3>
+            <h3 class="card-title">Instruksi dari {{ $disposition->fromUser->name ?? 'Atasan' }}</h3>
             <div class="inst-box">
                 "{{ $disposition->instruction }}"
             </div>
@@ -146,7 +146,7 @@
                 </div>
                 <div>
                     <span class="label-sm">Status Saat Ini</span>
-                    <div class="val-md">{{ strtoupper(str_replace('_', ' ', $disposition->status)) }}</div>
+                    <div class="val-md">{{ $disposition->statusLabel() }}</div>
                 </div>
             </div>
         </div>
@@ -190,7 +190,7 @@
                                     {{ $doc->humanSize() }} · {{ $doc->created_at->format('d M Y') }}
                                 </div>
                             </div>
-                            <a href="{{ route('admin.persuratan.incoming-letters.documents.download', [$letter, $doc]) }}"
+                            <a href="{{ route('letters.documents.download', [$letter, $doc]) }}"
                                class="attach-btn" target="_blank" rel="noopener">
                                 Unduh
                             </a>
@@ -211,28 +211,90 @@
 
     <!-- ============ KANAN ============ -->
     <div>
-        <div class="card-custom">
-            <h3 class="card-title">Update Progres Tugas</h3>
-            <form method="POST" action="{{ route('pegawai.dispositions.update', $disposition) }}">
-                @csrf
-                <div style="margin-bottom: 16px;">
-                    <label class="label-sm">Ubah Status</label>
-                    <select name="status" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-main); font-family: inherit;" required>
-                        <option value="accepted" {{ $disposition->status == 'accepted' ? 'selected' : '' }}>Diterima (Belum Mulai)</option>
-                        <option value="in_progress" {{ $disposition->status == 'in_progress' ? 'selected' : '' }}>Sedang Dikerjakan</option>
-                        <option value="completed" {{ $disposition->status == 'completed' ? 'selected' : '' }}>Selesai</option>
-                        <option value="returned" {{ $disposition->status == 'returned' ? 'selected' : '' }}>Dikembalikan ke Atasan</option>
-                    </select>
+        @if(session('error'))
+            <div class="card-custom" style="border-left:4px solid #ef4444; color:#b91c1c; font-size:13px;">{{ session('error') }}</div>
+        @endif
+
+        @if($errors->any())
+            <div class="alert alert-error" style="margin-bottom:16px;">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
+        @endif
+
+        @if($disposition->children->isNotEmpty())
+            <div class="card-custom">
+                <h3 class="card-title">Diteruskan ke Bawahan ({{ $disposition->children->count() }})</h3>
+                @foreach($disposition->children as $c)
+                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:8px 0; border-bottom:1px solid var(--border-color);">
+                        <span>{{ $c->toUser->name ?? '-' }}</span>
+                        <span style="display:flex; align-items:center; gap:8px;"><span class="badge badge-{{ $c->statusTone() }}"><span class="dot"></span>{{ $c->statusLabel() }}</span>@include('pejabat.dispositions._cancel', ['disposition' => $c])</span>
+                    </div>
+                @endforeach
+                @if($disposition->status === 'delegated')
+                    <p style="font-size:12px; color:var(--text-muted); margin-top:10px; line-height:1.5;">
+                        Setelah semua hasil bawahan Anda setujui di menu Review Hasil, disposisi ini otomatis dikirim ke {{ $disposition->fromUser->name ?? 'atasan' }} untuk direview.
+                    </p>
+                @endif
+            </div>
+        @endif
+
+        @if($canForward)
+            <div class="card-custom">
+                <h3 class="card-title">Teruskan ke Bawahan</h3>
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">Tugaskan sebagian atau seluruh pekerjaan ini ke staf. Anda yang akan mereview hasilnya.</p>
+                <x-button href="{{ route('pejabat.dispositions.forward.create', $disposition) }}" variant="soft" block>
+                    Teruskan Disposisi
+                </x-button>
+            </div>
+        @endif
+
+        @if($disposition->isWorkable())
+            <div class="card-custom">
+                <h3 class="card-title">Update Progres</h3>
+                <form method="POST" action="{{ route('dispositions.update', $disposition) }}">
+                    @csrf
+                    <div style="margin-bottom: 16px;">
+                        <label class="label-sm" for="status">Status</label>
+                        <select name="status" id="status" class="form-control" required>
+                            <option value="accepted" @selected($disposition->status === 'accepted')>Diterima (belum mulai)</option>
+                            <option value="in_progress" @selected(in_array($disposition->status, ['in_progress', 'returned']))>Sedang dikerjakan</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label class="label-sm" for="progress_note">Catatan Progres <span style="color:#ef4444">*</span></label>
+                        <textarea name="progress_note" id="progress_note" rows="3" class="form-control" placeholder="Contoh: Sedang koordinasi dengan bidang terkait..." required></textarea>
+                    </div>
+                    <x-button type="submit" block submit-loading>
+                        Simpan Progres
+                    </x-button>
+                </form>
+            </div>
+
+            @if($disposition->status !== 'assigned' && ! $hasOpenChildren)
+                <div class="card-custom" style="border-top: 4px solid #16a34a;">
+                    <h3 class="card-title">Kirim Hasil ke {{ $disposition->fromUser->name ?? 'Atasan' }}</h3>
+                    <form method="POST" action="{{ route('dispositions.submit', $disposition) }}" enctype="multipart/form-data">
+                        @csrf
+                        <div style="margin-bottom: 20px;">
+                            <label class="label-sm" for="result_note">Laporan Hasil <span style="color:#ef4444">*</span></label>
+                            <textarea name="progress_note" id="result_note" rows="4" maxlength="2000" class="form-control" placeholder="Ringkas apa yang sudah dikerjakan dan hasilnya." required>{{ old('progress_note') }}</textarea>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <label class="label-sm" for="documents">Lampiran (opsional)</label>
+                            <input type="file" name="documents[]" id="documents" class="form-control" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+                            <small style="font-size:11.5px; color:var(--text-muted);">Maksimal 5 file, 10 MB per file. PDF, gambar, Word, Excel, atau PowerPoint.</small>
+                        </div>
+                        <x-button type="submit" variant="success" block submit-loading>
+                            Kirim Hasil
+                        </x-button>
+                    </form>
                 </div>
-                <div style="margin-bottom: 20px;">
-                    <label class="label-sm">Catatan Progres <span style="color:#ef4444">*</span></label>
-                    <textarea name="progress_note" rows="3" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-main); font-family: inherit;" placeholder="Contoh: Sedang koordinasi dengan bidang terkait..." required></textarea>
-                </div>
-                <button type="submit" style="width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer;">
-                    Simpan Progres
-                </button>
-            </form>
-        </div>
+            @elseif($disposition->status === 'assigned')
+                <p style="font-size:12.5px; color:var(--text-muted); margin:-8px 0 16px;">Ubah status ke "Diterima" atau "Sedang dikerjakan" untuk bisa mengirim hasil.</p>
+            @endif
+        @elseif($disposition->status === 'submitted')
+            <div class="card-custom" style="font-size:13px;">Hasil sudah dikirim dan menunggu review {{ $disposition->fromUser->name ?? 'atasan' }}.</div>
+        @elseif($disposition->isClosed())
+            <div class="card-custom" style="font-size:13px;">Disposisi ini sudah {{ strtolower($disposition->statusLabel()) }}.</div>
+        @endif
 
         <div class="card-custom">
             <h3 class="card-title">Riwayat Pekerjaan ({{ $disposition->updates->count() }})</h3>
@@ -242,8 +304,9 @@
                     @foreach($disposition->updates as $upd)
                         <div class="tl-step">
                             <div class="tl-time">{{ $upd->created_at->format('d M Y - H:i') }} WIB</div>
-                            <div class="tl-status">{{ strtoupper(str_replace('_', ' ', $upd->status)) }}</div>
+                            <div class="tl-status">{{ \App\Models\LetterDisposition::STATUS_LABELS[$upd->status] ?? strtoupper(str_replace('_', ' ', $upd->status)) }}</div>
                             <div class="tl-note">{{ $upd->progress_note }}</div>
+                            @include('pejabat.reviews._files', ['update' => $upd])
                         </div>
                     @endforeach
                 </div>
