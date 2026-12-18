@@ -13,7 +13,7 @@ class AssetLoanRequestController extends Controller
 {
     public function index()
     {
-        $loans = AssetLoan::with(['asset', 'documents'])->where('requester_user_id', auth()->id())->latest()->paginate(15);
+        $loans = AssetLoan::with(['asset', 'documents'])->where('requester_user_id', auth()->id())->latest()->latest('id')->paginate(15);
 
         return view('pegawai.asset-loans.index', compact('loans'));
     }

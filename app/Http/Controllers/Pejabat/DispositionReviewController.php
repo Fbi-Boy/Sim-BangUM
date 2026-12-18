@@ -17,7 +17,7 @@ class DispositionReviewController extends Controller
         $dispositions = LetterDisposition::with(['incomingLetter', 'toUser', 'fromUser'])
             ->submitted()
             ->where('from_user_id', Auth::id())
-            ->latest('submitted_at')
+            ->latest('submitted_at')->latest('id')
             ->paginateSimbu();
 
         return view('pejabat.reviews.index', compact('dispositions'));

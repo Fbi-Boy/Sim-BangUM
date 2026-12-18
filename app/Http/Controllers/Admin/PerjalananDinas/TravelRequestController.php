@@ -9,7 +9,7 @@ class TravelRequestController extends Controller
 {
     public function index()
     {
-        $requests = OfficialTravelRequest::with('requester')->latest()->paginate(15);
+        $requests = OfficialTravelRequest::with('requester')->latest()->latest('id')->paginate(15);
 
         return view('admin.perjalanan-dinas.requests.index', compact('requests'));
     }

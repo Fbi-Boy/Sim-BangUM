@@ -17,7 +17,7 @@ class MyDispositionController extends Controller
         $dispositions = LetterDisposition::with(['incomingLetter', 'fromUser'])
             ->forUser(Auth::id())
             ->active() // termasuk delegated; exclude submitted, approved
-            ->latest()
+            ->latest()->latest('id')
             ->paginateSimbu();
 
         return view('pegawai.my-dispositions.index', compact('dispositions'));
@@ -28,7 +28,7 @@ class MyDispositionController extends Controller
         $dispositions = LetterDisposition::with(['incomingLetter', 'fromUser'])
             ->forUser(Auth::id())
             ->whereIn('status', array_merge(LetterDisposition::SUBMITTED_STATUSES, LetterDisposition::CLOSED_STATUSES))
-            ->latest()
+            ->latest()->latest('id')
             ->paginateSimbu();
 
         return view('pegawai.my-dispositions.index', [

@@ -16,7 +16,7 @@ class VehicleController extends Controller
 {
     public function index()
     {
-        $vehicles = Vehicle::latest()->paginateSimbu();  // ⬅️ GANTI
+        $vehicles = Vehicle::latest()->latest('id')->paginateSimbu();  // ⬅️ GANTI
 
         return view('admin.kendaraan.vehicles.index', compact('vehicles'));
     }
@@ -50,7 +50,7 @@ class VehicleController extends Controller
     public function requests()
     {
         $requests = VehicleRequest::with(['vehicle', 'requester', 'documents'])
-            ->latest()
+            ->latest()->latest('id')
             ->paginateSimbu();  // ⬅️ GANTI
 
         $drivers = User::whereHas('roles', fn ($q) => $q->where('code', 'pengemudi'))

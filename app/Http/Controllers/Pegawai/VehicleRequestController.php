@@ -12,7 +12,7 @@ class VehicleRequestController extends Controller
 {
     public function index()
     {
-        $requests = VehicleRequest::with(['vehicle', 'documents'])->where('requester_user_id', auth()->id())->latest()->paginate(15);
+        $requests = VehicleRequest::with(['vehicle', 'documents'])->where('requester_user_id', auth()->id())->latest()->latest('id')->paginate(15);
 
         return view('pegawai.vehicle-requests.index', compact('requests'));
     }

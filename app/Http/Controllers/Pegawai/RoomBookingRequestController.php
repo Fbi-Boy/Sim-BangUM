@@ -13,7 +13,7 @@ class RoomBookingRequestController extends Controller
 {
     public function index()
     {
-        $bookings = RoomBooking::with(['room', 'documents'])->where('requester_user_id', auth()->id())->latest()->paginate(15);
+        $bookings = RoomBooking::with(['room', 'documents'])->where('requester_user_id', auth()->id())->latest()->latest('id')->paginate(15);
 
         return view('pegawai.room-bookings.index', compact('bookings'));
     }

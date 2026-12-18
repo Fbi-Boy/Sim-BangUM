@@ -13,7 +13,7 @@ class AssetController extends Controller
 {
     public function index()
     {
-        $assets = Asset::with('category')->latest()->paginate(15);
+        $assets = Asset::with('category')->latest()->latest('id')->paginate(15);
 
         return view('admin.inventaris.assets.index', compact('assets'));
     }
@@ -51,7 +51,7 @@ class AssetController extends Controller
 
     public function loans()
     {
-        $loans = AssetLoan::with(['asset', 'requester', 'documents'])->latest()->paginate(15);
+        $loans = AssetLoan::with(['asset', 'requester', 'documents'])->latest()->latest('id')->paginate(15);
 
         return view('admin.inventaris.loans.index', compact('loans'));
     }

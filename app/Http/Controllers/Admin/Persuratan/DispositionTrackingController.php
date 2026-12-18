@@ -20,8 +20,7 @@ class DispositionTrackingController extends Controller
             ->when($request->filled('q'), fn ($q) => $q->whereHas('incomingLetter', fn ($l) => $l
                 ->where('subject', 'like', '%'.$request->query('q').'%')
                 ->orWhere('sender_name', 'like', '%'.$request->query('q').'%')))
-            ->orderByRaw('due_at is null')
-            ->orderBy('due_at')
+            ->latest()->latest('id')
             ->paginateSimbu();
 
         $counts = [

@@ -16,7 +16,7 @@ class IncomingLetterController extends Controller
 {
     public function index()
     {
-        $letters = IncomingLetter::latest()->paginateSimbu();
+        $letters = IncomingLetter::latest()->latest('id')->paginateSimbu();
 
         return view('admin.persuratan.incoming-letters.index', compact('letters'));
     }

@@ -13,7 +13,7 @@ class TravelRequestController extends Controller
 {
     public function index()
     {
-        $requests = OfficialTravelRequest::with('documents')->where('requester_user_id', auth()->id())->latest()->paginate(15);
+        $requests = OfficialTravelRequest::with('documents')->where('requester_user_id', auth()->id())->latest()->latest('id')->paginate(15);
 
         return view('pegawai.travel-requests.index', compact('requests'));
     }

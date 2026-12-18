@@ -12,7 +12,7 @@ class RoomController extends Controller
 {
     public function index()
     {
-        $rooms = Room::latest()->paginate(15);
+        $rooms = Room::latest()->latest('id')->paginate(15);
 
         return view('admin.fasilitas.rooms.index', compact('rooms'));
     }
@@ -44,7 +44,7 @@ class RoomController extends Controller
 
     public function bookings()
     {
-        $bookings = RoomBooking::with(['room', 'requester', 'documents'])->latest()->paginate(15);
+        $bookings = RoomBooking::with(['room', 'requester', 'documents'])->latest()->latest('id')->paginate(15);
 
         return view('admin.fasilitas.bookings.index', compact('bookings'));
     }

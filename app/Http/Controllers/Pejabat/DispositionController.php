@@ -25,7 +25,7 @@ class DispositionController extends Controller
 
         $letters = IncomingLetter::with(['directedTo', 'registeredBy'])
             ->awaitingDispositionBy($user)
-            ->orderBy('forwarded_at')
+            ->latest('forwarded_at')->latest('id')
             ->paginateSimbu();
 
         return view('pejabat.dispositions.index', compact('letters'));

@@ -24,7 +24,7 @@
 
     $initials = fn($name) => mb_strtoupper(collect(preg_split('/\s+/', trim($name)))->take(2)->map(fn($w) => mb_substr($w, 0, 1))->join(''));
 
-    /* ============ GABUNGKAN SEMUA JENIS JADI SATU DAFTAR (terlama di atas) ============ */
+    /* ============ GABUNGKAN SEMUA JENIS JADI SATU DAFTAR (terbaru di atas) ============ */
     $rows = collect();
     foreach ($sections as $s) {
         foreach ($s['items'] as $item) {
@@ -45,7 +45,7 @@
             ]);
         }
     }
-    $rows  = $rows->sortBy('created')->values();
+    $rows  = $rows->sortBy([['created', 'desc'], ['id', 'desc']])->values();
     $total = $rows->count();
     $today = $rows->filter(fn($r) => $r['created']->isToday())->count();
     $late  = $rows->filter(fn($r) => $r['created']->lt(now()->subDays(3)))->count();
@@ -107,7 +107,7 @@
 <div class="page-head">
     <div>
         <h2>Inbox Persetujuan</h2>
-        <p>Tinjau pengajuan yang menunggu keputusan Anda. Pengajuan terlama ditampilkan paling atas.</p>
+        <p>Tinjau pengajuan yang menunggu keputusan Anda. Pengajuan terbaru ditampilkan paling atas.</p>
     </div>
 </div>
 

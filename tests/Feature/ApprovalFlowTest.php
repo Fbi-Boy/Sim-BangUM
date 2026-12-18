@@ -201,6 +201,20 @@ class ApprovalFlowTest extends TestCase
         $this->assertSame(1, VehicleRequest::count());
     }
 
+    public function test_tables_show_newest_first_even_when_created_at_the_same_moment(): void
+    {
+        $this->freezeSecond();
+        $this->loan()->update(['loan_number' => 'PINJAM-LAMA']);
+        $this->loan()->update(['loan_number' => 'PINJAM-BARU']);
+        $this->actingAs($this->pegawai)->get(route('pegawai.asset-loans.index'))->assertSeeInOrder(['PINJAM-BARU', 'PINJAM-LAMA']);
+        $this->actingAs($this->userWithRole('admin_inventaris'))->get(route('admin.inventaris.loans.index'))->assertSeeInOrder(['PINJAM-BARU', 'PINJAM-LAMA']);
+
+        $this->vehicleRequest()->update(['destination' => 'Tujuan Lama']);
+        $this->travel(1)->minutes();
+        $this->vehicleRequest()->update(['destination' => 'Tujuan Baru']);
+        $this->actingAs($this->kabag)->get(route('pejabat.approvals.index'))->assertSeeInOrder(['Tujuan Baru', 'Tujuan Lama']);
+    }
+
     public function test_every_sidebar_menu_opens_for_every_role(): void
     {
         $this->loan();

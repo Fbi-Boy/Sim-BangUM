@@ -13,7 +13,7 @@ class TaskController extends Controller
     public function index()
     {
         $tasks = VehicleAssignment::with(['vehicle', 'request', 'assigner'])
-            ->where('driver_user_id', auth()->id())->released()->latest()->paginate(15);
+            ->where('driver_user_id', auth()->id())->released()->latest()->latest('id')->paginate(15);
 
         return view('pengemudi.tasks.index', compact('tasks'));
     }

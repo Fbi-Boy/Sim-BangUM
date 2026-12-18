@@ -14,7 +14,7 @@ class StockRequestController extends Controller
 {
     public function index()
     {
-        $requests = StockRequest::with(['items.supplyItem', 'documents'])->where('requester_user_id', auth()->id())->latest()->paginate(15);
+        $requests = StockRequest::with(['items.supplyItem', 'documents'])->where('requester_user_id', auth()->id())->latest()->latest('id')->paginate(15);
 
         return view('pegawai.stock-requests.index', compact('requests'));
     }
