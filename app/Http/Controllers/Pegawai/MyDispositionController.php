@@ -42,16 +42,20 @@ class MyDispositionController extends Controller
         ]);
     }
 
-    public function show(LetterDisposition $disposition)
+    /** Penerima bisa mengerjakan. Pengirim dan atasannya hanya melihat, misalnya dari Pantau Disposisi. */
+    public function show(LetterDisposition $disposition): View
     {
-        if ((int) $disposition->to_user_id !== (int) Auth::id()) {
-            abort(403, 'Bukan disposisi Anda.');
-        }
-        $disposition->load(['incomingLetter.documents', 'fromUser', 'children.toUser', 'updates' => fn ($q) => $q->with('documents')->latest()]);
+        $user = Auth::user();
+        abort_unless($disposition->isVisibleTo($user), 403, 'Anda tidak terlibat dalam disposisi ini.');
+
+        $isRecipient = (int) $disposition->to_user_id === (int) $user->id;
+        $disposition->load(['incomingLetter.documents', 'fromUser', 'toUser', 'children.toUser', 'updates' => fn ($q) => $q->with('documents')->latest()]);
 
         return view('pegawai.my-dispositions.show', [
             'disposition' => $disposition,
-            'canForward' => $disposition->isForwardable() && DispositionHierarchy::canDispose(Auth::user()),
+            'isRecipient' => $isRecipient,
+            'canTrack' => $user->hasAnyRole(['super_admin', 'admin_persuratan', 'kepala_bagian']),
+            'canForward' => $isRecipient && $disposition->isForwardable() && DispositionHierarchy::canDispose($user),
             'hasOpenChildren' => $disposition->hasOpenChildren(),
         ]);
     }

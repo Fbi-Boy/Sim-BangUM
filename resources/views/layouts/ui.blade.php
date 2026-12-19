@@ -218,6 +218,7 @@ body.dark-mode .alert-error   { color: #f87171; }
 .iv-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .iv-grid > *, .form-grid > * { min-width: 0; }
 .iv-grid .table-card { margin-bottom: 24px; border-radius: 16px; }
+.iv-grid .cell-main { min-width: 140px; }
 .iv-card { padding: 24px; margin-bottom: 24px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,.02); }
 .iv-card > h3, .iv-title, .form-grid > h3 { margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); font-size: 16px; font-weight: 700; color: var(--text-main); }
 .iv-title { margin: 0; padding: 20px 24px 14px; border-bottom: 0; }

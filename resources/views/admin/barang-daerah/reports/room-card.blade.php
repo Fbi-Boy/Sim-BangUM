@@ -10,7 +10,8 @@
         <option value="">Pilih ruangan</option>
         @foreach($rooms as $r)<option value="{{ $r->id }}" @selected($room?->id === $r->id)>{{ $r->name }} ({{ $itemCounts[$r->id] ?? 0 }} barang)</option>@endforeach
     </select>
-    <noscript><x-button type="submit" size="sm">Tampilkan</x-button></noscript>
+    {{-- Jangan pakai x-button di sini: gaya tombol ikut masuk ke noscript dan hilang dari seluruh halaman --}}
+    <noscript><button type="submit" class="form-control" style="margin-top:10px;">Tampilkan</button></noscript>
 </form>
 @if($room)
     <div class="bm-print-only bm-heading"><strong>KARTU INVENTARIS RUANGAN</strong><br>{{ config('bmd.unit_name') }}<br>Ruangan: {{ $room->name }} ({{ $room->room_code }})</div>
