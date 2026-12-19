@@ -1179,7 +1179,7 @@ Penempatan pegawai di unit, rancangan awal. Saat ini hanya diisi seeder, tidak p
 
 Ditulis di sini supaya tidak dikira fitur yang rusak.
 
-- Sekitar 40 controller masih kerangka kosong dan tidak punya route. Contohnya peminjaman arsip, rekonsiliasi BMD, jadwal perawatan, dan pengaturan sistem.
+- Peminjaman arsip, rekonsiliasi BMD, jadwal perawatan, mutasi aset, dan pengaturan sistem belum dibuat. Kerangka controller kosongnya sudah dihapus.
 - Tabel `employees`, `positions`, dan `employee_assignments` hanya diisi seeder. Data pegawai yang dipakai aplikasi ada di `users`.
 - Kolom `to_unit_id`, `scope_unit_id`, `recipient_unit_id`, dan `creating_unit_id` disiapkan untuk disposisi dan akses per unit, tetapi belum diatur dari halaman mana pun.
 - Halaman rekap `/reports` tidak ada di sidebar. Jalan masuknya akses cepat di dashboard Super Admin, Kepala Bagian, dan Kasubbag.

@@ -183,7 +183,6 @@ Kerangka halaman ada di [`layouts.app`](../../resources/views/layouts/app.blade.
 | [`resources/views/components/page-head.blade.php`](../../resources/views/components/page-head.blade.php) | Kepala halaman |
 | [`resources/views/components/stat-cards.blade.php`](../../resources/views/components/stat-cards.blade.php) | Deretan kartu angka di atas tabel |
 | [`resources/views/components/table-head.blade.php`](../../resources/views/components/table-head.blade.php) | Bar di atas tabel: filter, pencarian, dan tombol |
-| [`resources/views/components/table-foot.blade.php`](../../resources/views/components/table-foot.blade.php) | Kaki tabel: jumlah baris dan pindah halaman |
 | [`resources/views/components/history.blade.php`](../../resources/views/components/history.blade.php) | Riwayat satu data |
 | [`resources/views/components/attachments.blade.php`](../../resources/views/components/attachments.blade.php) | Daftar lampiran |
 | [`resources/views/components/button.blade.php`](../../resources/views/components/button.blade.php) | Tombol dengan gaya seragam |
