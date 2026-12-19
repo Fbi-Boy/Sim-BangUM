@@ -1,131 +1,126 @@
 # Panduan Instalasi SIM-BangUM
 
-Dokumen ini menjelaskan cara memasang dan menjalankan **SIM-BangUM (Sistem Informasi Manajemen Bagian Umum)** pada komputer atau server lokal menggunakan Laragon atau XAMPP.
+Panduan ini menjelaskan cara menjalankan SIM-BangUM di laptop Windows, mulai dari laptop kosong sampai aplikasinya bisa dibuka dan sudah berisi data contoh.
 
-> Panduan ini ditujukan untuk lingkungan pengembangan/lokal. Untuk deployment ke server production, diperlukan konfigurasi keamanan, web server, HTTPS, backup, dan environment production tersendiri.
+Ikuti urutannya dari atas. Kalau ada langkah yang gagal, lihat [Kalau Ada Masalah](#kalau-ada-masalah) sebelum melanjutkan.
 
-## 1. Persyaratan Sistem
+**Ringkasan untuk yang sudah terbiasa:**
 
-Pastikan perangkat sudah memiliki perangkat lunak berikut:
+```bash
+git clone --single-branch https://github.com/Fbi-Boy/Sim-BangUM.git
+cd Sim-BangUM
+composer install
+cp .env.example .env
+php artisan key:generate
+# buat database kosong bernama sim_bangum, lalu:
+php artisan migrate:fresh --seed
+php artisan serve
+```
 
-| Komponen | Versi / Keterangan |
-|---|---|
-| PHP | 8.3 atau lebih baru yang kompatibel dengan Laravel 13 |
-| Composer | Versi stabil terbaru |
-| Node.js & npm | Versi LTS yang kompatibel dengan Vite |
-| MySQL / MariaDB | Disediakan oleh Laragon atau XAMPP |
-| Git | Untuk mengambil source code |
-| Browser | Chrome, Firefox, Edge, atau browser modern lainnya |
+---
 
-### Ekstensi PHP
+## 1. Siapkan Aplikasi Pendukung
 
-Pastikan ekstensi PHP yang umum dibutuhkan Laravel aktif, khususnya:
+| Aplikasi | Versi | Kegunaan |
+|---|---|---|
+| PHP | **8.4.1 atau lebih baru** | Menjalankan aplikasi |
+| MySQL | 8.0 atau lebih baru | Menyimpan data |
+| Composer | 2 | Mengunduh paket PHP |
+| Git | Versi apa saja | Mengunduh kode dari GitHub |
 
-- `ctype`
-- `curl`
-- `dom`
-- `fileinfo`
-- `filter`
-- `hash`
-- `mbstring`
-- `openssl`
-- `pcre`
-- `pdo`
-- `pdo_mysql` (untuk MySQL)
-- `session`
-- `tokenizer`
-- `xml`
+Node.js dan npm **tidak diperlukan** untuk menjalankan aplikasi ini.
 
-Pada Laragon/XAMPP, ekstensi dapat diaktifkan melalui konfigurasi `php.ini`. Setelah mengubah konfigurasi, restart service atau terminal yang digunakan.
+### Pasang Laragon
 
-Periksa versi perangkat lunak:
+Cara termudah di Windows adalah Laragon, karena PHP, MySQL, Composer, dan Git biasanya sudah termasuk.
+
+1. Unduh dan pasang Laragon dari https://laragon.org/download/.
+2. Buka Laragon, lalu klik **Start All**.
+3. Klik tombol **Terminal** di Laragon. Semua perintah di panduan ini dijalankan di terminal itu.
+
+### Periksa versinya
 
 ```bash
 php -v
 composer --version
-node -v
-npm -v
 git --version
+mysql --version
 ```
 
-## 2. Menjalankan Service Lokal
+Hasil `php -v` harus menunjukkan **8.4.1 atau lebih baru**. Kalau masih 8.1, 8.2, atau 8.3, ganti dulu:
 
-### Menggunakan Laragon
+1. Unduh PHP 8.4 untuk Windows dari https://windows.php.net/download/. Pilih **VS17 x64 Thread Safe** dalam bentuk zip.
+2. Ekstrak ke folder baru di dalam `C:\laragon\bin\php\`, misalnya `C:\laragon\bin\php\php-8.4`.
+3. Di Laragon, klik kanan lalu pilih **PHP → Version**, dan pilih versi 8.4 tadi.
+4. Tutup terminal, buka lagi, lalu ulangi `php -v`.
 
-1. Buka Laragon.
-2. Jalankan **Start All**.
-3. Pastikan Apache/Nginx dan MySQL berjalan.
-4. Buka Terminal Laragon.
+Kalau perintah `composer` atau `git` tidak dikenali, pasang dari https://getcomposer.org/download/ dan https://git-scm.com/downloads.
 
-### Menggunakan XAMPP
+### Aktifkan ekstensi PHP
 
-1. Buka XAMPP Control Panel.
-2. Jalankan **Apache** dan **MySQL**.
-3. Buka terminal/CMD atau Git Bash.
-4. Pastikan perintah PHP dan Composer dapat dikenali dari terminal. Jika belum, tambahkan direktori PHP ke PATH atau gunakan terminal bawaan XAMPP.
+Jalankan:
 
-## 3. Clone Repository
+```bash
+php -m
+```
 
-Pilih direktori kerja lokal. Contoh untuk Laragon:
+Pastikan nama berikut ada di daftar: `curl`, `fileinfo`, `mbstring`, `openssl`, dan `pdo_mysql`.
+
+Kalau ada yang belum muncul, jalankan `php --ini` untuk melihat lokasi `php.ini`. Buka file itu, lalu hapus tanda `;` di depan baris ekstensinya. Contoh:
+
+```ini
+extension=pdo_mysql
+```
+
+Simpan, lalu buka terminal baru.
+
+## 2. Unduh Kode Aplikasi
 
 ```bash
 cd C:/laragon/www
-git clone https://github.com/Fbi-Boy/Sim-BangUM.git
+git clone --single-branch https://github.com/Fbi-Boy/Sim-BangUM.git
 cd Sim-BangUM
 ```
 
-Jika menggunakan XAMPP, proyek dapat ditempatkan di:
+Semua perintah berikutnya dijalankan dari dalam folder `Sim-BangUM`.
 
-```text
-C:/xampp/htdocs/Sim-BangUM
-```
-
-Jika ingin mengambil branch pengembangan dashboard yang sedang digunakan:
-
-```bash
-git switch feat/dashboards-all-roles
-```
-
-## 4. Instalasi Dependency Backend
-
-Jalankan dari direktori utama proyek:
+## 3. Pasang Paket PHP
 
 ```bash
 composer install
 ```
 
-Composer akan memasang dependency PHP sesuai konfigurasi `composer.json`.
+Tunggu sampai selesai. Prosesnya membutuhkan internet dan bisa memakan waktu beberapa menit.
 
-## 5. Membuat File Environment
+## 4. Siapkan File Pengaturan
 
-Salin file environment contoh:
+Salin file contoh menjadi `.env`:
 
-**Windows CMD:**
-```bat
-copy .env.example .env
-```
-
-**PowerShell:**
-```powershell
-Copy-Item .env.example .env
-```
-
-**Git Bash:**
 ```bash
 cp .env.example .env
 ```
 
-Kemudian buka file `.env` dan sesuaikan konfigurasi aplikasi serta database.
+Di Command Prompt (CMD), pakai `copy .env.example .env`.
 
-Contoh konfigurasi MySQL lokal:
+Lalu buat kunci aplikasi:
+
+```bash
+php artisan key:generate
+```
+
+## 5. Buat Database
+
+Pastikan MySQL menyala, lalu buat database **kosong** bernama `sim_bangum`:
+
+```bash
+mysql -u root -e "CREATE DATABASE sim_bangum CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+```
+
+Bisa juga lewat HeidiSQL (tombol **Database** di Laragon) atau phpMyAdmin.
+
+Pengaturan bawaan di `.env` sudah cocok untuk Laragon:
 
 ```dotenv
-APP_NAME="SIM-BangUM"
-APP_ENV=local
-APP_KEY=
-APP_DEBUG=true
-APP_URL=http://127.0.0.1:8000
-
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
@@ -134,151 +129,108 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Sesuaikan `DB_USERNAME`, `DB_PASSWORD`, dan port dengan konfigurasi MySQL pada komputer masing-masing. Pada instalasi lokal XAMPP/Laragon, akun database sering kali menggunakan `root` tanpa password, tetapi hal ini tidak selalu sama pada setiap perangkat.
+Kalau nama database atau password MySQL kamu berbeda, ubah di file `.env`. `DB_CONNECTION` harus tetap `mysql`.
 
-## 6. Membuat Database
-
-1. Buka phpMyAdmin melalui Laragon/XAMPP, atau gunakan klien database pilihan.
-2. Buat database baru dengan nama `sim_bangum`.
-3. Pilih collation `utf8mb4_unicode_ci` jika tersedia.
-4. Pastikan nama database sesuai dengan nilai `DB_DATABASE` di file `.env`.
-
-Jangan mengimpor database proyek lain secara sembarang. Gunakan struktur database yang sesuai dengan migration pada repository.
-
-## 7. Generate Application Key
-
-Jalankan:
+## 6. Isi Database
 
 ```bash
-php artisan key:generate
+php artisan migrate:fresh --seed
 ```
 
-Perintah ini akan mengisi `APP_KEY` pada file `.env`.
+Perintah ini membuat semua tabel dan mengisinya dengan data contoh. Prosesnya sekitar 1 sampai 2 menit. Tunggu sampai terminal kembali siap dipakai.
 
-## 8. Migrasi Database
+> **Perhatian:** `migrate:fresh` menghapus seluruh isi database yang tertulis di `.env`. Jangan dijalankan pada database yang datanya masih dibutuhkan.
 
-Pastikan service MySQL aktif dan konfigurasi database pada `.env` sudah benar. Kemudian jalankan:
-
-```bash
-php artisan migrate
-```
-
-Perintah tersebut membuat tabel berdasarkan migration yang tersedia pada proyek.
-
-Jika ingin memeriksa status migration:
-
-```bash
-php artisan migrate:status
-```
-
-> **Perhatian:** Jangan menjalankan `php artisan migrate:fresh` pada database yang berisi data penting karena perintah tersebut menghapus tabel sebelum membuatnya kembali.
-
-## 9. Instalasi Dependency Frontend
-
-Jalankan:
-
-```bash
-npm install
-```
-
-Kemudian build asset frontend:
-
-```bash
-npm run build
-```
-
-Untuk proses pengembangan dengan hot reload, gunakan `npm run dev` pada terminal tersendiri.
-
-## 10. Storage Link dan Cache
-
-Buat symbolic link untuk file storage publik:
-
-```bash
-php artisan storage:link
-```
-
-Bersihkan cache konfigurasi dan aplikasi:
-
-```bash
-php artisan optimize:clear
-```
-
-Jika perintah `storage:link` menyatakan link sudah tersedia, periksa terlebih dahulu apakah link tersebut mengarah ke lokasi yang benar.
-
-## 11. Menjalankan Aplikasi
-
-Jalankan server Laravel:
+## 7. Jalankan Aplikasi
 
 ```bash
 php artisan serve
 ```
 
-Buka terminal kedua pada direktori proyek, lalu jalankan Vite:
+Buka **http://127.0.0.1:8000** di browser. Biarkan terminalnya tetap terbuka selama aplikasi dipakai. Untuk menghentikannya, tekan `Ctrl + C`.
 
-```bash
-npm run dev
-```
+## 8. Login
 
-Akses aplikasi melalui browser:
+Semua akun contoh memakai password yang sama: **`password`**
 
-**http://127.0.0.1:8000**
+| Role | Email |
+|---|---|
+| Super Admin | `admin@sim-bu.local` |
+| Kepala Bagian | `kaban@sim-bu.local` |
+| Kasubbag | `kasubbag@sim-bu.local` |
+| Pegawai | `budi.santoso@sim-bu.local` |
+| Admin Persuratan | `admin.persuratan@sim-bu.local` |
+| Petugas Arsip | `arsip@sim-bu.local` |
+| Admin Inventaris | `admin.inventaris@sim-bu.local` |
+| Pengurus BMD | `bmd@sim-bu.local` |
+| Admin Kendaraan | `admin.kendaraan@sim-bu.local` |
+| Pengemudi | `pengemudi@sim-bu.local` |
+| Bendahara | `retno.wulansari@sim-bu.local` |
+| Admin Fasilitas | `admin.fasilitas@sim-bu.local` |
+| Admin Protokol | `admin.protokol@sim-bu.local` |
+| Admin Perjalanan Dinas | `admin.travel@sim-bu.local` |
+| Auditor | `auditor@sim-bu.local` |
 
-Biarkan kedua proses terminal tetap berjalan selama pengembangan:
-- Terminal 1: Laravel Development Server.
-- Terminal 2: Vite Development Server.
+Setiap role punya dashboard dan menu yang berbeda. Akun dan password ini hanya untuk latihan, jangan dipakai di server sungguhan.
 
-Jika hanya ingin menjalankan asset hasil build, jalankan `npm run build` dan server Laravel dapat dijalankan tanpa proses `npm run dev`.
+---
 
-## 12. Login dan Akun Pengguna
+## Data Contoh
 
-Setelah aplikasi terbuka, masuk melalui halaman login.
+Data contohnya dibagi per menu di folder `database/seeders`:
 
-Akun yang digunakan harus sudah tersedia pada database dan memiliki role yang sesuai. Pastikan data pengguna, role, serta relasinya disiapkan menggunakan mekanisme seeding atau administrasi yang memang tersedia pada versi source code yang digunakan.
-
-Dokumentasi ini tidak mencantumkan username atau password default karena kredensial akun tidak ditetapkan dalam panduan ini. Jangan menggunakan akun contoh dari lingkungan lain tanpa memastikan akun tersebut memang dibuat pada database lokal.
-
-## 13. Troubleshooting
-
-| Kendala | Kemungkinan Penyebab | Solusi |
+| Menu | File | Isinya |
 |---|---|---|
-| `php is not recognized` | PHP belum masuk PATH | Tambahkan direktori PHP Laragon/XAMPP ke PATH atau gunakan terminal bawaan. |
-| `composer is not recognized` | Composer belum terpasang atau PATH belum benar | Instal Composer dan pastikan executable terdeteksi terminal. |
-| `could not find driver` | Ekstensi PDO database belum aktif | Aktifkan `pdo_mysql` pada `php.ini`, lalu restart terminal/web server. |
-| `Access denied for user` | Username/password database salah | Periksa `DB_USERNAME` dan `DB_PASSWORD` pada `.env`. |
-| `Unknown database` | Database belum dibuat atau namanya berbeda | Buat database dan samakan dengan `DB_DATABASE`. |
-| `No application encryption key has been specified` | APP_KEY belum dibuat | Jalankan `php artisan key:generate`. |
-| Halaman tidak memuat style | Asset frontend belum dibangun | Jalankan `npm install` lalu `npm run build`, atau gunakan `npm run dev`. |
-| Perubahan konfigurasi tidak terbaca | Cache konfigurasi lama | Jalankan `php artisan optimize:clear`. |
-| Gambar/dokumen tidak tampil | Storage link belum tersedia | Jalankan `php artisan storage:link` dan periksa permission folder storage. |
-| Port 8000 sudah digunakan | Ada proses lain memakai port tersebut | Jalankan `php artisan serve --port=8001`, lalu buka port tersebut. |
+| Akun dan role | `DemoSeeder`, `ExtraUsersSeeder`, `RoleAccountsSeeder`, `BiodataSeeder` | Akun untuk 15 role beserta biodatanya |
+| Unit kerja | `OrganisasiSeeder` | Unit, jabatan, dan penempatan pegawai |
+| Persuratan | `PersuratanSeeder` | Lampiran PDF dan contoh disposisi yang dikembalikan atau dibatalkan |
+| Arsip | `ArsipSeeder` | Klasifikasi dan arsip dengan semua status |
+| Inventaris | `InventarisSeeder`, `StokOpnameSeeder` | Aset, item ATK, dan kartu stok |
+| BMD | `BmdSeeder` | Barang dari 9 golongan beserta riwayatnya |
+| Kendaraan | `KendaraanSeeder`, `VehicleDummySeeder` | Kendaraan dinas serta biaya BBM, servis, dan pajak setahun |
+| Fasilitas | `FasilitasSeeder`, `RoomScheduleSeeder` | Ruangan dan jadwal pemakaiannya |
+| Pengajuan dan Keuangan | `PengajuanSeeder` | Pengajuan yang ditolak, dibatalkan, dan ganti uang pribadi |
+| Keamanan Siber | `KeamananSeeder` | Kejadian mencurigakan dan alamat IP yang diblokir |
+| Audit Log | `AuditLogSeeder` | Jejak aktivitas 30 hari terakhir |
+| Kegiatan harian di semua menu | `DailyActivitySeeder` | Surat, disposisi, kegiatan, perjalanan, peminjaman, dan pembayaran dari 30 hari lalu sampai akhir bulan depan |
 
-## 14. Perintah yang Sering Digunakan
+**Mengulang dari awal.** Semua isi database dihapus, lalu diisi ulang:
 
 ```bash
-# Menjalankan server Laravel
-php artisan serve
+php artisan migrate:fresh --seed
+```
 
-# Menjalankan Vite
-npm run dev
+**Menambah data sampai bulan depan.** Data yang sudah ada tidak dihapus:
 
-# Build asset frontend
-npm run build
+```bash
+php artisan db:seed
+```
 
-# Menjalankan migration
+## Kalau Ada Masalah
+
+| Pesan atau gejala | Penyebab | Solusi |
+|---|---|---|
+| `php is not recognized` | Terminal tidak menemukan PHP | Pakai tombol **Terminal** di Laragon. |
+| `Your php version ... does not satisfy that requirement` | PHP di bawah 8.4.1 | Ganti versi PHP seperti di [langkah 1](#periksa-versinya). |
+| `could not find driver (Connection: sqlite ...)` | `DB_CONNECTION` di `.env` masih `sqlite` | Ubah menjadi `DB_CONNECTION=mysql`. |
+| `could not find driver (Connection: mysql ...)` | Ekstensi `pdo_mysql` belum aktif | Aktifkan di `php.ini`, lalu buka terminal baru. |
+| `Connection refused` atau `No connection could be made` | MySQL belum menyala | Klik **Start All** di Laragon. |
+| `Unknown database 'sim_bangum'` | Database belum dibuat | Ulangi [langkah 5](#5-buat-database). |
+| `Access denied for user 'root'` | Password MySQL berbeda | Isi `DB_PASSWORD` di `.env`. |
+| `No application encryption key has been specified` | Kunci aplikasi belum dibuat | Jalankan `php artisan key:generate`. |
+| `Duplicate entry ...` saat mengisi data | Sisa data dari versi lama | Jalankan `php artisan migrate:fresh --seed`. |
+| Perubahan `.env` tidak terbaca | Pengaturan lama masih tersimpan | Jalankan `php artisan config:clear`, lalu ulangi `php artisan serve`. |
+| Halaman yang terbuka milik proyek lain | Port 8000 sudah dipakai | Matikan server yang lama, atau jalankan `php artisan serve --port=8001` lalu buka http://127.0.0.1:8001. |
+| `Email atau password salah.` pada akun contoh | Data contoh belum terisi | Jalankan `php artisan migrate:fresh --seed`. |
+
+## Mengambil Pembaruan Terbaru
+
+```bash
+git pull
+composer install
 php artisan migrate
-
-# Melihat status migration
-php artisan migrate:status
-
-# Membersihkan cache
-php artisan optimize:clear
-
-# Membuat storage link
-php artisan storage:link
 ```
 
 ---
 
-**Repository:** https://github.com/Fbi-Boy/Sim-BangUM
-
-**Dokumentasi utama:** [README.md](README.md)
+Penjelasan fitur dan modulnya ada di [README.md](README.md).

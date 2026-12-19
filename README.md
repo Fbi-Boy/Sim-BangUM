@@ -3,7 +3,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Laravel-13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 13">
-  <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.3+">
+  <img src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.4+">
   <img src="https://img.shields.io/badge/Database-MySQL%20%7C%20SQLite-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="Database">
   <img src="https://img.shields.io/badge/Frontend-Vite%20%7C%20Tailwind-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
 </p>
@@ -80,12 +80,13 @@ Sistem memiliki dashboard dan akses yang disesuaikan dengan role berikut:
 | `admin_fasilitas` | Pengelolaan fasilitas dan ruangan. |
 | `admin_protokol` | Pengelolaan kebutuhan protokol. |
 | `admin_perjalanan_dinas` | Pengelolaan administrasi perjalanan dinas. |
+| `bendahara` | Pembayaran pengajuan uang dan biaya kendaraan, serta pemeriksaan LPJ. |
 
 ## Teknologi
 
 | Teknologi | Kegunaan |
 |---|---|
-| PHP 8.3+ | Bahasa pemrograman backend |
+| PHP 8.4.1+ | Bahasa pemrograman backend |
 | Laravel 13 | Framework aplikasi web |
 | MySQL / SQLite | Database (sesuai konfigurasi environment) |
 | Blade | Template antarmuka |
@@ -118,36 +119,20 @@ Ikuti panduan instalasi untuk menyiapkan aplikasi pada komputer atau server loka
 
 **[Buka Panduan Instalasi (INSTALL.md)](INSTALL.md)**
 
-Ringkasan perintah:
+Ringkasan perintah, setelah PHP 8.4.1+, MySQL, dan Composer terpasang:
 
 ```bash
-git clone https://github.com/Fbi-Boy/Sim-BangUM.git
+git clone --single-branch https://github.com/Fbi-Boy/Sim-BangUM.git
 cd Sim-BangUM
 composer install
-npm install
-```
-
-Lanjutkan konfigurasi file environment, database, migrasi, dan build frontend sesuai panduan instalasi.
-
-## Menjalankan Mode Development
-
-Buka terminal pada direktori proyek, lalu jalankan server Laravel:
-
-```bash
+cp .env.example .env
+php artisan key:generate
+# buat database kosong bernama sim_bangum, lalu:
+php artisan migrate:fresh --seed
 php artisan serve
 ```
 
-Pada terminal terpisah, jalankan Vite:
-
-```bash
-npm run dev
-```
-
-Akses aplikasi melalui alamat yang ditampilkan oleh Laravel Development Server, umumnya:
-
-```text
-http://127.0.0.1:8000
-```
+Buka `http://127.0.0.1:8000`, lalu masuk dengan `admin@sim-bu.local` dan password `password`. Akun untuk role lain ada di [INSTALL.md](INSTALL.md#8-login).
 
 ## Catatan Pengembangan
 
