@@ -173,7 +173,12 @@ class LetterDisposition extends Model
 
     public function statusTone(): string
     {
-        return match ($this->status) {
+        return self::toneFor($this->status);
+    }
+
+    public static function toneFor(string $status): string
+    {
+        return match ($status) {
             'approved', 'completed' => 'success',
             'returned' => 'danger',
             'in_progress' => 'warning',

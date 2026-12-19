@@ -2,15 +2,18 @@
 @section('title', 'Tugas Saya')
 
 @section('content')
-<div class="page-head">
-    <div>
-        <h2>Tugas Saya</h2>
-        <p>Penugasan perjalanan kendaraan dinas untuk Anda.</p>
-    </div>
-</div>
+<x-page-hero title="Tugas Saya" desc="Penugasan perjalanan kendaraan dinas untuk Anda." icons="calendar,car,clock" />
 @include('partials.flash')
 
+<x-stat-cards :cards="[
+    ['blue', 'Total Tugas', $counts->sum(), 'car'],
+    ['amber', 'Tugas Baru', $counts->get('assigned', 0) + $counts->get('confirmed', 0), 'clock'],
+    ['red', 'Dalam Perjalanan', $counts->get('departed', 0), 'travel'],
+    ['green', 'Selesai', $counts->get('returned', 0), 'check'],
+]" />
+
 <div class="table-card">
+    <x-table-head title="Daftar Tugas Perjalanan" :labels="collect(\App\Models\VehicleAssignment::STATUS_LABELS)->except('overdue')->map(fn ($label) => $label[0])" :counts="$counts" placeholder="Cari tujuan atau plat..." />
     <div class="table-wrap">
         <table class="data-table">
             <thead><tr><th>Tujuan</th><th>Kendaraan</th><th>Jadwal</th><th>Status</th><th></th></tr></thead>
@@ -29,6 +32,6 @@
             </tbody>
         </table>
     </div>
-    @if($tasks->total() > 0)<x-pagination :paginator="$tasks" item-label="tugas" />@endif
+    <x-pagination :paginator="$tasks" item-label="tugas" />
 </div>
 @endsection

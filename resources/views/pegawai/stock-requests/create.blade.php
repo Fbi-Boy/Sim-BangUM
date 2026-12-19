@@ -3,90 +3,36 @@
 
 @section('content')
 <style>
-    .stock-page { max-width:1100px; margin:auto; color:var(--text-main); }
-    .st-head { margin-bottom:22px; }
-    .st-head a { display:inline-block; color:var(--text-muted); text-decoration:none; font-size:12px; margin-bottom:12px; }
-    .st-head h2 { font-size:23px; font-weight:750; margin:0 0 6px; }
-    .st-head p { font-size:12px; color:var(--text-muted); margin:0; }
-    .st-card { background:var(--bg-card); border:1px solid var(--border-color); border-radius:15px; padding:22px; margin-bottom:18px; }
-    .st-card-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
-    .st-card-head h3 { font-size:14px; margin:0 0 4px; }
-    .st-card-head p { font-size:11px; color:var(--text-muted); margin:0; }
-    .st-field { margin-bottom:16px; }
-    .st-label { display:block; font-size:11px; font-weight:650; margin-bottom:7px; }
-    .st-control { box-sizing:border-box; width:100%; padding:10px 12px; border:1px solid var(--border-color); border-radius:9px; background:var(--bg-soft); color:var(--text-main); outline:none; font-size:12px; }
-    .st-control:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
-    .st-table-wrap { overflow-x:auto; }
-    .st-table { width:100%; border-collapse:collapse; min-width:570px; }
-    .st-table th { text-align:left; padding:11px 10px; color:var(--text-muted); font-size:10px; font-weight:700; background:var(--bg-soft); border-bottom:1px solid var(--border-color); }
-    .st-table td { padding:10px; border-bottom:1px solid var(--border-color); vertical-align:middle; }
-    .st-table tr:last-child td { border-bottom:0; }
-    .st-table .st-control { min-width:100px; }
-    .st-stock { font-size:10px; color:var(--text-muted); margin-top:5px; }
-    .st-remove { width:31px; height:31px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-soft); color:#dc6464; cursor:pointer; font-size:17px; }
-    .st-remove:hover { background:#dc6464; color:#fff; }
-    .st-add { border:1px dashed var(--accent); background:var(--accent-soft); color:var(--accent); border-radius:9px; padding:10px 13px; font-size:11px; font-weight:700; cursor:pointer; margin-top:13px; }
-    .st-add:hover { filter:brightness(.96); }
-    .st-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px; border-radius:10px; background:var(--bg-soft); margin-top:15px; }
-    .st-summary small { display:block; color:var(--text-muted); font-size:10px; margin-bottom:4px; }
-    .st-summary strong { font-size:17px; }
-    .st-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:20px; }
-    .st-btn { display:inline-flex; justify-content:center; align-items:center; border:1px solid var(--border-color); border-radius:9px; padding:11px 17px; font-size:11px; font-weight:700; text-decoration:none; cursor:pointer; }
-    .st-btn.primary { background:var(--accent); border-color:transparent; color:#fff; }
-    .st-btn.secondary { background:var(--bg-soft); color:var(--text-main); }
-    .st-error { color:#dc6464; font-size:10px; margin-top:5px; }
-    @media(max-width:560px) { .st-card { padding:15px; } .st-actions { flex-direction:column-reverse; } .st-btn { width:100%; box-sizing:border-box; } .st-card-head { align-items:flex-start; flex-direction:column; } }
+    .st-table .form-control { min-width:100px; } .st-table td { vertical-align:top; } .st-stock { padding-top:12px; font-size:12.5px; color:var(--text-muted); }
+    .st-summary { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:16px; font-size:13px; color:var(--text-muted); } .st-summary strong { color:var(--text-main); }
 </style>
+    <x-page-head title="Permintaan Alat Tulis Kantor" desc="Pilih barang yang dibutuhkan dan tentukan jumlah permintaan." :back="route('pegawai.stock-requests.index')" back-label="Kembali ke Permintaan ATK" />
 
-<div class="stock-page">
-    <div class="st-head">
-        <a href="{{ route('pegawai.stock-requests.index') }}">← Kembali ke permintaan ATK</a>
-        <h2>Permintaan Alat Tulis Kantor</h2>
-        <p>Pilih barang yang dibutuhkan dan tentukan jumlah permintaan.</p>
-    </div>
-
-    @if($errors->any())
-        <div class="alert alert-error" style="margin-bottom:18px;">
-            <strong>Periksa kembali data permintaan.</strong>
-            <ul style="margin:7px 0 0 18px;">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
-        </div>
-    @endif
+    @include('partials.flash')
 
     <form method="POST" action="{{ route('pegawai.stock-requests.store') }}" enctype="multipart/form-data" id="stockForm">
         @csrf
 
-        <div class="st-card">
-            <div class="st-card-head">
-                <div>
-                    <h3>Informasi permintaan</h3>
-                    <p>Jelaskan kebutuhan dan kapan barang diperlukan.</p>
-                </div>
+        <div class="table-card iv-card">
+            <h3>Informasi Permintaan</h3>
+            <div class="iv-form">
+            <div>
+                <label class="form-label" for="purpose">Keperluan permintaan *</label>
+                <textarea class="form-control" id="purpose" name="purpose" rows="3" required placeholder="Contoh: Kebutuhan administrasi kegiatan kantor...">{{ old('purpose') }}</textarea>
             </div>
 
-            <div class="st-field">
-                <label class="st-label" for="purpose">Keperluan permintaan *</label>
-                <textarea class="st-control" id="purpose" name="purpose" rows="3" required placeholder="Contoh: Kebutuhan administrasi kegiatan kantor...">{{ old('purpose') }}</textarea>
-                @error('purpose')<div class="st-error">{{ $message }}</div>@enderror
+            <div>
+                <label class="form-label" for="needed_at">Tanggal dibutuhkan *</label>
+                <input class="form-control" type="date" id="needed_at" name="needed_at" value="{{ old('needed_at') }}" required style="max-width:300px;">
             </div>
-
-            <div class="st-field" style="margin-bottom:0;">
-                <label class="st-label" for="needed_at">Tanggal dibutuhkan *</label>
-                <input class="st-control" type="date" id="needed_at" name="needed_at" value="{{ old('needed_at') }}" required style="max-width:300px;">
-                @error('needed_at')<div class="st-error">{{ $message }}</div>@enderror
             </div>
         </div>
 
-        <div class="st-card">
-            <div class="st-card-head">
-                <div>
-                    <h3>Daftar barang yang diminta</h3>
-                    <p>Tambahkan barang sesuai kebutuhan. Hindari memilih barang yang sama lebih dari sekali.</p>
-                </div>
-                <span style="font-size:10px;color:var(--text-muted);" id="rowCount">0 barang</span>
-            </div>
-
-            <div class="st-table-wrap">
-                <table class="st-table">
+        <div class="table-card iv-card">
+            <h3>Daftar Barang yang Diminta</h3>
+            <p class="iv-text">Setiap barang cukup dipilih sekali.</p>
+            <div class="table-wrap">
+                <table class="data-table st-table" style="min-width:570px;">
                     <thead>
                         <tr>
                             <th style="width:48%;">Nama barang</th>
@@ -103,7 +49,7 @@
                         @foreach($oldItems as $index => $oldItem)
                             <tr class="stock-row">
                                 <td>
-                                    <select class="st-control item-select" name="items[{{ $index }}][id]" required>
+                                    <select class="form-control item-select" name="items[{{ $index }}][id]" required>
                                         <option value="">Pilih barang</option>
                                         @foreach($items as $item)
                                             <option value="{{ $item->id }}" data-stock="{{ $item->current_stock }}" data-unit="{{ $item->unit }}" @selected(($oldItem['id'] ?? '') == $item->id)>
@@ -111,35 +57,32 @@
                                             </option>
                                         @endforeach
                                     </select>
-                                    <div class="st-error">@error("items.$index.id"){{ $message }}@enderror</div>
+                                    <div class="form-error">@error("items.$index.id"){{ $message }}@enderror</div>
                                 </td>
                                 <td>
-                                    <input class="st-control qty-input" type="number" name="items[{{ $index }}][qty]" min="1" value="{{ $oldItem['qty'] ?? 1 }}" required>
-                                    <div class="st-error">@error("items.$index.qty"){{ $message }}@enderror</div>
+                                    <input class="form-control qty-input" type="number" name="items[{{ $index }}][qty]" min="1" value="{{ $oldItem['qty'] ?? 1 }}" required>
+                                    <div class="form-error">@error("items.$index.qty"){{ $message }}@enderror</div>
                                 </td>
                                 <td><div class="st-stock">Pilih barang dahulu</div></td>
-                                <td style="text-align:center;"><button type="button" class="st-remove" title="Hapus baris">×</button></td>
+                                <td style="text-align:center;"><x-button class="st-remove" variant="danger-soft" size="sm">Hapus</x-button></td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
 
-            <button type="button" class="st-add" id="addStockRow">+ Tambah barang</button>
-
             <div class="st-summary">
-                <div><small>Total jenis barang</small><strong id="totalKinds">0</strong></div>
-                <div style="text-align:right;"><small>Total jumlah diminta</small><strong id="totalQty">0</strong></div>
+                <x-button id="addStockRow" variant="soft" size="sm">Tambah Barang</x-button>
+                <span><strong id="totalKinds">0</strong> jenis barang, jumlah <strong id="totalQty">0</strong></span>
             </div>
         </div>
 
-        @include('partials.document-input', ['class' => 'st-card'])
-        <div class="st-actions">
-            <a href="{{ route('pegawai.stock-requests.index') }}" class="st-btn secondary">Batal</a>
-            <button type="submit" class="st-btn primary">Kirim Permintaan →</button>
+        <div class="table-card iv-card form-grid">
+            <h3>Lampiran</h3>
+            @include('partials.document-input')
+            <div class="form-foot"><x-button type="submit" submit-loading>Kirim Permintaan</x-button><x-button :href="route('pegawai.stock-requests.index')" variant="secondary">Batal</x-button></div>
         </div>
     </form>
-</div>
 
 <template id="stockOptionTemplate">
     <option value="">Pilih barang</option>
@@ -176,7 +119,6 @@
 
         document.getElementById('totalKinds').textContent = kinds;
         document.getElementById('totalQty').textContent = total;
-        document.getElementById('rowCount').textContent = allRows.length + ' baris';
         updateDuplicateOptions();
     }
 
@@ -212,13 +154,13 @@
         tr.className = 'stock-row';
 
         const select = document.createElement('select');
-        select.className = 'st-control item-select';
+        select.className = 'form-control item-select';
         select.name = `items[${index}][id]`;
         select.required = true;
         select.innerHTML = optionTemplate.innerHTML;
 
         const qty = document.createElement('input');
-        qty.className = 'st-control qty-input';
+        qty.className = 'form-control qty-input';
         qty.type = 'number';
         qty.name = `items[${index}][qty]`;
         qty.min = '1';
@@ -239,12 +181,7 @@
 
         const tdAction = document.createElement('td');
         tdAction.style.textAlign = 'center';
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.className = 'st-remove';
-        remove.textContent = '×';
-        remove.title = 'Hapus baris';
-        tdAction.appendChild(remove);
+        tdAction.appendChild(rows.querySelector('.st-remove').cloneNode(true));
 
         tr.append(tdItem, tdQty, tdStock, tdAction);
         rows.appendChild(tr);

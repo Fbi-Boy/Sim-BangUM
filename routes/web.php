@@ -12,7 +12,7 @@ Route::get('/', function () {
 
 require __DIR__.'/auth.php';
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
 
     // Terjemahan dinamis
     Route::post(
@@ -35,6 +35,7 @@ foreach ([
     ['admin.arsip', 'admin/arsip', 'super_admin,petugas_arsip'],
     ['admin.inventaris', 'admin/inventaris', 'super_admin,admin_inventaris'],
     ['admin.kendaraan', 'admin/kendaraan', 'super_admin,admin_kendaraan'],
+    ['admin.keuangan', 'admin/keuangan', 'super_admin,bendahara'],
     ['admin.fasilitas', 'admin/fasilitas', 'super_admin,admin_fasilitas'],
     ['admin.protokol', 'admin/protokol', 'super_admin,admin_protokol'],
     ['admin.perjalanan-dinas', 'admin/perjalanan-dinas', 'super_admin,admin_perjalanan_dinas'],

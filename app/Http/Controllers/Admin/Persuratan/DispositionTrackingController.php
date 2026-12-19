@@ -27,6 +27,7 @@ class DispositionTrackingController extends Controller
             'open' => LetterDisposition::notClosed()->count(),
             'overdue' => LetterDisposition::overdue()->count(),
             'submitted' => LetterDisposition::submitted()->count(),
+            'all' => LetterDisposition::count(),
         ];
 
         return view('admin.persuratan.dispositions.tracking', compact('dispositions', 'counts', 'filter'));

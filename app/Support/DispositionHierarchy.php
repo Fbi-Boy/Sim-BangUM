@@ -17,7 +17,7 @@ class DispositionHierarchy
     /** Role operator modul yang bisa menerima disposisi. */
     public const OPERATOR_ROLES = [
         'admin_inventaris', 'petugas_arsip', 'admin_kendaraan', 'admin_fasilitas',
-        'admin_protokol', 'admin_perjalanan_dinas', 'pengurus_bmd', 'pengemudi',
+        'admin_protokol', 'admin_perjalanan_dinas', 'pengurus_bmd', 'pengemudi', 'bendahara',
     ];
 
     /** Role yang boleh membuat disposisi. */
@@ -27,7 +27,7 @@ class DispositionHierarchy
     public const RECEIVER_ROLES = [
         'super_admin', 'kepala_bagian', 'kasubbag', 'pegawai',
         'admin_inventaris', 'petugas_arsip', 'admin_kendaraan', 'admin_fasilitas',
-        'admin_protokol', 'admin_perjalanan_dinas', 'pengurus_bmd', 'pengemudi',
+        'admin_protokol', 'admin_perjalanan_dinas', 'pengurus_bmd', 'pengemudi', 'bendahara',
     ];
 
     /** Role yang boleh menerima surat dari admin persuratan (disposisi pertama). */

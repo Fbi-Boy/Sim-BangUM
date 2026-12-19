@@ -6,100 +6,244 @@ use App\Http\Controllers\Controller;
 use App\Models\ArchiveClassification;
 use App\Models\ArchiveRecord;
 use App\Models\Document;
+use App\Models\IncomingLetter;
+use App\Models\OutgoingLetter;
 use App\Support\ActivityLogger;
+use App\Support\RequestDocuments;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ArchiveRecordController extends Controller
 {
-    public function classifications()
+    public function index(Request $request): View
     {
-        $items = ArchiveClassification::withCount('records')->latest()->latest('id')->paginate(20);
+        $term = trim((string) $request->query('q'));
+        $records = ArchiveRecord::with(['classification', 'source'])
+            ->withStatus($request->query('status'))
+            ->when($term !== '', fn ($q) => $q->where(fn ($q) => $q
+                ->where('archive_code', 'like', "%{$term}%")
+                ->orWhere('title', 'like', "%{$term}%")
+                ->orWhere('physical_location', 'like', "%{$term}%")
+                ->orWhereHas('classification', fn ($q) => $q->where('code', 'like', "%{$term}%")->orWhere('name', 'like', "%{$term}%"))))
+            ->latest()->latest('id')->paginateSimbu();
 
-        return view('admin.arsip.classifications.index', compact('items'));
-    }
-
-    public function storeClassification(Request $r)
-    {
-        $d = $r->validate([
-            'code' => 'required|string|max:60|unique:archive_classifications,code',
-            'name' => 'required|string|max:180',
-            'retention_active_months' => 'nullable|integer|min:1',
-            'final_disposition' => 'nullable|string|max:30',
+        return view('admin.arsip.records.index', [
+            'records' => $records,
+            'counts' => collect(ArchiveRecord::STATUS_LABELS)->map(fn ($label, $status) => ArchiveRecord::withStatus($status)->count()),
+            'readyCount' => IncomingLetter::readyForArchive()->count() + OutgoingLetter::readyForArchive()->count(),
         ]);
-        $d['is_active'] = true;
-        ArchiveClassification::create($d);
-
-        return back()->with('success', 'Klasifikasi ditambahkan.');
     }
 
-    public function index()
+    /** Surat yang sudah tuntas di Persuratan dan menunggu didaftarkan. */
+    public function ready(Request $request): View
     {
-        $records = ArchiveRecord::with(['classification', 'registeredBy'])->latest()->latest('id')->paginate(15);
+        $counts = collect(['incoming' => IncomingLetter::readyForArchive()->count(), 'outgoing' => OutgoingLetter::readyForArchive()->count()]);
+        $incoming = IncomingLetter::readyForArchive()
+            ->search($request->query('q'), ['subject', 'sender_name', 'external_letter_number'])
+            ->selectRaw("id, 'incoming' as kind, register_year, agenda_sequence, subject, sender_name as party, confidentiality, updated_at as ready_at");
+        $outgoing = OutgoingLetter::readyForArchive()
+            ->search($request->query('q'), ['subject', 'recipient_name', 'official_letter_number'])
+            ->selectRaw("id, 'outgoing' as kind, register_year, agenda_sequence, subject, recipient_name as party, null as confidentiality, sent_at as ready_at");
 
-        return view('admin.arsip.records.index', compact('records'));
+        $letters = IncomingLetter::query()
+            ->fromSub($incoming->toBase()->unionAll($outgoing->toBase()), 'letters')
+            ->when($counts->has($request->query('status')), fn ($q) => $q->where('kind', $request->query('status')))
+            ->withCasts(['ready_at' => 'datetime'])
+            ->orderByDesc('ready_at')->orderByDesc('id')->paginateSimbu();
+
+        return view('admin.arsip.records.ready', compact('letters', 'counts'));
     }
 
-    public function create()
+    public function create(Request $request): View|RedirectResponse
     {
-        $classifications = ArchiveClassification::where('is_active', true)->orderBy('code')->get();
+        $record = new ArchiveRecord;
+        $source = null;
+        if ($request->filled('source')) {
+            $source = $this->findSource($request->query('source'));
+            if (! $source) {
+                return $this->sourceUnavailable();
+            }
+            $record->fill($this->prefill($source));
+        }
 
-        return view('admin.arsip.records.create', compact('classifications'));
+        return $this->form($record, $source);
     }
 
-    public function store(Request $r)
+    public function store(Request $request): RedirectResponse
     {
-        $d = $r->validate([
-            'archive_classification_id' => 'required|exists:archive_classifications,id',
-            'title' => 'required|string|max:200',
-            'description' => 'nullable|string',
-            'record_date' => 'nullable|date',
-            'physical_location' => 'nullable|string|max:180',
+        $data = $this->validated($request);
+        $source = $request->filled('source') ? $this->findSource($request->input('source')) : null;
+        if ($request->filled('source') && ! $source) {
+            return $this->sourceUnavailable();
+        }
+
+        $record = new ArchiveRecord($data + [
+            'archive_code' => ArchiveRecord::nextCode(),
+            'registered_by_user_id' => $request->user()->id,
+            'archive_status' => 'active',
+            'source_type' => $source ? $source::class : null,
+            'source_id' => $source?->id,
         ]);
-        $year = now()->year;
-        $seq = (ArchiveRecord::whereYear('created_at', $year)->count() ?? 0) + 1;
-        $d['archive_code'] = "ARS-{$year}-".str_pad($seq, 4, '0', STR_PAD_LEFT);
-        $d['registered_by_user_id'] = auth()->id();
-        $d['archive_status'] = 'active';
-        $rec = ArchiveRecord::create($d);
-        ActivityLogger::log('archive.record.created', $rec, 'Arsip: '.$rec->title);
+        $record->refreshRetention();
+        $record->save();
+        RequestDocuments::store($record, $request, 'archives');
+        ActivityLogger::log('archive.record.created', $record, 'Arsip: '.$record->title);
 
-        return redirect()->route('admin.arsip.records.show', $rec)->with('success', 'Arsip terdaftar.');
+        return $this->backToRecord($record, 'success', 'Arsip terdaftar dengan kode '.$record->archive_code.'.');
     }
 
-    public function show(ArchiveRecord $record)
+    public function show(ArchiveRecord $record): View
     {
-        $record->load(['classification', 'registeredBy', 'documents']);
+        $record->load(['classification', 'registeredBy', 'disposedBy', 'documents', 'source.documents']);
 
         return view('admin.arsip.records.show', compact('record'));
     }
 
-    public function upload(Request $r, ArchiveRecord $record)
+    public function edit(ArchiveRecord $record): View|RedirectResponse
     {
-        $r->validate(['file' => 'required|file|max:10240|mimes:pdf,jpg,jpeg,png,doc,docx']);
-        $file = $r->file('file');
-        $path = $file->store('archives/'.$record->id, 'local');
-        Document::create([
-            'title' => $file->getClientOriginalName(),
-            'documentable_type' => ArchiveRecord::class,
-            'documentable_id' => $record->id,
-            'disk' => 'local', 'path' => $path,
-            'original_filename' => $file->getClientOriginalName(),
-            'mime_type' => $file->getMimeType(),
-            'file_size_bytes' => $file->getSize(),
-            'uploaded_by_user_id' => auth()->id(),
-        ]);
-        ActivityLogger::log('archive.document.uploaded', $record, $file->getClientOriginalName());
-
-        return back()->with('success', 'Lampiran diupload.');
+        return $record->isEditable() ? $this->form($record, $record->source) : $this->locked($record);
     }
 
-    public function download(ArchiveRecord $record, Document $document)
+    public function update(Request $request, ArchiveRecord $record): RedirectResponse
     {
-        if ($document->documentable_type !== ArchiveRecord::class || $document->documentable_id !== $record->id) {
-            abort(404);
+        if (! $record->isEditable()) {
+            return $this->locked($record);
         }
+        $record->fill($this->validated($request, $record));
+        $record->refreshRetention();
+        $changed = array_keys($record->getDirty());
+        $old = array_intersect_key($record->getOriginal(), array_flip($changed));
+        $record->save();
+        RequestDocuments::store($record, $request, 'archives');
+        ActivityLogger::log('archive.record.updated', $record, 'Arsip diubah: '.$record->archive_code, $old, $record->only($changed));
+
+        return $this->backToRecord($record, 'success', 'Perubahan tersimpan.');
+    }
+
+    /** Penetapan akhir setelah masa aktif habis. Data arsip tetap disimpan sebagai bukti. */
+    public function dispose(Request $request, ArchiveRecord $record): RedirectResponse
+    {
+        if (! $record->isDue()) {
+            return $this->backToRecord($record, 'error', 'Nasib akhir hanya bisa ditetapkan setelah masa aktif habis.');
+        }
+        $planned = $record->classification->final_disposition;
+        $data = $request->validate([
+            'decision' => ['required', Rule::in($planned ? [$planned] : array_keys(ArchiveClassification::FINAL_LABELS))],
+            'disposal_reference' => 'required_if:decision,destroyed|nullable|string|max:120',
+        ], [
+            'decision.in' => 'Keputusan tidak sesuai dengan ketentuan klasifikasi.',
+            'disposal_reference.required_if' => 'Nomor berita acara wajib diisi untuk pemusnahan.',
+        ]);
+
+        $record->update([
+            'archive_status' => $data['decision'],
+            'disposal_reference' => $data['disposal_reference'] ?? null,
+            'disposed_at' => now(),
+            'disposed_by_user_id' => $request->user()->id,
+        ]);
+        ActivityLogger::log('archive.record.disposed', $record, $record->archive_code.': '.$record->statusLabel());
+
+        return $this->backToRecord($record, 'success', 'Nasib akhir arsip ditetapkan: '.$record->statusLabel().'.');
+    }
+
+    public function download(ArchiveRecord $record, Document $document): StreamedResponse
+    {
+        $isOwn = $document->documentable_type === ArchiveRecord::class && (int) $document->documentable_id === (int) $record->id;
+        $isFromSource = $record->source_id && $document->documentable_type === $record->source_type
+            && (int) $document->documentable_id === (int) $record->source_id;
+        abort_unless($isOwn || $isFromSource, 404);
 
         return Storage::disk($document->disk)->download($document->path, $document->original_filename);
+    }
+
+    public function deleteDocument(ArchiveRecord $record, Document $document): RedirectResponse
+    {
+        $document = $record->documents()->findOrFail($document->id);
+        if (! $record->isEditable()) {
+            return $this->locked($record);
+        }
+        $document->delete();
+        Storage::disk($document->disk)->delete($document->path);
+        ActivityLogger::log('archive.document.deleted', $record, 'Lampiran dihapus: '.$document->original_filename);
+
+        return $this->backToRecord($record, 'success', 'Lampiran dihapus.');
+    }
+
+    private function form(ArchiveRecord $record, ?Model $source): View
+    {
+        return view('admin.arsip.records.form', [
+            'record' => $record,
+            'source' => $source,
+            'sourceKey' => $source ? array_search($source::class, ArchiveRecord::SOURCES, true).'-'.$source->id : null,
+            'classifications' => ArchiveClassification::where('is_active', true)
+                ->orWhere('id', $record->archive_classification_id)->orderBy('code')->get(),
+        ]);
+    }
+
+    /** Kunci sumber berbentuk "incoming-12" atau "outgoing-7". */
+    private function findSource(mixed $key): ?Model
+    {
+        if (! is_string($key) || ! preg_match('/^(incoming|outgoing)-(\d+)$/', $key, $match)) {
+            return null;
+        }
+
+        return ArchiveRecord::SOURCES[$match[1]]::readyForArchive()->with('documents')->find((int) $match[2]);
+    }
+
+    /** @return array<string, mixed> */
+    private function prefill(IncomingLetter|OutgoingLetter $letter): array
+    {
+        $isIncoming = $letter instanceof IncomingLetter;
+        $number = $isIncoming ? $letter->external_letter_number : $letter->official_letter_number;
+
+        return [
+            'title' => mb_substr($letter->subject, 0, 200),
+            'record_date' => $letter->letter_date ?? ($isIncoming ? $letter->received_at : $letter->sent_at),
+            'description' => collect([
+                $isIncoming ? 'Surat masuk dari '.$letter->sender_name : 'Surat keluar kepada '.($letter->recipient_name ?? '-'),
+                $number ? 'Nomor surat '.$number : null,
+                $isIncoming ? $letter->summary : $letter->body_summary,
+            ])->filter()->implode("\n"),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function validated(Request $request, ?ArchiveRecord $record = null): array
+    {
+        $data = $request->validate([
+            'archive_classification_id' => ['required', Rule::exists('archive_classifications', 'id')
+                ->where(fn ($q) => $q->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $record?->archive_classification_id)))],
+            'title' => 'required|string|max:200',
+            'description' => 'nullable|string',
+            'record_date' => 'nullable|date|after:1900-01-01|before_or_equal:today',
+            'physical_location' => 'nullable|string|max:180',
+        ], [
+            'archive_classification_id.exists' => 'Klasifikasi tidak tersedia atau sudah dinonaktifkan.',
+            'record_date.after' => 'Tahun pada tanggal dokumen tidak wajar.',
+            'record_date.before_or_equal' => 'Tanggal dokumen tidak boleh di masa depan.',
+        ]);
+        RequestDocuments::validate($request);
+
+        return $data;
+    }
+
+    private function sourceUnavailable(): RedirectResponse
+    {
+        return redirect()->route('admin.arsip.ready-letters.index')->with('error', 'Surat tidak tersedia atau sudah didaftarkan.');
+    }
+
+    private function locked(ArchiveRecord $record): RedirectResponse
+    {
+        return $this->backToRecord($record, 'error', 'Arsip yang nasib akhirnya sudah ditetapkan tidak bisa diubah.');
+    }
+
+    private function backToRecord(ArchiveRecord $record, string $type, string $message): RedirectResponse
+    {
+        return redirect()->route('admin.arsip.records.show', $record)->with($type, $message);
     }
 }

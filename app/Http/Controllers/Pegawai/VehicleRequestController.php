@@ -10,11 +10,17 @@ use Illuminate\Support\Facades\DB;
 
 class VehicleRequestController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $requests = VehicleRequest::with(['vehicle', 'documents'])->where('requester_user_id', auth()->id())->latest()->latest('id')->paginate(15);
+        $mine = fn () => VehicleRequest::where('requester_user_id', auth()->id());
+        $status = $request->query('status');
 
-        return view('pegawai.vehicle-requests.index', compact('requests'));
+        return view('pegawai.vehicle-requests.index', [
+            'requests' => $mine()->with(['vehicle', 'documents', 'assignment.driver'])
+                ->when(is_string($status) && isset(VehicleRequest::STATUS_LABELS[$status]), fn ($q) => $q->where('status', $status))
+                ->searchSimbu(['request_number', 'destination', 'purpose', 'vehicle.license_plate'])->latest()->latest('id')->paginateSimbu(),
+            'counts' => $mine()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+        ]);
     }
 
     public function create()

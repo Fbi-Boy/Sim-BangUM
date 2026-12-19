@@ -6,6 +6,7 @@ use App\Models\Asset;
 use App\Models\AssetCategory;
 use App\Models\AssetLoan;
 use App\Models\Document;
+use App\Models\OfficialTravelRequest;
 use App\Models\Role;
 use App\Models\Room;
 use App\Models\RoomBooking;
@@ -83,7 +84,7 @@ class ApprovalFlowTest extends TestCase
         $this->decide('asset-loan', $loan->id)->assertSessionHas('success');
         $this->actingAs($admin)->post(route('admin.inventaris.loans.issue', $loan))->assertSessionHas('success');
         $this->assertSame('loaned', $loan->asset->fresh()->status);
-        $this->actingAs($admin)->post(route('admin.inventaris.loans.return', $loan))->assertSessionHas('success');
+        $this->actingAs($admin)->post(route('admin.inventaris.loans.return', $loan), ['return_condition' => 'good'])->assertSessionHas('success');
         $this->assertSame('returned', $loan->fresh()->status);
     }
 
@@ -148,8 +149,9 @@ class ApprovalFlowTest extends TestCase
         $task = VehicleAssignment::firstOrFail();
         $this->actingAs($driver)->get(route('pengemudi.tasks.index'))->assertOk()->assertSee('Bandung');
         $this->post(route('pengemudi.tasks.confirm', $task))->assertSessionHas('success');
+        $this->travelTo($request->starts_at);
         $this->post(route('pengemudi.tasks.depart', $task), ['odometer_start' => 100])->assertSessionHas('success');
-        $this->post(route('pengemudi.tasks.return', $task), ['odometer_end' => 150])->assertSessionHas('success');
+        $this->post(route('pengemudi.tasks.return', $task), ['odometer_end' => 150, 'return_condition' => 'good'])->assertSessionHas('success');
         $this->get(route('pengemudi.tasks.show', $task))->assertOk()->assertSee('Selesai');
         $this->assertSame('completed', $request->fresh()->status);
     }
@@ -179,7 +181,7 @@ class ApprovalFlowTest extends TestCase
             'room-bookings' => ['admin_fasilitas', ['room_id' => $roomId, 'attendee_count' => 1, 'starts_at' => $from, 'ends_at' => $to, 'purpose' => 'Rapat']],
             'vehicle-requests' => ['admin_kendaraan', ['destination' => 'Kota', 'passenger_count' => 1, 'starts_at' => $from, 'ends_at' => $to, 'purpose' => 'Rapat']],
             'stock-requests' => ['admin_inventaris', ['items' => [['id' => $supply->id, 'qty' => 1]], 'purpose' => 'Rapat']],
-            'travel-requests' => ['admin_perjalanan_dinas', ['destination' => 'Kota', 'departure_at' => $from, 'return_at' => $to, 'purpose' => 'Rapat']],
+            'travel-requests' => ['admin_perjalanan_dinas', ['destination' => 'Kota', 'departure_at' => $from, 'return_at' => $to, 'purpose' => 'Rapat', 'purpose_type' => 'duty', 'basis' => 'Und-1', 'scope' => 'local', 'transport_mode' => 'dinas']],
         ];
 
         foreach ($forms as $menu => [$adminRole, $fields]) {
@@ -190,6 +192,7 @@ class ApprovalFlowTest extends TestCase
 
             $url = route('requests.documents.download', Document::where('original_filename', $file)->firstOrFail());
             $this->get($url)->assertOk();
+            OfficialTravelRequest::query()->update(['status' => 'verified']);
             $this->actingAs($this->kabag)->get(route('pejabat.approvals.index'))->assertOk()->assertSee($file);
             $this->get($url)->assertOk()->assertDownload($file);
             $this->actingAs($this->userWithRole($adminRole))->get($url)->assertOk();
@@ -221,7 +224,7 @@ class ApprovalFlowTest extends TestCase
         $this->booking();
         $this->vehicleRequest();
         $roles = ['super_admin', 'kepala_bagian', 'kasubbag', 'pegawai', 'pengemudi', 'auditor', 'admin_persuratan', 'petugas_arsip', 'admin_inventaris',
-            'pengurus_bmd', 'admin_kendaraan', 'admin_fasilitas', 'admin_protokol', 'admin_perjalanan_dinas'];
+            'pengurus_bmd', 'admin_kendaraan', 'admin_fasilitas', 'admin_protokol', 'admin_perjalanan_dinas', 'bendahara'];
 
         foreach ($roles as $role) {
             $this->actingAs($this->userWithRole($role));

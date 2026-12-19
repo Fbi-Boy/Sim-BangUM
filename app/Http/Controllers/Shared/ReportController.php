@@ -19,12 +19,13 @@ class ReportController extends Controller
 {
     public function index()
     {
+        $month = [now()->startOfMonth(), now()->endOfMonth()];
         $data = [
             'letters' => [
                 'incoming_total' => IncomingLetter::count(),
-                'incoming_month' => IncomingLetter::whereMonth('received_at', now()->month)->count(),
+                'incoming_month' => IncomingLetter::whereBetween('received_at', $month)->count(),
                 'outgoing_total' => OutgoingLetter::count(),
-                'outgoing_month' => OutgoingLetter::whereMonth('created_at', now()->month)->count(),
+                'outgoing_month' => OutgoingLetter::whereBetween('created_at', $month)->count(),
             ],
             'inventory' => [
                 'assets_total' => Asset::count(),
@@ -47,17 +48,17 @@ class ReportController extends Controller
             'facilities' => [
                 'bookings_pending' => RoomBooking::where('status', 'submitted')->count(),
                 'bookings_approved' => RoomBooking::where('status', 'approved')->count(),
-                'bookings_month' => RoomBooking::whereMonth('created_at', now()->month)->count(),
+                'bookings_month' => RoomBooking::whereBetween('created_at', $month)->count(),
             ],
             'events' => [
                 'total' => Event::count(),
-                'upcoming' => Event::where('starts_at', '>=', now())->where('status', '!=', 'cancelled')->count(),
-                'this_month' => Event::whereMonth('starts_at', now()->month)->count(),
+                'upcoming' => Event::where('starts_at', '>=', now())->whereIn('status', ['submitted', 'approved'])->count(),
+                'this_month' => Event::whereBetween('starts_at', $month)->count(),
             ],
             'travel' => [
                 'total' => OfficialTravelRequest::count(),
-                'pending' => OfficialTravelRequest::where('status', 'submitted')->count(),
-                'approved' => OfficialTravelRequest::where('status', 'approved')->count(),
+                'pending' => OfficialTravelRequest::whereIn('status', ['submitted', 'verified'])->count(),
+                'approved' => OfficialTravelRequest::whereIn('status', ['approved', 'reported', 'completed'])->count(),
             ],
         ];
 

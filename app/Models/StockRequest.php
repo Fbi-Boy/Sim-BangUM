@@ -9,6 +9,14 @@ class StockRequest extends Model
 {
     use HasDocuments;
 
+    const STATUS_LABELS = [
+        'submitted' => 'Menunggu Persetujuan',
+        'approved' => 'Siap Dikeluarkan',
+        'issued' => 'Dikeluarkan',
+        'rejected' => 'Ditolak',
+        'cancelled' => 'Dibatalkan',
+    ];
+
     protected $fillable = ['request_number', 'requester_user_id', 'purpose', 'needed_at', 'status', 'approved_by', 'approved_at', 'rejection_reason'];
 
     protected $casts = ['needed_at' => 'datetime', 'approved_at' => 'datetime'];

@@ -2,212 +2,56 @@
 @section('title', 'Barang Milik Daerah')
 
 @section('content')
-<style>
-    .code-tag {
-        display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: 12px; font-weight: 600;
-        font-variant-numeric: tabular-nums; letter-spacing: .2px; background: var(--bg-soft, #f3f6fd); color: var(--text-main);
-    }
-    .tb-form { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 260px; max-width: 460px; }
-    .tb-form .tb-search { flex: 1; max-width: none; }
-    .btn-search {
-        height: 40px; padding: 0 16px; border: none; border-radius: 12px; cursor: pointer; font-family: inherit;
-        font-size: 12.5px; font-weight: 600; background: var(--accent, #2563eb); color: #fff; transition: background .2s;
-    }
-    .btn-search:hover { background: #1d4ed8; }
-    .btn-reset {
-        display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 12px; text-decoration: none;
-        font-size: 12.5px; font-weight: 500; color: var(--text-muted); border: 1px solid var(--border-color); transition: all .2s;
-    }
-    .btn-reset:hover { background: var(--bg-hover); color: var(--text-main); }
-    .money { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
-</style>
+@php use App\Models\BmdAsset; @endphp
+<x-page-hero title="Barang Milik Daerah" desc="Daftar BMD menurut golongan dan kode barang Permendagri 108/2016." icons="file,bank,box" />
+@include('partials.flash')
 
-@php
-    $isPaginator = $items instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator;
-    $total  = $isPaginator ? $items->total() : $items->count();
-    $onPage = $items->count();
-    $q      = trim((string) request('q'));
-    $sumPage = $items->sum(fn($i) => (float) ($i->acquisition_value ?? 0));
-    $rupiah  = fn($v) => 'Rp ' . number_format($v, 0, ',', '.');
-    $badgeOf = function ($status) {
-        $s = strtolower((string) $status);
-        if (preg_match('/(rusak berat|dihapus|hapus|hilang|musnah)/', $s)) return 'badge-danger';
-        if (preg_match('/(rusak ringan|rusak|perbaikan|pending)/', $s))     return 'badge-warning';
-        if (preg_match('/(baik|aktif|digunakan|dipakai)/', $s))             return 'badge-success';
-        if ($s === '')                                                      return 'badge-muted';
-        return 'badge-info';
-    };
-@endphp
-
-<!-- ===== KEPALA HALAMAN ===== -->
-<div class="page-head">
-    <div>
-        <h2 data-translate>Barang Milik Daerah</h2>
-        <p data-translate>Daftar aset BMD beserta kode, tahun perolehan, nilai, dan statusnya.</p>
-    </div>
-    <a href="{{ route('admin.barang-daerah.assets.create') }}" class="btn-open">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-        <span data-translate>Tambah BMD</span>
-    </a>
-</div>
-
-<!-- ===== STATISTIK ===== -->
 <div class="stat-grid">
-    <div class="stat-card">
-        <div class="stat-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m4 0h1M9 13h1m4 0h1M9 17h6"/></svg></div>
-        <div>
-            <div class="stat-val" data-convert="digit">{{ number_format($total, 0, ',', '.') }}</div>
-            <div class="stat-lbl">
-                <span data-translate>{{ $q !== '' ? 'Hasil pencarian' : 'Total BMD' }}</span>
-            </div>
+    @foreach([
+        ['blue', number_format($totalCount, 0, ',', '.'), 'Total BMD', '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m4 0h1M9 13h1m4 0h1M9 17h6"/>'],
+        ['green', BmdAsset::rupiah($totalValue), 'Total Nilai', '<path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>'],
+        ['amber', $counts['inventory_due'], 'Perlu Inventarisasi', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+        ['red', $counts['major_damage'], 'Rusak Berat', '<path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>'],
+    ] as [$color, $value, $label, $icon])
+        <div class="stat-card">
+            <div class="stat-ico {{ $color }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $icon !!}</svg></div>
+            <div><div class="stat-val" @if($color === 'green') style="font-size:17px;" @endif>{{ $value }}</div><div class="stat-lbl">{{ $label }}</div></div>
         </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
-        <div>
-            <div class="stat-val" style="font-size:19px" data-convert="digit">{{ $rupiah($sumPage) }}</div>
-            <div class="stat-lbl"><span data-translate>Nilai perolehan</span> <small>(<span data-translate>halaman ini</span>)</small></div>
-        </div>
-    </div>
+    @endforeach
 </div>
 
-<!-- ===== TABEL ===== -->
-<div class="table-card">
-    <div class="table-toolbar">
-        <form method="GET" class="tb-form" role="search">
-            <label class="tb-search">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari kode, nama, kategori..." autocomplete="off">
-            </label>
-            <button type="submit" class="btn-search" data-translate>Cari</button>
-            @if($q !== '')
-                <a href="{{ url()->current() }}" class="btn-reset" data-translate>Reset</a>
-            @endif
-        </form>
-        <div class="chips" id="statusChips"></div>
-    </div>
+@if($counts['unclassified'])
+    <div class="alert alert-error" style="margin-bottom:16px;">{{ $counts['unclassified'] }} BMD belum punya golongan dan kode barang standar. <a href="{{ route('admin.barang-daerah.assets.index', ['status' => 'unclassified']) }}" style="font-weight:700; color:inherit;">Lengkapi datanya</a>.</div>
+@endif
 
+<div class="table-card">
+    <x-table-head title="Daftar Barang Milik Daerah" :labels="BmdAsset::FILTER_LABELS" :counts="$counts" :total="$totalCount" :fields="['group']" placeholder="Cari NIBAR, nama, merek...">
+        <x-slot:filter>
+            <select name="group" class="form-control" aria-label="Golongan"><option value="">Semua golongan</option>@foreach(BmdAsset::GROUPS as $code => $label)<option value="{{ $code }}" @selected(request('group') === (string) $code)>{{ $code }} {{ $label }}</option>@endforeach</select>
+        </x-slot:filter>
+        <x-button :href="route('admin.barang-daerah.assets.create')">Catat BMD</x-button>
+    </x-table-head>
     <div class="table-wrap">
         <table class="data-table">
-            <thead>
+            <thead><tr><th>Barang</th><th>Golongan</th><th>Tahun</th><th>Nilai</th><th>Penempatan</th><th>Kondisi</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @forelse($items as $i)
                 <tr>
-                    <th data-translate>Kode BMD</th>
-                    <th data-translate>Nama</th>
-                    <th data-translate>Kategori</th>
-                    <th data-translate>Tahun</th>
-                    <th data-translate>Nilai</th>
-                    <th data-translate>Status</th>
-                    <th class="col-action"></th>
+                    <td><div class="cell-main" style="min-width:180px"><span class="cell-title">{{ $i->name }}</span><span class="cell-sub">{{ $i->bmd_code }}</span></div></td>
+                    <td>@if($i->group_code)<div class="cell-main"><span>{{ $i->groupLabel() }}</span><span class="cell-sub">{{ $i->item_code }}</span></div>@else<span class="badge badge-warning">Belum digolongkan</span>@endif</td>
+                    <td>{{ $i->year_acquired ?? '-' }}</td>
+                    <td style="white-space:nowrap;">{{ BmdAsset::rupiah($i->acquisition_value) }}</td>
+                    <td>{{ $i->room->name ?? $i->unit->name ?? $i->holder_name ?? '-' }}</td>
+                    <td><span class="badge {{ $i->conditionBadge() }}">{{ $i->conditionLabel() }}</span></td>
+                    <td><span class="badge {{ $i->statusBadge() }}"><span class="dot"></span>{{ $i->statusLabel() }}</span></td>
+                    <td class="col-action"><a href="{{ route('admin.barang-daerah.assets.show', $i) }}" class="btn-open">KIBAR</a></td>
                 </tr>
-            </thead>
-            <tbody id="bmdBody">
-                @foreach($items as $i)
-                    @php $href = route('admin.barang-daerah.assets.show', $i); @endphp
-                    <tr data-href="{{ $href }}" data-status="{{ $i->bmd_status }}">
-                        <td><span class="code-tag" data-convert="full">{{ $i->bmd_code }}</span></td>
-                        <td><div class="cell-main" style="min-width:180px"><span class="cell-title">{{ $i->name }}</span></div></td>
-                        <td>{{ $i->category ?? '-' }}</td>
-                        <td data-convert="digit">{{ $i->year_acquired ?? '-' }}</td>
-                        <td class="money" data-convert="digit">{{ $i->acquisition_value ? $rupiah($i->acquisition_value) : '-' }}</td>
-                        <td>
-                            @if($i->bmd_status)
-                                <span class="badge {{ $badgeOf($i->bmd_status) }}"><span class="dot"></span><span data-translate>{{ $i->bmd_status }}</span></span>
-                            @else
-                                <span class="badge badge-muted">-</span>
-                            @endif
-                        </td>
-                        <td class="col-action">
-                            <a href="{{ $href }}" class="btn-open"><span data-translate>Detail</span>
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                            </a>
-                        </td>
-                    </tr>
-                @endforeach
+            @empty
+                <tr><td colspan="8"><div class="empty-state"><h3>Data BMD tidak ditemukan</h3><p>Ubah pencarian, atau klik Catat BMD.</p></div></td></tr>
+            @endforelse
             </tbody>
         </table>
     </div>
-
-    <div class="empty-state" id="emptyServer" @if($onPage > 0) hidden @endif>
-        <div class="empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m4 0h1M9 13h1m4 0h1M9 17h6"/></svg></div>
-        @if($q !== '')
-            <h3 data-translate>Data BMD tidak ditemukan</h3>
-            <p data-translate>Coba kata kunci yang lain atau reset pencarian.</p>
-        @else
-            <h3 data-translate>Belum ada data BMD.</h3>
-            <p data-translate>Klik "Tambah BMD" untuk menambahkan data pertama.</p>
-        @endif
-    </div>
-
-    <div class="empty-state" id="emptyFilter" hidden>
-        <div class="empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
-        <h3 data-translate>Tidak ada data dengan status ini</h3>
-        <p data-translate>Pilih status lain atau tampilkan semua.</p>
-    </div>
-
-    <div class="table-foot">
-        <div class="foot-info">
-            @if($isPaginator && $items->total() > 0)
-                <span data-translate>Menampilkan</span>
-                <span data-convert="digit">{{ $items->firstItem() }}–{{ $items->lastItem() }}</span>
-                <span data-translate>dari</span>
-                <span data-convert="digit">{{ number_format($items->total(), 0, ',', '.') }}</span>
-                <span data-translate>BMD</span>
-            @endif
-        </div>
-        @if($isPaginator && $items->hasPages())
-            <div>{{ $items->withQueryString()->links() }}</div>
-        @endif
-    </div>
+    <x-pagination :paginator="$items" item-label="BMD" />
 </div>
-
-<script>
-(function () {
-    var rows = Array.prototype.slice.call(document.querySelectorAll('#bmdBody tr[data-status]'));
-    if (!rows.length) return;
-
-    var chipsEl = document.getElementById('statusChips');
-    var emptyF = document.getElementById('emptyFilter');
-    var active = '';
-    var applyI18N = function () { if (window.I18N) window.I18N.apply(); };
-
-    /* baris bisa diklik untuk membuka detail (kecuali klik pada link/tombol) */
-    rows.forEach(function (r) {
-        r.addEventListener('click', function (e) {
-            if (e.target.closest('a, button')) return;
-            window.location.href = r.getAttribute('data-href');
-        });
-    });
-
-    /* chip status dibentuk dari data di halaman ini (pencarian tetap di server lewat ?q=) */
-    var statuses = [];
-    rows.forEach(function (r) { var s = r.getAttribute('data-status'); if (s && statuses.indexOf(s) < 0) statuses.push(s); });
-
-    function renderChips() {
-        chipsEl.innerHTML = '';
-        if (statuses.length < 2) return;
-        [''].concat(statuses).forEach(function (s) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'chip' + (s === active ? ' on' : '');
-            var span = document.createElement('span'); span.setAttribute('data-translate', ''); span.textContent = s || 'Semua';
-            b.appendChild(span);
-            b.onclick = function () { active = s; renderChips(); filter(); };
-            chipsEl.appendChild(b);
-        });
-        applyI18N();
-    }
-
-    function filter() {
-        var shown = 0;
-        rows.forEach(function (r) {
-            var ok = !active || r.getAttribute('data-status') === active;
-            r.style.display = ok ? '' : 'none';
-            if (ok) shown++;
-        });
-        emptyF.hidden = shown > 0;
-    }
-
-    renderChips();
-})();
-</script>
 @endsection

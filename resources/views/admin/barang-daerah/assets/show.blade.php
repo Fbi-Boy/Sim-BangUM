@@ -1,95 +1,99 @@
-
 @extends('layouts.app')
-
-@section('title', 'Detail BMD')
+@section('title', 'KIBAR')
 
 @section('content')
-<div class="bmd-detail">
-    <div class="bmd-detail-heading">
-        <div>
-            <a href="{{ route('admin.barang-daerah.assets.index') }}" class="bmd-detail-back">
-                ← Kembali ke daftar BMD
-            </a>
-            <div class="bmd-detail-title">
-                <div class="bmd-detail-icon">▣</div>
-                <div>
-                    <h1>{{ $asset->name }}</h1>
-                    <p>Kode aset: <strong>{{ $asset->bmd_code }}</strong></p>
-                </div>
+@php
+    use App\Models\BmdAsset;
+    $rupiah = fn ($value) => BmdAsset::rupiah($value);
+    $actions = ['placement' => 'Penempatan / pemakai', 'condition' => 'Perubahan kondisi', 'maintenance' => 'Pemeliharaan rutin', 'capital' => 'Penambahan masa / kapasitas manfaat', 'utilization' => 'Pemanfaatan (sewa, pinjam pakai, dll.)', 'inventory' => 'Hasil inventarisasi', 'deletion' => 'Penghapusan (sudah ada SK)'];
+    $action = old('type', 'placement');
+    $details = collect(BmdAsset::DETAIL_FIELDS[$asset->group_code] ?? [])->mapWithKeys(fn ($label, $key) => [$label => $asset->details[$key] ?? null])->filter()->all();
+@endphp
+@include('admin.barang-daerah._print-style')
+<x-page-head :title="$asset->name" :desc="'Kartu Identitas Barang (KIBAR) · '.$asset->bmd_code" :back="route('admin.barang-daerah.assets.index')" back-label="Kembali ke Daftar Barang" :badge="[$asset->statusBadge(), $asset->statusLabel()]">
+    <x-button variant="secondary" onclick="window.print()">Cetak KIBAR</x-button>
+    @unless($asset->isDeleted())<x-button :href="route('admin.barang-daerah.assets.edit', $asset)">{{ $asset->group_code ? 'Koreksi Data' : 'Lengkapi Data' }}</x-button>@endunless
+</x-page-head>
+@include('partials.flash')
+<div class="bm-print-only bm-heading"><strong>KARTU IDENTITAS BARANG (KIBAR)</strong><br>{{ mb_strtoupper($asset->groupLabel()) }}<br>{{ config('bmd.unit_name') }}</div>
+
+<div class="bm-grid">
+    <div>
+        <div class="table-card bm-card">
+            <h3>Data Barang</h3>
+            <dl class="bm-rows">
+                @foreach([
+                    'NIBAR' => $asset->bmd_code, 'Golongan' => $asset->groupLabel(), 'Kode barang' => $asset->item_code, 'Nama barang' => $asset->name,
+                    ...$details,
+                    'Cara perolehan' => BmdAsset::ACQUISITION_METHODS[$asset->acquisition_method] ?? null,
+                    'Tanggal perolehan' => $asset->acquired_on?->format('d/m/Y') ?? $asset->year_acquired,
+                    'Dokumen perolehan' => $asset->acquisition_document, 'Nilai' => $rupiah($asset->acquisition_value),
+                    'Pembukuan' => $asset->is_capitalized === null ? null : ($asset->is_capitalized ? 'Intrakomptabel' : 'Ekstrakomptabel'),
+                    'Unit pemakai' => $asset->unit?->name, 'Ruangan' => $asset->room?->name, 'Pemakai' => $asset->holder_name,
+                    'Inventarisasi terakhir' => $asset->last_inventoried_on?->format('d/m/Y'), 'Keterangan' => $asset->notes,
+                ] as $label => $value)
+                    <div class="bm-row"><dt>{{ $label }}</dt><dd>{{ $value ?? '-' }}</dd></div>
+                @endforeach
+                <div class="bm-row"><dt>Kondisi</dt><dd><span class="badge {{ $asset->conditionBadge() }}">{{ $asset->conditionLabel() }}</span></dd></div>
+                <div class="bm-row"><dt>Status</dt><dd><span class="badge {{ $asset->statusBadge() }}"><span class="dot"></span>{{ $asset->statusLabel() }}</span></dd></div>
+            </dl>
+        </div>
+        <div class="table-card">
+            <h3 class="bm-title">Riwayat Transaksi</h3>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Tanggal</th><th>Transaksi</th><th>Dokumen</th><th>Keterangan</th><th class="bm-num">Perubahan Nilai</th></tr></thead>
+                    <tbody>
+                    @foreach($asset->transactions as $t)
+                        <tr>
+                            <td style="white-space:nowrap;">{{ $t->transaction_date->format('d-m-Y') }}</td>
+                            <td><strong>{{ \App\Models\BmdTransaction::TYPE_LABELS[$t->type] ?? $t->type }}</strong></td>
+                            <td>{{ $t->document_number ?? '-' }}</td>
+                            <td><div class="cell-main"><span>{{ $t->description ?? '-' }}</span><span class="cell-sub">@if($t->type === 'maintenance') Biaya {{ $rupiah($t->cost) }} · @endif{{ $t->user->name ?? 'Sistem' }}</span></div></td>
+                            <td class="bm-num">{{ $t->value_change ? ($t->value_change > 0 ? '+' : '-').$rupiah(abs($t->value_change)) : '-' }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
-        <span class="bmd-detail-label">Barang Milik Daerah</span>
+        @include('admin.barang-daerah._signature')
     </div>
 
-    <div class="bmd-detail-card">
-        <div class="bmd-detail-card-heading">
-            <h3>Informasi Aset</h3>
-            <span>Rincian data barang</span>
+    <div class="bm-no-print">
+        <div class="table-card bm-card">
+            <h3>Catat Transaksi</h3>
+            @if($asset->isDeleted())
+                <p class="iv-text">BMD sudah dihapuskan dari Daftar Barang. Kartu ini disimpan sebagai bukti.</p>
+            @else
+                <form method="POST" enctype="multipart/form-data" action="{{ route('admin.barang-daerah.assets.transactions.store', $asset) }}" class="bm-form" id="bmTransaction">
+                    @csrf
+                    <div><label class="form-label" for="type">Jenis *</label><select name="type" id="type" class="form-control" required>@foreach($actions as $key => $label)<option value="{{ $key }}" @selected($action === $key)>{{ $label }}</option>@endforeach</select></div>
+                    <fieldset data-for="placement"><div class="bm-form">@include('admin.barang-daerah.assets._placement-fields', ['current' => $asset])</div></fieldset>
+                    <fieldset data-for="inventory"><label class="form-label" for="found">Hasil *</label><select name="found" id="found" class="form-control"><option value="1" @selected(old('found', '1') === '1')>Barang ditemukan</option><option value="0" @selected(old('found') === '0')>Barang tidak ditemukan</option></select></fieldset>
+                    <fieldset data-for="condition inventory"><label class="form-label" for="condition">Kondisi *</label><select name="condition" id="condition" class="form-control">@foreach(BmdAsset::CONDITION_LABELS as $key => $label)<option value="{{ $key }}" @selected(old('condition', $asset->condition) === $key)>{{ $label }}</option>@endforeach</select></fieldset>
+                    <fieldset data-for="maintenance capital"><label class="form-label" for="cost">Biaya (Rp) *</label><input type="number" step="0.01" min="0" name="cost" id="cost" class="form-control" required value="{{ old('cost') }}"></fieldset>
+                    <fieldset data-for="deletion"><label class="form-label" for="reason">Sebab penghapusan *</label><select name="reason" id="reason" class="form-control">@foreach(BmdAsset::DELETION_REASONS as $key => $label)<option value="{{ $key }}" @selected(old('reason') === $key)>{{ $label }}</option>@endforeach</select><small style="display:block; margin-top:6px; font-size:11.5px; color:#dc2626;">Isi nomor SK penghapusan. Setelah disimpan, data tidak bisa diubah lagi.</small></fieldset>
+                    @include('admin.barang-daerah.assets._source-fields')
+                    @include('partials.document-input', ['label' => 'Lampiran', 'hint' => 'BAST, SK, atau foto.'])
+                    <x-button type="submit" block>Simpan Transaksi</x-button>
+                </form>
+            @endif
         </div>
-
-        <div class="bmd-info-grid">
-            <div class="bmd-info-item">
-                <span>Kode BMD</span>
-                <strong>{{ $asset->bmd_code }}</strong>
-            </div>
-            <div class="bmd-info-item">
-                <span>Nama Aset</span>
-                <strong>{{ $asset->name }}</strong>
-            </div>
-            <div class="bmd-info-item">
-                <span>Kategori</span>
-                <strong>{{ $asset->category ?? '-' }}</strong>
-            </div>
-            <div class="bmd-info-item">
-                <span>Tahun Perolehan</span>
-                <strong>{{ $asset->year_acquired ?? '-' }}</strong>
-            </div>
-            <div class="bmd-info-item">
-                <span>Nilai Perolehan</span>
-                <strong class="bmd-value">
-                    {{ $asset->acquisition_value ? 'Rp '.number_format($asset->acquisition_value,0,',','.') : '-' }}
-                </strong>
-            </div>
-            <div class="bmd-info-item">
-                <span>Kondisi</span>
-                <strong>{{ $asset->condition }}</strong>
-            </div>
-            <div class="bmd-info-item">
-                <span>Status Aset</span>
-                <strong>{{ $asset->bmd_status }}</strong>
-            </div>
-        </div>
-    </div>
-
-    <div class="bmd-detail-footer">
-        <a href="{{ route('admin.barang-daerah.assets.index') }}" class="bmd-detail-btn">
-            ← Kembali ke daftar
-        </a>
+        <x-attachments title="Dokumen" :documents="$asset->documents" :url="fn ($doc) => route('admin.barang-daerah.assets.documents.download', [$asset, $doc])" empty="Belum ada dokumen sumber." />
     </div>
 </div>
-
-<style>
-.bmd-detail { --bmd-accent:#3979c9; --bmd-soft:rgba(57,121,201,.10); max-width:950px; margin:0 auto; color:var(--text-main); }
-.bmd-detail-heading { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:23px; }
-.bmd-detail-back { display:inline-block; text-decoration:none; font-size:13px; color:var(--text-muted,#84909d); margin-bottom:17px; }
-.bmd-detail-back:hover { color:var(--bmd-accent); }
-.bmd-detail-title { display:flex; align-items:center; gap:14px; }
-.bmd-detail-icon { width:50px; height:50px; display:grid; place-items:center; background:var(--bmd-soft); color:var(--bmd-accent); border-radius:13px; font-size:23px; }
-.bmd-detail-title h1 { margin:0 0 5px; font-size:23px; }
-.bmd-detail-title p { margin:0; color:var(--text-muted,#84909d); font-size:12px; }
-.bmd-detail-title p strong { color:var(--text-main); }
-.bmd-detail-label { padding:8px 12px; border-radius:8px; background:var(--bmd-soft); color:var(--bmd-accent); font-size:11px; font-weight:700; }
-.bmd-detail-card { background:var(--bg-card); border:1px solid var(--border-color); border-radius:14px; padding:24px; }
-.bmd-detail-card-heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; }
-.bmd-detail-card-heading h3 { margin:0; font-size:16px; }
-.bmd-detail-card-heading span { font-size:11px; color:var(--text-muted,#84909d); }
-.bmd-info-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 25px; }
-.bmd-info-item { display:flex; flex-direction:column; gap:8px; padding:15px 0; border-bottom:1px solid var(--border-color); min-width:0; }
-.bmd-info-item span { font-size:12px; color:var(--text-muted,#84909d); }
-.bmd-info-item strong { font-size:13px; font-weight:600; overflow-wrap:anywhere; }
-.bmd-info-item .bmd-value { color:var(--bmd-accent); }
-.bmd-detail-footer { display:flex; justify-content:flex-start; margin-top:19px; }
-.bmd-detail-btn { display:inline-flex; align-items:center; min-height:40px; padding:0 15px; border:1px solid var(--border-color); border-radius:8px; text-decoration:none; color:var(--text-main); background:var(--bg-card); font-size:13px; font-weight:600; }
-@media(max-width:600px) { .bmd-info-grid { grid-template-columns:1fr; } .bmd-detail-card { padding:17px; } .bmd-detail-heading { align-items:flex-start; flex-direction:column; } .bmd-detail-title h1 { font-size:19px; } }
-</style>
+<script>
+(function () {
+    var form = document.getElementById('bmTransaction'); if (!form) return;
+    var type = document.getElementById('type');
+    function sync() {
+        form.querySelectorAll('[data-for]').forEach(function (set) {
+            set.hidden = set.disabled = set.dataset.for.split(' ').indexOf(type.value) < 0;
+        });
+    }
+    type.addEventListener('change', sync); sync();
+    form.addEventListener('submit', function (e) { if (type.value === 'deletion' && !confirm('Hapuskan BMD ini dari Daftar Barang? Tindakan ini tidak bisa dibatalkan.')) e.preventDefault(); });
+})();
+</script>
 @endsection

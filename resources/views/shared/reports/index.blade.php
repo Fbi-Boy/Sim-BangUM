@@ -158,18 +158,13 @@
 @endphp
 
 <!-- ===== KEPALA HALAMAN ===== -->
-<div class="page-head">
-    <div>
-        <h2 data-translate>Laporan & Rekap</h2>
-        <p><span data-translate>Ringkasan seluruh modul SIM-BU per</span> <span data-convert="digit">{{ now()->translatedFormat('d F Y') }}</span></p>
-    </div>
-    <div class="rpt-tools">
+<x-page-hero title="Laporan & Rekap" icons="file,chart,pulse">
+    <x-slot:description><span data-translate>Ringkasan seluruh modul SIM-BU per</span> <span data-convert="digit">{{ now()->translatedFormat('d F Y') }}</span></x-slot:description>
         <button type="button" class="btn-ghost" onclick="window.print()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg>
             <span data-translate>Cetak</span>
         </button>
-    </div>
-</div>
+</x-page-hero>
 
 <!-- ===== SOROTAN ===== -->
 <div class="stat-grid">

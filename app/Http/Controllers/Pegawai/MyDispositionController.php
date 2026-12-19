@@ -9,31 +9,36 @@ use App\Support\DispositionHierarchy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class MyDispositionController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
-        $dispositions = LetterDisposition::with(['incomingLetter', 'fromUser'])
-            ->forUser(Auth::id())
-            ->active() // termasuk delegated; exclude submitted, approved
-            ->latest()->latest('id')
-            ->paginateSimbu();
-
-        return view('pegawai.my-dispositions.index', compact('dispositions'));
+        return $this->list($request, LetterDisposition::ACTIVE_STATUSES, false);
     }
 
-    public function history()
+    public function history(Request $request): View
     {
-        $dispositions = LetterDisposition::with(['incomingLetter', 'fromUser'])
-            ->forUser(Auth::id())
-            ->whereIn('status', array_merge(LetterDisposition::SUBMITTED_STATUSES, LetterDisposition::CLOSED_STATUSES))
-            ->latest()->latest('id')
-            ->paginateSimbu();
+        return $this->list($request, array_merge(LetterDisposition::SUBMITTED_STATUSES, LetterDisposition::CLOSED_STATUSES), true);
+    }
+
+    /** @param  list<string>  $statuses */
+    private function list(Request $request, array $statuses, bool $isHistory): View
+    {
+        $mine = fn () => LetterDisposition::forUser(Auth::id())->whereIn('status', $statuses);
+        $status = $request->query('status');
 
         return view('pegawai.my-dispositions.index', [
-            'dispositions' => $dispositions,
-            'isHistory' => true,
+            'dispositions' => $mine()->with(['incomingLetter', 'fromUser'])
+                ->when(in_array($status, $statuses, true), fn ($q) => $q->where('status', $status))
+                ->searchSimbu(['instruction', 'incomingLetter.subject', 'fromUser.name'])
+                ->latest()->latest('id')->paginateSimbu(),
+            'counts' => $mine()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'labels' => array_intersect_key(LetterDisposition::STATUS_LABELS, array_flip($statuses)),
+            'urgentCount' => $mine()->whereIn('priority', ['urgent', 'immediate'])->count(),
+            'overdueCount' => $mine()->overdue()->count(),
+            'isHistory' => $isHistory,
         ]);
     }
 

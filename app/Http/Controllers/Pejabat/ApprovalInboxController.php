@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Pejabat;
 use App\Http\Controllers\Controller;
 use App\Models\ApprovalLog;
 use App\Models\AssetLoan;
+use App\Models\CashRequest;
+use App\Models\Event;
 use App\Models\OfficialTravelRequest;
 use App\Models\RoomBooking;
 use App\Models\StockRequest;
+use App\Models\VehicleExpense;
 use App\Models\VehicleRequest;
 use App\Support\RequestApproval;
 use Illuminate\Http\Request;
@@ -21,8 +24,15 @@ class ApprovalInboxController extends Controller
             'vehicle_requests' => VehicleRequest::with(['requester', 'documents'])->where('status', 'submitted')->get(),
             'room_bookings' => RoomBooking::with(['room', 'requester', 'documents'])->where('status', 'submitted')->get(),
             'stock_requests' => StockRequest::with(['requester', 'items.supplyItem', 'documents'])->where('status', 'submitted')->get(),
-            'travel_requests' => OfficialTravelRequest::with(['requester', 'participants', 'documents'])->where('status', 'submitted')->get(),
-            'history' => ApprovalLog::with('subject.requester')->where('approver_user_id', auth()->id())->latest('id')->take(10)->get(),
+            'travel_requests' => RequestApproval::canDecide('travel-request', auth()->user()) ? OfficialTravelRequest::with(['requester', 'participants', 'documents', 'verifier'])->where('status', 'verified')->get() : collect(),
+            'vehicle_expenses' => VehicleExpense::with(['vehicle', 'requester', 'verifier', 'documents'])->where('status', 'verified')->get(),
+            'cash_requests' => RequestApproval::canDecide('cash-request', auth()->user()) ? CashRequest::with(['requester', 'documents'])->where('status', 'submitted')->get() : collect(),
+            'events' => Event::with(['requester', 'room', 'documents'])->where('status', 'submitted')->get(),
+            'open_advances' => CashRequest::whereIn('status', ['paid', 'reported'])->selectRaw('requester_user_id, count(*) as total')->groupBy('requester_user_id')->pluck('total', 'requester_user_id'),
+            'history' => ApprovalLog::with('subject.requester')->where('approver_user_id', auth()->id())
+                ->when(in_array(request()->query('status'), ['approved', 'rejected', 'cancelled'], true), fn ($q) => $q->where('decision', request()->query('status')))
+                ->latest('id')->paginateSimbu(),
+            'decisionCounts' => ApprovalLog::where('approver_user_id', auth()->id())->selectRaw('decision, count(*) as total')->groupBy('decision')->pluck('total', 'decision'),
         ]);
     }
 

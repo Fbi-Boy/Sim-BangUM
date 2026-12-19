@@ -2,37 +2,24 @@
 @section('title', 'Pantau Disposisi')
 
 @section('content')
-<div class="page-head">
-    <div>
-        <h2>Pantau Disposisi</h2>
-        <p>Semua disposisi surat masuk beserta pelaksana dan tenggatnya.</p>
-    </div>
-</div>
+<x-page-hero title="Pantau Disposisi" desc="Semua disposisi surat masuk beserta pelaksana dan tenggatnya." icons="mail,pulse,users" />
 
 @if(session('success'))<div class="alert alert-success" style="margin-bottom:16px;">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="alert alert-error" style="margin-bottom:16px;">{{ $errors->first() }}</div>@endif
 
 @php
-    $tabs = [
-        'open' => 'Belum selesai (' . $counts['open'] . ')',
-        'overdue' => 'Terlambat (' . $counts['overdue'] . ')',
-        'submitted' => 'Menunggu review (' . $counts['submitted'] . ')',
-        'all' => 'Semua',
-    ];
+    $isAdmin = auth()->user()->hasAnyRole(['super_admin', 'admin_persuratan']);
 @endphp
 
-<div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:16px;">
-    @foreach($tabs as $key => $label)
-        <a href="{{ route('disposition-tracking', ['filter' => $key, 'q' => request('q')]) }}"
-           class="btn-open" style="{{ $filter === $key ? 'background:var(--accent); color:#fff;' : '' }}">{{ $label }}</a>
-    @endforeach
-    <form method="GET" style="margin-left:auto; display:flex; gap:8px;">
-        <input type="hidden" name="filter" value="{{ $filter }}">
-        <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari perihal / pengirim surat" style="min-width:240px;">
-    </form>
-</div>
+<x-stat-cards :cards="[
+    ['blue', 'Total Disposisi', $counts['all'], 'mail'],
+    ['amber', 'Belum Selesai', $counts['open'], 'clock'],
+    ['red', 'Terlambat', $counts['overdue'], 'cross'],
+    ['green', 'Menunggu Review', $counts['submitted'], 'file'],
+]" />
 
 <div class="table-card">
+    <x-table-head title="Daftar Disposisi" :labels="['open' => 'Belum selesai', 'overdue' => 'Terlambat', 'submitted' => 'Menunggu review', 'all' => 'Semua']" :counts="$counts" param="filter" default="open" placeholder="Cari perihal atau pengirim surat..." />
     <div class="table-wrap">
         <table class="data-table">
             <thead>
@@ -68,7 +55,14 @@
                         {{ $d->due_at?->format('d M Y') ?? '-' }}
                         @if($d->isOverdue())<div style="font-size:11px;">Terlambat {{ (int) $d->due_at->diffInDays(now()->startOfDay()) }} hari</div>@endif
                     </td>
-                    <td class="col-action">@include('pejabat.dispositions._cancel', ['disposition' => $d])</td>
+                    <td class="col-action"><div style="display:flex; gap:6px; justify-content:flex-end;">
+                        @if($isAdmin)
+                            <x-button :href="route('admin.persuratan.incoming-letters.show', $d->incoming_letter_id)" variant="secondary" size="xs">Detail</x-button>
+                        @elseif($d->isVisibleTo(auth()->user()))
+                            <x-button :href="route('dispositions.show', $d)" variant="secondary" size="xs">Detail</x-button>
+                        @endif
+                        @include('pejabat.dispositions._cancel', ['disposition' => $d])
+                    </div></td>
                 </tr>
             @empty
                 <tr>
@@ -83,8 +77,6 @@
             </tbody>
         </table>
     </div>
-    @if($dispositions->hasPages())
-        <x-pagination :paginator="$dispositions" item-label="disposisi" />
-    @endif
+    <x-pagination :paginator="$dispositions" item-label="disposisi" />
 </div>
 @endsection

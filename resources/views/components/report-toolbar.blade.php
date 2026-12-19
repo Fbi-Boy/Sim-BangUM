@@ -1,6 +1,6 @@
 @once
 <style>
-    .rt-row { display: flex; justify-content: flex-end; margin: -4px 0 16px; }
+    .rt-row { display: flex; margin: 0; }
     .rt-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin: 0; }
     .rt-select { position: relative; display: inline-flex; align-items: center; }
     .rt-select .ic, .rt-select .caret { position: absolute; width: 15px; height: 15px; pointer-events: none; color: var(--text-muted); }

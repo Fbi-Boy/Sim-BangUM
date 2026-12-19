@@ -23,6 +23,14 @@ body.dark-mode {
     --border-color: #334155; --table-header: #0f172a; --accent: #60a5fa; --accent-hover: #93c5fd;
     --accent-soft: rgba(59, 130, 246, .16); --shadow-pop: 0 18px 50px rgba(0, 0, 0, .45);
 }
+body.dark-mode .form-control { color-scheme: dark; }
+/* cetakan selalu hitam di atas putih, walau layar sedang mode gelap */
+@media print {
+    body.dark-mode {
+        --bg-body: #ffffff; --bg-card: #ffffff; --bg-hover: #f3f5fb; --bg-soft: #f3f6fd; --text-main: #111827;
+        --text-muted: #4b5563; --border-color: #d1d5db; --table-header: #f9fafb; --accent: #2563eb; --accent-soft: #eef3ff;
+    }
+}
 /* Font menyesuaikan bahasa */
 body[data-lang="ar"] { --font-main: 'Noto Sans Arabic', 'Poppins', sans-serif; }
 body[data-lang="zh"] { --font-main: 'Noto Sans SC', 'Poppins', sans-serif; }
@@ -40,10 +48,27 @@ button, input, select, textarea { font-family: inherit; }
     background: var(--bg-topbar); border-bottom: 1px solid var(--border-color);
     transition: background .3s, border-color .3s;
 }
-.topbar-left { min-width: 0; }
-.topbar-title { font-size: 18px; font-weight: 700; letter-spacing: -.2px; line-height: 1.2; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topbar-date { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
-.topbar-date::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.18); }
+.topbar-left { flex: 1; min-width: 0; max-width: 460px; }
+
+/* ===== CARI DATA ===== */
+.gs { position: relative; }
+.gs-box { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid transparent; background: var(--bg-soft); color: var(--text-muted); cursor: text; transition: border-color .2s, background .2s; }
+.gs-box:focus-within { border-color: var(--accent); background: var(--bg-card); }
+.gs-box svg { width: 17px; height: 17px; flex-shrink: 0; }
+.gs-box input { flex: 1; min-width: 0; border: none; outline: none; background: none; color: var(--text-main); font-size: 13px; }
+.gs-box input::placeholder { color: var(--text-muted); }
+.gs-box input::-webkit-search-cancel-button { display: none; }
+.gs-box kbd { font: 600 10.5px var(--font-main); padding: 3px 7px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-card); white-space: nowrap; }
+.gs-pop { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 70; max-height: min(60vh, 420px); overflow-y: auto; padding: 6px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: var(--shadow-pop); }
+.gs-pop[hidden] { display: none; }
+.gs-group { padding: 9px 10px 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.gs-item { display: block; padding: 7px 10px; border-radius: 9px; text-decoration: none; }
+.gs-item:hover, .gs-item.on { background: var(--accent-soft); }
+.gs-item b, .gs-item span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-item b { font-size: 13px; font-weight: 600; color: var(--text-main); }
+.gs-item span { font-size: 11.5px; color: var(--text-muted); }
+.gs-note { padding: 18px 12px; text-align: center; font-size: 12.5px; color: var(--text-muted); }
+@media (max-width: 760px) { .gs-box kbd { display: none; } }
 
 .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
@@ -160,6 +185,20 @@ td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border
 tr:hover td { background: var(--bg-hover); }
 .btn { display: inline-block; padding: 8px 14px; background: #2563eb; color: #fff; border: none; border-radius: 10px; cursor: pointer; text-decoration: none; font-size: 13px; font-weight: 500; }
 
+/* ===== HP & TABLET ===== */
+.btn-icon.drawer-btn { display: none; }
+@media (max-width: 1024px) { .btn-icon.drawer-btn { display: grid; flex-shrink: 0; } .topbar { padding: 0 20px; } .content { padding: 20px; } }
+@media (max-width: 600px) {
+    .topbar { padding: 0 14px; gap: 8px; }
+    .topbar-right { gap: 8px; }
+    .content { padding: 16px 14px; }
+    .lang-btn { width: 42px; padding: 0; justify-content: center; }
+    .lang-btn .lang-cur, .user-text, .user-chev { display: none; }
+    .user-chip { padding: 3px; }
+    .gs-box { padding: 0 10px; }
+    .gs-pop { position: fixed; left: 14px; right: 14px; top: 62px; }
+}
+
 /* Loading bar di atas */
 #nprogress-bar {
     position: fixed; top: 0; left: 0; height: 3px; width: 0%;
@@ -219,11 +258,21 @@ body[dir="rtl"] .ku-mail > span, body[dir="rtl"] .al-ip, body[dir="rtl"] .al-act
 
 <div class="wrap">
     @include('layouts.sidebar')
+    <div class="sb-backdrop" id="sbBackdrop"></div>
     <div class="main">
         <div class="topbar">
+            <button type="button" class="btn-icon drawer-btn" id="drawerBtn" aria-label="Buka menu" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+            </button>
             <div class="topbar-left">
-                <div class="topbar-title" id="topbar-title">@yield('title', 'Dashboard')</div>
-                <div class="topbar-date" id="tb-date" data-no-i18n>SIM-BU</div>
+                <div class="gs" id="gs" data-url="{{ route('search') }}" role="search">
+                    <label class="gs-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="search" id="gsInput" maxlength="100" autocomplete="off" placeholder="Cari data: surat, barang, pengajuan..." aria-label="Cari data" role="combobox" aria-expanded="false" aria-controls="gsPop">
+                        <kbd data-no-i18n>/</kbd>
+                    </label>
+                    <div class="gs-pop" id="gsPop" aria-live="polite" hidden></div>
+                </div>
             </div>
 
             <div class="topbar-right">
@@ -262,7 +311,7 @@ body[dir="rtl"] .ku-mail > span, body[dir="rtl"] .al-ip, body[dir="rtl"] .al-act
                 <!-- USER -->
                 <div class="user-box" id="userBox">
                     <button type="button" class="user-chip" id="userBtn">
-                        <span class="avatar" data-no-i18n>{{ $initials }}</span>
+                        <x-avatar :user="$authUser" class="avatar">{{ $initials }}</x-avatar>
                         <span class="user-text">
                             <div class="user-name" data-no-i18n>{{ $authUser->name }}</div>
                             <div class="user-role">{{ $roleNames->join(', ') ?: 'Tanpa role' }}</div>
@@ -271,13 +320,21 @@ body[dir="rtl"] .ku-mail > span, body[dir="rtl"] .al-ip, body[dir="rtl"] .al-act
                     </button>
                     <div class="user-menu" role="menu">
                         <div class="menu-head">
-                            <span class="avatar lg" data-no-i18n>{{ $initials }}</span>
+                            <x-avatar :user="$authUser" class="avatar lg">{{ $initials }}</x-avatar>
                             <div class="who" data-no-i18n><strong>{{ $authUser->name }}</strong><span>{{ $authUser->email }}</span></div>
                         </div>
                         <div class="role-chips">
                             @forelse($roleNames as $rn) <span class="role-chip">{{ $rn }}</span> @empty <span class="role-chip">Tanpa role</span> @endforelse
                         </div>
                         <div class="menu-sep"></div>
+                        <a href="{{ route('profile.edit') }}" class="menu-logout" role="menuitem" style="color:var(--text-main); text-decoration:none;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                            Profil Saya
+                        </a>
+                        <a href="{{ route('password.edit') }}" class="menu-logout" role="menuitem" style="color:var(--text-main); text-decoration:none;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                            Ganti Password
+                        </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="menu-logout" role="menuitem">
@@ -301,6 +358,6 @@ body[dir="rtl"] .ku-mail > span, body[dir="rtl"] .al-ip, body[dir="rtl"] .al-act
 </div>
 
 <!-- PANGGIL FILE JS DI SINI -->
-<script src="{{ asset('js/app.js') }}"></script>
+<script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
 </body>
 </html>

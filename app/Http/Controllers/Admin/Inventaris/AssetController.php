@@ -5,88 +5,102 @@ namespace App\Http\Controllers\Admin\Inventaris;
 use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Models\AssetCategory;
-use App\Models\AssetLoan;
-use App\Support\RequestApproval;
+use App\Support\ActivityLogger;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class AssetController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
-        $assets = Asset::with('category')->latest()->latest('id')->paginate(15);
+        $term = trim((string) $request->query('q'));
+        $assets = Asset::with('category')
+            ->when(isset(Asset::STATUS_LABELS[$request->query('status')]), fn ($q) => $q->where('status', $request->query('status')))
+            ->when($term !== '', fn ($q) => $q->where(fn ($q) => $q
+                ->where('asset_code', 'like', "%{$term}%")->orWhere('name', 'like', "%{$term}%")->orWhere('brand', 'like', "%{$term}%")
+                ->orWhereHas('category', fn ($q) => $q->where('name', 'like', "%{$term}%"))))
+            ->latest()->latest('id')->paginateSimbu();
 
-        return view('admin.inventaris.assets.index', compact('assets'));
-    }
-
-    public function create()
-    {
-        $categories = AssetCategory::where('is_active', true)->orderBy('name')->get();
-
-        return view('admin.inventaris.assets.create', compact('categories'));
-    }
-
-    public function store(Request $request)
-    {
-        $data = $request->validate([
-            'asset_code' => 'required|string|max:60|unique:assets,asset_code',
-            'asset_category_id' => 'required|exists:asset_categories,id',
-            'name' => 'required|string|max:180',
-            'brand' => 'nullable|string|max:100',
-            'notes' => 'nullable|string',
+        return view('admin.inventaris.assets.index', [
+            'assets' => $assets,
+            'counts' => Asset::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'damagedCount' => Asset::where('condition', '!=', 'good')->where('status', '!=', 'retired')->count(),
         ]);
-        $data['created_by_user_id'] = auth()->id();
-        $data['status'] = 'available';
-        $data['condition'] = 'good';
-        Asset::create($data);
-
-        return redirect()->route('admin.inventaris.assets.index')->with('success', 'Aset ditambahkan.');
     }
 
-    public function show(Asset $asset)
+    public function create(): View
     {
-        $asset->load(['category', 'loans.requester']);
+        return $this->form(new Asset(['condition' => 'good', 'status' => 'available']));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $asset = Asset::create($this->validated($request) + ['status' => 'available', 'created_by_user_id' => $request->user()->id]);
+        ActivityLogger::log('asset.created', $asset, 'Aset: '.$asset->asset_code);
+
+        return redirect()->route('admin.inventaris.assets.show', $asset)->with('success', 'Aset ditambahkan.');
+    }
+
+    public function show(Asset $asset): View
+    {
+        $asset->load(['category', 'loans' => fn ($q) => $q->with('requester')->latest()->latest('id')]);
 
         return view('admin.inventaris.assets.show', compact('asset'));
     }
 
-    public function loans()
+    public function edit(Asset $asset): View
     {
-        $loans = AssetLoan::with(['asset', 'requester', 'documents'])->latest()->latest('id')->paginate(15);
-
-        return view('admin.inventaris.loans.index', compact('loans'));
+        return $this->form($asset);
     }
 
-    public function issueLoan(AssetLoan $loan)
+    public function update(Request $request, Asset $asset): RedirectResponse
     {
-        if ($loan->status !== 'approved') {
-            return back()->with('error', 'Peminjaman harus disetujui pejabat dulu.');
-        }
-        if ($loan->asset->status !== 'available') {
-            return back()->with('error', 'Aset sedang tidak tersedia.');
-        }
-        $loan->update(['status' => 'issued']);
-        $loan->asset->update(['status' => 'loaned']);
+        DB::transaction(function () use ($request, $asset) {
+            $asset = Asset::lockForUpdate()->findOrFail($asset->id);
+            $asset->fill($this->validated($request, $asset));
+            $changed = array_keys($asset->getDirty());
+            $old = array_intersect_key($asset->getOriginal(), array_flip($changed));
+            $asset->save();
+            ActivityLogger::log('asset.updated', $asset, 'Aset diubah: '.$asset->asset_code, $old, $asset->only($changed));
+        });
 
-        return back()->with('success', 'Aset diserahkan ke peminjam.');
+        return redirect()->route('admin.inventaris.assets.show', $asset)->with('success', 'Perubahan tersimpan.');
     }
 
-    public function cancelLoan(Request $request, AssetLoan $loan)
+    private function form(Asset $asset): View
     {
-        $data = $request->validate(['rejection_reason' => 'required|string|max:500']);
-
-        return RequestApproval::cancel($loan, $request->user(), $data['rejection_reason'])
-            ? back()->with('success', 'Peminjaman dibatalkan.')
-            : back()->with('error', 'Hanya peminjaman yang sudah disetujui yang bisa dibatalkan.');
+        return view('admin.inventaris.assets.form', [
+            'asset' => $asset,
+            'categories' => AssetCategory::where('is_active', true)->orWhere('id', $asset->asset_category_id)->orderBy('name')->get(),
+        ]);
     }
 
-    public function returnLoan(AssetLoan $loan)
+    /**
+     * Status hanya bisa diatur saat aset tidak sedang dipinjam. Status "dipinjam" berasal dari proses peminjaman.
+     *
+     * @return array<string, mixed>
+     */
+    private function validated(Request $request, ?Asset $asset = null): array
     {
-        if ($loan->status !== 'issued') {
-            return back()->with('error', 'Status tidak valid.');
+        $rules = [
+            'asset_code' => ['required', 'string', 'max:60', Rule::unique('assets', 'asset_code')->ignore($asset)],
+            'asset_category_id' => ['required', Rule::exists('asset_categories', 'id')
+                ->where(fn ($q) => $q->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $asset?->asset_category_id)))],
+            'name' => 'required|string|max:180',
+            'brand' => 'nullable|string|max:100',
+            'condition' => ['sometimes', Rule::in(array_keys(Asset::CONDITION_LABELS))],
+            'notes' => 'nullable|string',
+        ];
+        if ($asset && $asset->status !== 'loaned') {
+            $rules['status'] = ['required', Rule::in(['available', 'maintenance', 'retired'])];
         }
-        $loan->update(['status' => 'returned', 'returned_at' => now()]);
-        $loan->asset->update(['status' => 'available']);
 
-        return back()->with('success', 'Pengembalian dicatat.');
+        return $request->validate($rules, [
+            'asset_code.unique' => 'Kode aset sudah dipakai.',
+            'asset_category_id.exists' => 'Kategori tidak tersedia atau sudah dinonaktifkan.',
+        ]);
     }
 }

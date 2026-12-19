@@ -3,6 +3,7 @@
 use App\Http\Controllers\Pejabat\ApprovalInboxController;
 use App\Http\Controllers\Pejabat\DispositionController;
 use App\Http\Controllers\Pejabat\DispositionReviewController;
+use App\Http\Controllers\Pejabat\OutgoingLetterApprovalController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:super_admin,kepala_bagian,kasubbag'])
@@ -62,5 +63,15 @@ Route::middleware(['auth', 'role:super_admin,kepala_bagian,kasubbag'])
                     ->name('forward.store');
                 Route::post('/{disposition}/cancel', [DispositionController::class, 'cancel'])
                     ->name('cancel');
+            });
+
+        // Persetujuan surat keluar hanya oleh Kepala Bagian (dan Super Admin)
+        Route::middleware('role:super_admin,kepala_bagian')
+            ->prefix('outgoing-letters')
+            ->name('outgoing-letters.')
+            ->group(function () {
+                Route::get('/', [OutgoingLetterApprovalController::class, 'index'])->name('index');
+                Route::get('/{outgoingLetter}', [OutgoingLetterApprovalController::class, 'show'])->name('show');
+                Route::post('/{outgoingLetter}', [OutgoingLetterApprovalController::class, 'decide'])->name('decide');
             });
     });

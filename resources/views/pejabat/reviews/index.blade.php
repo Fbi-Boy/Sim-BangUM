@@ -2,17 +2,19 @@
 @section('title', 'Review Hasil')
 
 @section('content')
-<div class="page-head">
-    <div>
-        <h2>Review Hasil</h2>
-        <p>Hasil disposisi yang dikirim bawahan untuk Anda periksa.</p>
-    </div>
-</div>
+<x-page-hero title="Review Hasil" desc="Hasil disposisi yang dikirim bawahan untuk Anda periksa." icons="file,check,pulse" />
 
 @if(session('success'))<div class="alert alert-success" style="margin-bottom:16px;">{{ session('success') }}</div>@endif
 @if(session('error'))<div class="alert alert-error" style="margin-bottom:16px;">{{ session('error') }}</div>@endif
 
+<x-stat-cards :cards="[
+    ['blue', 'Menunggu Review', $total, 'file'],
+    ['green', 'Masuk Hari Ini', $counts['today'], 'calendar'],
+    ['red', 'Lebih dari 3 Hari', $counts['late'], 'clock'],
+]" />
+
 <div class="table-card">
+    <x-table-head title="Daftar Hasil Disposisi" :labels="['today' => 'Masuk hari ini', 'late' => 'Lebih dari 3 hari']" :counts="$counts" :total="$total" placeholder="Cari surat, instruksi, nama..." />
     <div class="table-wrap">
         <table class="data-table">
             <thead>
@@ -61,11 +63,6 @@
             </tbody>
         </table>
     </div>
-    @if($dispositions->hasPages())
-    <div class="table-foot">
-        <span class="foot-info">Menampilkan {{ $dispositions->firstItem() }}–{{ $dispositions->lastItem() }} dari {{ $dispositions->total() }}</span>
-        {{ $dispositions->onEachSide(1)->links('components.pagination') }}
-    </div>
-    @endif
+    <x-pagination :paginator="$dispositions" item-label="hasil" />
 </div>
 @endsection

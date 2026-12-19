@@ -3,19 +3,13 @@
 
 @section('content')
 @php
-    $totalLetters = $letters->total();
-    $registeredCount = $letters->where('status', 'registered')->count();
-    $awaitingCount = $letters->where('status', 'awaiting_direction')->count();
-    $doneCount = $letters->whereIn('status', ['completed', 'archived'])->count();
-    $statusList = $letters->map(fn($l) => $l->statusLabel())->unique()->values();
+    $totalLetters = $counts->sum();
+    $registeredCount = $counts->get('registered', 0);
+    $awaitingCount = $counts->get('awaiting_direction', 0);
+    $doneCount = $counts->get('completed', 0) + $counts->get('archived', 0);
 @endphp
 
-<div class="page-head">
-    <div>
-        <h2>Surat Masuk</h2>
-        <p>Kelola dan pantau seluruh surat yang masuk ke instansi.</p>
-    </div>
-</div>
+<x-page-hero title="Surat Masuk" desc="Kelola dan pantau seluruh surat yang masuk ke instansi." icons="send,mail,archive" />
 
 <div class="stat-grid">
     <div class="stat-card">
@@ -37,25 +31,9 @@
 </div>
 
 <div class="table-card">
-    <div class="table-toolbar" style="justify-content: space-between;">
-        <div style="display:flex; align-items:center; gap:12px; flex:1; flex-wrap:wrap;">
-            <label class="tb-search" style="max-width: 300px;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="text" id="suratSearch" placeholder="Cari surat, pengirim..." autocomplete="off">
-            </label>
-            <div class="chips">
-                <button type="button" class="chip on" data-filter="all">Semua</button>
-                @foreach($statusList as $st)
-                    <button type="button" class="chip" data-filter="{{ $st }}">{{ $st }}</button>
-                @endforeach
-            </div>
-        </div>
-        <!-- TOMBOL TAMBAH DI DALAM TOOLBAR -->
-        <a href="{{ route('admin.persuratan.incoming-letters.create') }}" class="btn-open" style="padding: 8px 16px; font-size: 13px; font-weight: 600;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px; height:16px;"><path d="M12 5v14M5 12h14"/></svg>
-            Tambah Surat
-        </a>
-    </div>
+    <x-table-head title="Daftar Surat Masuk" :labels="\App\Models\IncomingLetter::STATUS_LABELS" :counts="$counts" placeholder="Cari perihal, pengirim, nomor...">
+        <x-button :href="route('admin.persuratan.incoming-letters.create')">Tambah Surat</x-button>
+    </x-table-head>
 
     <div class="table-wrap">
         <table class="data-table">
@@ -67,12 +45,13 @@
             <tbody>
             @forelse($letters as $l)
                 @php $sLabel = $l->statusLabel(); @endphp
-                <tr data-row data-href="{{ route('admin.persuratan.incoming-letters.show', $l) }}" data-status="{{ $sLabel }}" data-search="{{ strtolower($l->subject . ' ' . $l->sender_name . ' ' . $l->register_year . '/' . $l->agenda_sequence) }}">
+                <tr data-row data-href="{{ route('admin.persuratan.incoming-letters.show', $l) }}">
                     <td style="font-weight:700; color:var(--accent);">{{ $l->register_year }}/{{ str_pad($l->agenda_sequence,4,'0',STR_PAD_LEFT) }}</td>
                     <td>
                         <div class="cell-main">
                             <span class="cell-title">{{ $l->subject }}</span>
                             <span class="cell-sub">Dari: {{ $l->sender_name }}</span>
+                            @include('admin.persuratan.incoming-letters._flags', ['letter' => $l])
                         </div>
                     </td>
                     <td>
@@ -88,52 +67,12 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="5"><div class="empty-state"><h3>Belum ada surat masuk</h3></div></td></tr>
+                <tr><td colspan="5"><div class="empty-state"><h3>Tidak ada surat masuk</h3><p>Ubah pencarian, atau klik Tambah Surat untuk mencatat yang baru.</p></div></td></tr>
             @endforelse
-            <tr id="noResult" hidden><td colspan="5"><div class="empty-state" style="padding:36px 20px"><h3>Tidak ada hasil</h3><p>Coba kata kunci lain.</p></div></td></tr>
             </tbody>
         </table>
     </div>
 
-    @if($letters->total() > 0)
-        <x-pagination :paginator="$letters" item-label="surat" />
-    @endif
+    <x-pagination :paginator="$letters" item-label="surat" />
 </div>
-
-<script>
-    (function () {
-        var rows   = [].slice.call(document.querySelectorAll('[data-row]'));
-        var search = document.getElementById('suratSearch');
-        var chips  = [].slice.call(document.querySelectorAll('.chip'));
-        var none   = document.getElementById('noResult');
-        var active = 'all';
-        if (!search) return;
-
-        function apply() {
-            var q = search.value.trim().toLowerCase();
-            var shown = 0;
-            rows.forEach(function (r) {
-                var okQ = !q || r.getAttribute('data-search').indexOf(q) > -1;
-                var okS = active === 'all' || r.getAttribute('data-status') === active;
-                r.hidden = !(okQ && okS);
-                if (okQ && okS) shown++;
-            });
-            none.hidden = shown !== 0;
-        }
-        search.addEventListener('input', apply);
-        chips.forEach(function (c) {
-            c.addEventListener('click', function () {
-                active = c.getAttribute('data-filter');
-                chips.forEach(function (x) { x.classList.toggle('on', x === c); });
-                apply();
-            });
-        });
-        rows.forEach(function (r) {
-            r.addEventListener('click', function (e) {
-                if (e.target.closest('a,button')) return;
-                window.location.href = r.getAttribute('data-href');
-            });
-        });
-    })();
-</script>
 @endsection

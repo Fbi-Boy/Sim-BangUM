@@ -1,13 +1,18 @@
 @extends('layouts.app')
-@section('title','Laporan Auditor')
+@section('title', 'Laporan')
+
 @section('content')
-<h2 style="margin-bottom:16px">Pilih Laporan</h2>
-<div class="grid">
-<a href="{{ route('auditor.reports.correspondence') }}"><strong>Ì≥¨ Persuratan</strong><small>Surat masuk & keluar</small></a>
-<a href="{{ route('auditor.reports.loans') }}"><strong>Ì≥¶ Peminjaman Aset</strong><small>Riwayat pinjam</small></a>
-<a href="{{ route('auditor.reports.stock') }}"><strong>Ì≥é Permintaan ATK</strong><small>Riwayat ATK</small></a>
-<a href="{{ route('auditor.reports.vehicles') }}"><strong>Ì∫ó Kendaraan</strong><small>Permohonan kendaraan</small></a>
-<a href="{{ route('auditor.reports.bookings') }}"><strong>Ìø¢ Booking Ruangan</strong><small>Riwayat booking</small></a>
-<a href="{{ route('auditor.reports.travel') }}"><strong>‚úàÔ∏è Perjalanan Dinas</strong><small>Riwayat travel</small></a>
+<x-page-hero title="Laporan" desc="Pilih laporan yang ingin diperiksa." icons="file,chart,shield" />
+<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px;">
+    @foreach([
+        'correspondence' => ['Persuratan', 'Surat masuk dan keluar'],
+        'loans' => ['Peminjaman Aset', 'Riwayat peminjaman'],
+        'stock' => ['Permintaan ATK', 'Riwayat permintaan'],
+        'vehicles' => ['Kendaraan', 'Permohonan kendaraan'],
+        'bookings' => ['Booking Ruangan', 'Riwayat booking'],
+        'travel' => ['Perjalanan Dinas', 'Riwayat perjalanan'],
+    ] as $report => [$label, $description])
+        <a href="{{ route('auditor.reports.'.$report) }}" class="card" style="margin:0; text-decoration:none;"><span class="cell-title" style="display:block;">{{ $label }}</span><span class="cell-sub">{{ $description }}</span></a>
+    @endforeach
 </div>
 @endsection

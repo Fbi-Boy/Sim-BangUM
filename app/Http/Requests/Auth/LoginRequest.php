@@ -12,6 +12,14 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    /** Percobaan gagal per akun dari satu alamat IP. */
+    private const MAX_PER_ACCOUNT = 5;
+
+    /** Percobaan gagal per alamat IP, untuk menahan tebakan ke banyak akun sekaligus. */
+    private const MAX_PER_IP = 30;
+
+    private const LOCK_SECONDS = 300;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -42,11 +50,12 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+        if (! Auth::attempt($this->only('email', 'password') + ['deactivated_at' => null], $this->boolean('remember'))) {
+            RateLimiter::hit($this->throttleKey(), self::LOCK_SECONDS);
+            RateLimiter::hit($this->ipKey(), self::LOCK_SECONDS);
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => 'Email atau password salah.',
             ]);
         }
 
@@ -60,19 +69,22 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        $lockedKey = match (true) {
+            RateLimiter::tooManyAttempts($this->throttleKey(), self::MAX_PER_ACCOUNT) => $this->throttleKey(),
+            RateLimiter::tooManyAttempts($this->ipKey(), self::MAX_PER_IP) => $this->ipKey(),
+            default => null,
+        };
+        if ($lockedKey === null) {
             return;
         }
 
-        event(new Lockout($this));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        // Cukup dicatat sekali per masa kunci supaya log tidak dibanjiri.
+        if (RateLimiter::attempt('logged|'.$lockedKey, 1, fn () => true, self::LOCK_SECONDS)) {
+            event(new Lockout($this));
+        }
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+            'email' => 'Terlalu banyak percobaan gagal. Coba lagi dalam '.ceil(RateLimiter::availableIn($lockedKey) / 60).' menit.',
         ]);
     }
 
@@ -82,5 +94,10 @@ class LoginRequest extends FormRequest
     public function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+    }
+
+    private function ipKey(): string
+    {
+        return 'login-ip|'.$this->ip();
     }
 }

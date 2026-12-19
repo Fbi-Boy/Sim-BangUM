@@ -11,11 +11,15 @@ use Illuminate\Support\Facades\DB;
 
 class AssetLoanRequestController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $loans = AssetLoan::with(['asset', 'documents'])->where('requester_user_id', auth()->id())->latest()->latest('id')->paginate(15);
+        $mine = fn () => AssetLoan::where('requester_user_id', auth()->id());
 
-        return view('pegawai.asset-loans.index', compact('loans'));
+        return view('pegawai.asset-loans.index', [
+            'loans' => $mine()->with(['asset', 'documents'])->withStatus($request->string('status')->toString())
+                ->searchSimbu(['loan_number', 'asset.name'])->latest()->latest('id')->paginateSimbu(),
+            'counts' => collect(AssetLoan::STATUS_LABELS)->map(fn ($label, $status) => $mine()->withStatus($status)->count()),
+        ]);
     }
 
     public function create()

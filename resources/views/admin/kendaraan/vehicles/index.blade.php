@@ -12,7 +12,7 @@
         if (preg_match('/(rusak|nonaktif|inactive|damaged|retired)/', $v))        return ['badge-danger',  '#ef4444'];
         return ['badge-muted', '#64748b'];
     };
-    $label = fn($v) => ucwords(str_replace('_', ' ', (string) $v));
+    $label = fn($v) => \App\Models\Vehicle::STATUS_LABELS[$v] ?? (string) $v;
 
     /* Ilustrasi kendaraan (badan mengikuti warna status lewat currentColor). __CLS__ diganti kelas CSS. */
     $sedanTpl = <<<'SVG'
@@ -73,71 +73,13 @@ SVG;
 
     $person = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6z"/></svg>';
 
-    $col       = $vehicles->getCollection();
-    $available = $col->filter(fn($v) => $tone($v->status)[0] === 'badge-success')->count();
-    $inUse     = $col->filter(fn($v) => $tone($v->status)[0] === 'badge-info')->count();
-    $seats     = $col->sum(fn($v) => (int) $v->passenger_capacity);
-    $statuses  = $col->pluck('status')->filter()->unique()->values();
+    $available = $counts['available'];
+    $inUse     = $counts['in_use'];
 @endphp
 
 <style>
-    /* ================= HERO ================= */
-    .vh-hero {
-        position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: stretch;
-        gap: 12px; margin-bottom: 20px; border-radius: 26px; color: #fff;
-        background: linear-gradient(120deg, #172a6e 0%, #2150d8 52%, #3aa0f5 115%);
-        box-shadow: 0 22px 46px rgba(30, 64, 175, .28);
-    }
-    .vh-hero::before { /* titik halus */
-        content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
-        background-image: radial-gradient(rgba(255,255,255,.22) 1.2px, transparent 1.2px); background-size: 22px 22px;
-        -webkit-mask-image: linear-gradient(100deg, #000 0, transparent 60%); mask-image: linear-gradient(100deg, #000 0, transparent 60%);
-    }
-    .vh-hero::after { /* lingkaran dekor */
-        content: ''; position: absolute; width: 320px; height: 320px; right: -90px; top: -150px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(255,255,255,.22), transparent 68%); pointer-events: none;
-    }
-    .vh-hero-text { position: relative; z-index: 2; padding: 32px 0 30px 34px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-    .vh-pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 20px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); font-size: 11.5px; font-weight: 600; letter-spacing: .4px; backdrop-filter: blur(6px); }
-    .vh-pill svg { width: 14px; height: 14px; }
-    .vh-hero h2 { font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -.4px; }
-    .vh-hero p { max-width: 430px; font-size: 13.5px; line-height: 1.6; color: rgba(255,255,255,.82); }
-    .vh-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-    .vh-btn {
-        display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 13px; background: #fff; color: #1d4ed8;
-        font-size: 13px; font-weight: 700; text-decoration: none; box-shadow: 0 10px 24px rgba(8,20,80,.28); transition: transform .2s, box-shadow .2s;
-    }
-    .vh-btn svg { width: 15px; height: 15px; }
-    .vh-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(8,20,80,.34); }
-    .vh-chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .vh-chip { padding: 6px 12px; border-radius: 20px; background: rgba(255,255,255,.14); font-size: 12px; font-weight: 600; }
-    .vh-chip b { font-weight: 800; }
-
-    /* adegan jalan */
-    .hs { position: relative; z-index: 1; min-height: 210px; overflow: hidden; }
-    .hs-sun { position: absolute; top: 26px; right: 56px; width: 54px; height: 54px; border-radius: 50%; background: #fde68a; box-shadow: 0 0 0 12px rgba(253,230,138,.18), 0 0 60px 20px rgba(253,230,138,.35); animation: hs-pulse 4s ease-in-out infinite; }
-    .hs-cloud { position: absolute; height: 16px; border-radius: 20px; background: rgba(255,255,255,.7); animation: vh-drift 22s linear infinite; }
-    .hs-cloud::before { content: ''; position: absolute; left: 14px; top: -9px; width: 22px; height: 22px; border-radius: 50%; background: inherit; }
-    .hs-cloud.c1 { top: 40px; width: 56px; left: -80px; }
-    .hs-cloud.c2 { top: 78px; width: 40px; left: -80px; animation-duration: 30s; animation-delay: -12s; opacity: .7; }
-    .hs-cloud.c3 { top: 22px; width: 34px; left: -80px; animation-duration: 38s; animation-delay: -22s; opacity: .55; }
-    .hs-city { position: absolute; left: 0; right: 0; bottom: 46px; height: 78px; color: #fff; opacity: .16; }
-    .hs-city .vh-city { width: 100%; height: 100%; position: static; opacity: 1; }
-    .hs-road { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; background: #1a2547; border-top: 3px solid rgba(255,255,255,.25); }
-    .hs-road::after { content: ''; position: absolute; left: 0; right: 0; top: 24px; height: 4px; background: linear-gradient(90deg, #fff 50%, transparent 50%) 0 0 / 44px 4px repeat-x; opacity: .8; animation: road-run .9s linear infinite; }
-    .hs-van { position: absolute; bottom: 30px; left: 105%; width: 104px; color: #bfdbfe; opacity: .92; animation: hs-cross 17s linear infinite; }
-    .hs-car { position: absolute; left: 50%; bottom: 2px; width: 226px; color: #f8fafc; transform: translateX(-46%); }
-    .hs-car .vh-body { animation: vh-bounce .7s ease-in-out infinite; }
-    .hs-car .vh-beam { opacity: .3; }
-    .hs-svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 12px 12px rgba(5,10,40,.35)); }
-    .hs-line { position: absolute; height: 3px; border-radius: 3px; background: rgba(255,255,255,.55); animation: hs-line 1.1s linear infinite; }
-    .hs-line.l1 { left: 4%; bottom: 40px; width: 44px; }
-    .hs-line.l2 { left: 9%; bottom: 26px; width: 66px; animation-delay: -.4s; }
-    .hs-line.l3 { left: 2%; bottom: 14px; width: 36px; animation-delay: -.8s; }
 
     /* ================= TOOLBAR ================= */
-    .vh-toolbar-card { margin-bottom: 18px; }
-    .vh-toolbar-card .table-toolbar { border-bottom: none; }
     .tb-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--bg-soft, #f3f6fd); }
     .seg button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: none; border-radius: 9px; background: transparent; color: var(--text-muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
@@ -145,7 +87,7 @@ SVG;
     .seg button.on { background: var(--bg-card); color: var(--accent, #2563eb); box-shadow: 0 2px 8px rgba(20,30,80,.12); }
 
     /* ================= KARTU KENDARAAN ================= */
-    .vh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 20px; }
+    .vh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 20px; padding: 18px; }
     .vh-card {
         position: relative; overflow: hidden; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border-color);
         transition: transform .25s, box-shadow .25s, border-color .25s;
@@ -169,7 +111,7 @@ SVG;
     .vh-cloud.c2 { top: 76px; width: 32px; left: -70px; animation-duration: 28s; animation-delay: -11s; opacity: .7; }
     body.dark-mode .vh-cloud { background: rgba(255,255,255,.2); }
     .vh-city { position: absolute; left: 0; right: 0; bottom: 30px; width: 100%; height: 58px; color: var(--tint); opacity: .17; }
-    .vh-city rect, .hs-city rect { fill: currentColor; }
+    .vh-city rect { fill: currentColor; }
     .vh-road { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: #2f3b52; border-top: 2px solid rgba(255,255,255,.22); }
     .vh-road::after { content: ''; position: absolute; left: 0; right: 0; top: 13px; height: 3px; background: linear-gradient(90deg, #fff 50%, transparent 50%) 0 0 / 36px 3px repeat-x; opacity: .75; animation: road-run 1s linear infinite paused; }
     .vh-card:hover .vh-road::after { animation-play-state: running; }
@@ -179,8 +121,7 @@ SVG;
     .vh-card:hover .vh-beam { opacity: .4; transition: opacity .3s .1s; }
     .vh-card:hover .vh-body { animation: vh-bounce .5s ease-in-out infinite; }
     .wh { transform-box: fill-box; transform-origin: center; }
-    .vh-card:hover .wh, .hs-car .wh, .hs-van .wh { animation: vh-spin .6s linear infinite; }
-    .hs-van .wh { animation-duration: .9s; }
+    .vh-card:hover .wh { animation: vh-spin .6s linear infinite; }
 
     .vh-status { position: absolute; top: 14px; left: 12px; z-index: 2; backdrop-filter: blur(6px); }
     .vh-cap { position: absolute; top: 14px; right: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 600; background: rgba(15,23,42,.55); color: #fff; backdrop-filter: blur(6px); }
@@ -230,94 +171,47 @@ SVG;
     @keyframes vh-spin   { to { transform: rotate(360deg); } }
     @keyframes vh-bounce { 50% { transform: translateY(-1.6px); } }
     @keyframes road-run  { to { background-position: -44px 0; } }
-    @keyframes hs-cross  { from { left: 105%; } to { left: -32%; } }
-    @keyframes hs-line   { 0% { transform: translateX(14px); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateX(-26px); opacity: 0; } }
-    @keyframes hs-pulse  { 50% { transform: scale(1.06); } }
 
-    @media (max-width: 820px) {
-        .vh-hero { grid-template-columns: 1fr; }
-        .vh-hero-text { padding: 26px 24px 0; }
-        .vh-hero h2 { font-size: 24px; }
-        .hs { min-height: 190px; }
-    }
-    @media (max-width: 720px) { .tb-right { width: 100%; justify-content: space-between; } .vh-btn { width: 100%; justify-content: center; } }
+    @media (max-width: 720px) { .tb-right { width: 100%; justify-content: space-between; } }
     @media (prefers-reduced-motion: reduce) {
         .vh-card, .vh-car { transition: none !important; }
         .vh-card:hover { transform: none; } .vh-card:hover .vh-car { transform: translateX(-50%); }
-        .hs-sun, .hs-cloud, .vh-cloud, .hs-van, .hs-line, .hs-road::after, .vh-road::after, .hs-car .vh-body, .wh, .vh-card:hover .vh-body { animation: none !important; }
+        .vh-cloud, .vh-road::after, .wh, .vh-card:hover .vh-body { animation: none !important; }
     }
 </style>
 
 <!-- HERO -->
-<section class="vh-hero">
-    <div class="vh-hero-text">
-        <span class="vh-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M3 17V9l2-4h11l3 4h2v8"/></svg>
-            Manajemen Armada
-        </span>
-        <h2>Kendaraan Dinas</h2>
-        <p>Daftar armada kantor beserta kapasitas dan ketersediaannya, siap digunakan untuk perjalanan dinas dan kegiatan operasional.</p>
-        <div class="vh-hero-actions">
-            <a href="{{ route('admin.kendaraan.vehicles.create') }}" class="vh-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                Tambah Kendaraan
-            </a>
-            <div class="vh-chip-row">
-                <span class="vh-chip"><b>{{ $vehicles->total() }}</b> unit</span>
-                <span class="vh-chip"><b>{{ $available }}</b> tersedia</span>
-            </div>
-        </div>
-    </div>
+<x-page-hero title="Kendaraan Dinas" desc="Daftar armada kantor beserta kapasitas dan ketersediaannya." icons="key,car,calendar">
+    <x-slot:badge><b data-convert="digit">{{ $available }}</b> dari <b data-convert="digit">{{ $totalCount }}</b> unit tersedia</x-slot:badge>
+</x-page-hero>
 
-    <div class="hs" aria-hidden="true">
-        <span class="hs-sun"></span>
-        <span class="hs-cloud c1"></span><span class="hs-cloud c2"></span><span class="hs-cloud c3"></span>
-        <div class="hs-city">{!! $skyline !!}</div>
-        <div class="hs-road"></div>
-        <div class="hs-van">{!! $car(true, 'hs-svg') !!}</div>
-        <span class="hs-line l1"></span><span class="hs-line l2"></span><span class="hs-line l3"></span>
-        <div class="hs-car">{!! $car(false, 'hs-svg') !!}</div>
-    </div>
-</section>
+@include('partials.flash')
 
 <!-- STATISTIK -->
 <div class="stat-grid">
     <div class="stat-card">
         <div class="stat-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M3 17V9l2-4h11l3 4h2v8"/></svg></div>
-        <div><div class="stat-val">{{ $vehicles->total() }}</div><div class="stat-lbl">Total kendaraan</div></div>
+        <div><div class="stat-val">{{ $totalCount }}</div><div class="stat-lbl">Total kendaraan</div></div>
     </div>
     <div class="stat-card">
         <div class="stat-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
-        <div><div class="stat-val">{{ $available }}</div><div class="stat-lbl">Tersedia <small>di halaman ini</small></div></div>
+        <div><div class="stat-val">{{ $available }}</div><div class="stat-lbl">Tersedia</div></div>
     </div>
     <div class="stat-card">
         <div class="stat-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg></div>
-        <div><div class="stat-val">{{ $inUse }}</div><div class="stat-lbl">Sedang digunakan <small>di halaman ini</small></div></div>
+        <div><div class="stat-val">{{ $inUse }}</div><div class="stat-lbl">Sedang digunakan</div></div>
     </div>
     <div class="stat-card">
         <div class="stat-ico blue"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6z"/></svg></div>
-        <div><div class="stat-val">{{ $seats }}</div><div class="stat-lbl">Total kursi penumpang <small>di halaman ini</small></div></div>
+        <div><div class="stat-val">{{ $counts['attention'] }}</div><div class="stat-lbl">Pajak / servis perlu dicek</div></div>
     </div>
 </div>
 
-@if($vehicles->count())
-    <!-- TOOLBAR -->
-    <div class="table-card vh-toolbar-card">
-        <div class="table-toolbar">
-            <label class="tb-search">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="text" id="vhSearch" placeholder="Cari no. polisi, merek, atau model..." autocomplete="off" aria-label="Cari kendaraan">
-            </label>
-            <div class="tb-right">
-                @if($statuses->count() > 1)
-                    <div class="chips" id="vhChips">
-                        <button type="button" class="chip on" data-status="all">Semua</button>
-                        @foreach($statuses as $st)
-                            <button type="button" class="chip" data-status="{{ mb_strtolower($st) }}">{{ $label($st) }}</button>
-                        @endforeach
-                    </div>
-                @endif
-                <div class="seg" id="vhView" role="group" aria-label="Tampilan">
+<!-- DAFTAR KENDARAAN -->
+<div class="table-card">
+    <x-table-head title="Daftar Kendaraan" :labels="\App\Models\Vehicle::FILTER_LABELS" :counts="$counts" :total="$totalCount" placeholder="Cari no. polisi, merek, model...">
+        <x-button :href="route('admin.kendaraan.vehicles.create')">Tambah Kendaraan</x-button>
+        <div class="seg" id="vhView" role="group" aria-label="Tampilan">
                     <button type="button" class="on" data-view="grid" aria-label="Tampilan kartu">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Kartu
                     </button>
@@ -325,10 +219,9 @@ SVG;
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Tabel
                     </button>
                 </div>
-            </div>
-        </div>
-    </div>
+    </x-table-head>
 
+@if($vehicles->count())
     <!-- TAMPILAN KARTU -->
     <div class="vh-grid" id="vhGrid">
         @foreach($vehicles as $v)
@@ -339,7 +232,6 @@ SVG;
                 $show  = min($cap, 8);
             @endphp
             <article class="vh-card" data-vh data-status="{{ mb_strtolower((string) $v->status) }}"
-                     data-search="{{ mb_strtolower($v->license_plate.' '.$v->make.' '.$v->model.' '.$v->status) }}"
                      style="--tint: {{ $tint }}">
                 <div class="vh-stage">
                     <span class="vh-cloud c1"></span><span class="vh-cloud c2"></span>
@@ -352,56 +244,59 @@ SVG;
                 <div class="vh-body-card">
                     <div class="vh-top">
                         <div class="vh-name">
-                            <h3>{{ $v->make }} {{ $v->model }}</h3>
-                            <p>Kendaraan dinas</p>
+                            <h3><a href="{{ route('admin.kendaraan.vehicles.show', $v) }}" style="color:inherit; text-decoration:none;">{{ $v->make }} {{ $v->model }}</a></h3>
+                            <p>{{ \App\Models\Vehicle::km($v->odometer) }}</p>
                         </div>
                         <span class="plate">{{ $v->license_plate }}</span>
                     </div>
                     <div class="vh-meta">
-                        <div><span>Merek</span><b>{{ $v->make }}</b></div>
-                        <div><span>Model</span><b>{{ $v->model }}</b></div>
+                        <div><span>Pajak tahunan</span><b>{{ $v->tax_due_on?->format('d/m/Y') ?? '-' }}</b></div>
+                        <div><span>Servis berikutnya</span><b>{{ $v->next_service_on?->format('d/m/Y') ?? ($v->next_service_km !== null ? \App\Models\Vehicle::km($v->next_service_km) : '-') }}</b></div>
                     </div>
                     <div class="seats" title="Kapasitas {{ $cap }} orang">
                         @for($i = 0; $i < $show; $i++){!! $person !!}@endfor
                         <small>{{ $cap }} penumpang @if($cap > 8)(+{{ $cap - 8 }})@endif</small>
                     </div>
+                    @if($v->reminders())<p style="margin-top:10px; font-size:12px; font-weight:600; color:#dc2626;">{{ implode('. ', $v->reminders()) }}</p>@endif
+                    <a href="{{ route('admin.kendaraan.vehicles.show', $v) }}" class="btn-open" style="margin-top:12px; width:fit-content;">Buka</a>
                 </div>
             </article>
         @endforeach
     </div>
 
     <!-- TAMPILAN TABEL -->
-    <div class="table-card" id="vhTableCard" hidden>
+    <div id="vhTableCard" hidden>
         <div class="table-wrap">
             <table class="data-table">
                 <thead>
                     <tr>
                         <th>Kendaraan</th>
                         <th>No. Polisi</th>
-                        <th>Merek</th>
+                        <th>Km</th>
                         <th>Kapasitas</th>
                         <th>Status</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($vehicles as $v)
                         @php [$bClass, $tint] = $tone($v->status); $cap = (int) $v->passenger_capacity; @endphp
                         <tr data-vh data-status="{{ mb_strtolower((string) $v->status) }}"
-                            data-search="{{ mb_strtolower($v->license_plate.' '.$v->make.' '.$v->model.' '.$v->status) }}"
                             style="--tint: {{ $tint }}">
                             <td>
                                 <div class="cell-veh">
                                     <span class="tbl-car">{!! $car($cap >= 8) !!}</span>
                                     <div class="cell-main" style="min-width:0">
                                         <span class="cell-title">{{ $v->make }} {{ $v->model }}</span>
-                                        <span class="cell-sub">Kendaraan dinas</span>
+                                        <span class="cell-sub">{{ implode('. ', $v->reminders()) ?: 'Kendaraan dinas' }}</span>
                                     </div>
                                 </div>
                             </td>
                             <td><span class="plate sm">{{ $v->license_plate }}</span></td>
-                            <td>{{ $v->make }}</td>
+                            <td style="white-space:nowrap">{{ \App\Models\Vehicle::km($v->odometer) }}</td>
                             <td><span class="badge badge-muted">{{ $cap }} orang</span></td>
                             <td><span class="badge {{ $bClass }}"><span class="dot"></span>{{ $label($v->status) ?: '-' }}</span></td>
+                            <td class="col-action"><a href="{{ route('admin.kendaraan.vehicles.show', $v) }}" class="btn-open">Buka</a></td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -411,7 +306,6 @@ SVG;
 @endif
 
 <!-- KOSONG -->
-<div class="table-card" @if($vehicles->count()) hidden @endif>
     <div class="empty-state" id="vhEmpty" @if($vehicles->count()) hidden @endif>
         <div class="vh-empty-art" style="--tint:#2563eb">
             <span class="vh-road"></span>
@@ -420,60 +314,24 @@ SVG;
         <h3 id="vhEmptyTitle">{{ $vehicles->count() ? 'Kendaraan tidak ditemukan' : 'Belum ada kendaraan' }}</h3>
         <p id="vhEmptyText">{{ $vehicles->count() ? 'Ubah kata kunci atau pilih status lain.' : 'Tambahkan kendaraan dinas pertama untuk mulai mengelola armada.' }}</p>
     </div>
-</div>
 
-<!-- PAGINASI (komponen) -->
-@if($vehicles->total() > 0)
-    <div class="table-card pager-wrap">
-        <x-pagination :paginator="$vehicles" unit="kendaraan" />
-    </div>
-@endif
+    <x-pagination :paginator="$vehicles" item-label="kendaraan" />
 
-<script>
+    <script>
 (function () {
-    var $ = function (id) { return document.getElementById(id); };
-    var items = Array.prototype.slice.call(document.querySelectorAll('[data-vh]'));
-    var status = 'all', view = 'grid';
-    var empty = $('vhEmpty');
-    if (!$('vhGrid')) return;
-
-    function apply() {
-        var q = $('vhSearch').value.trim().toLowerCase(), shown = 0;
-        items.forEach(function (el) {
-            var ok = (status === 'all' || el.getAttribute('data-status') === status) &&
-                     (!q || el.getAttribute('data-search').indexOf(q) > -1);
-            el.hidden = !ok;
-            /* hitung berdasarkan tampilan kartu saja agar tidak dobel */
-            if (ok && el.tagName === 'ARTICLE') shown++;
-        });
-        empty.hidden = shown > 0;
-        empty.closest('.table-card').hidden = shown > 0 ? true : false;
+    var grid = document.getElementById('vhGrid'), table = document.getElementById('vhTableCard'), toggle = document.getElementById('vhView');
+    if (!grid) return;
+    function setView(view) {
+        grid.hidden = view !== 'grid';
+        table.hidden = view !== 'table';
+        toggle.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.view === view); });
+        try { localStorage.setItem('simbu.vehicles.view', view); } catch (e) {}
     }
-
-    function setView(v) {
-        view = v;
-        $('vhGrid').hidden = v !== 'grid';
-        $('vhTableCard').hidden = v !== 'table';
-        document.querySelectorAll('#vhView button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
-        try { localStorage.setItem('simbu.vehicles.view', v); } catch (e) {}
-    }
-
-    $('vhSearch').addEventListener('input', apply);
-    var chips = $('vhChips');
-    if (chips) chips.addEventListener('click', function (e) {
-        var c = e.target.closest('.chip'); if (!c) return;
-        status = c.getAttribute('data-status');
-        chips.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === c); });
-        apply();
-    });
-    $('vhView').addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (b) setView(b.getAttribute('data-view'));
-    });
-
+    toggle.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setView(b.dataset.view); });
     var saved = null;
     try { saved = localStorage.getItem('simbu.vehicles.view'); } catch (e) {}
     setView(saved === 'table' ? 'table' : 'grid');
-    apply();
 })();
 </script>
+</div>
 @endsection

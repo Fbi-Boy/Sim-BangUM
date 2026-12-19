@@ -112,6 +112,12 @@ return [
     |
     */
 
+    /*
+    | Masa berlaku password dalam hari, 0 berarti tanpa batas.
+    | Peraturan BSSN 4/2021 Pasal 27 ayat (1) huruf c mewajibkan masa berlaku, lamanya ditentukan instansi.
+    */
+    'password_max_days' => (int) env('AUTH_PASSWORD_MAX_DAYS', 180),
+
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
 ];

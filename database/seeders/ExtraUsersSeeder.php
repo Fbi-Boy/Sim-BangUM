@@ -22,9 +22,9 @@ class ExtraUsersSeeder extends Seeder
             ['email' => 'arsip@sim-bu.local',              'name' => 'Petugas Arsip',      'role' => 'petugas_arsip'],
             ['email' => 'bmd@sim-bu.local',                'name' => 'Pengurus BMD',       'role' => 'pengurus_bmd'],
             ['email' => 'pengemudi@sim-bu.local',          'name' => 'Pak Joko Pengemudi', 'role' => 'pengemudi'],
-            ['email' => 'pegawai3@sim-bu.local',           'name' => 'Rina Pegawai',       'role' => 'pegawai'],
-            ['email' => 'pegawai4@sim-bu.local',           'name' => 'Andi Pegawai',       'role' => 'pegawai'],
-            ['email' => 'pegawai5@sim-bu.local',           'name' => 'Sinta Pegawai',      'role' => 'pegawai'],
+            ['email' => 'rina.marlina@sim-bu.local',           'name' => 'Rina Marlina',       'role' => 'pegawai'],
+            ['email' => 'andi.saputra@sim-bu.local',           'name' => 'Andi Saputra',       'role' => 'pegawai'],
+            ['email' => 'sinta.maharani@sim-bu.local',           'name' => 'Sinta Maharani',      'role' => 'pegawai'],
         ];
 
         foreach ($rows as $r) {

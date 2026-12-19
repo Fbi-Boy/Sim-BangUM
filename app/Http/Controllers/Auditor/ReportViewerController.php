@@ -10,7 +10,10 @@ use App\Models\OutgoingLetter;
 use App\Models\RoomBooking;
 use App\Models\StockRequest;
 use App\Models\VehicleRequest;
-use Illuminate\Http\Request;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportViewerController extends Controller
@@ -20,47 +23,76 @@ class ReportViewerController extends Controller
         return view('auditor.reports.index');
     }
 
-    public function correspondence(Request $r)
+    public function correspondence(): View
     {
-        $incoming = IncomingLetter::latest('received_at')->latest('id')->paginate(20, ['*'], 'in_page')->withQueryString();
-        $outgoing = OutgoingLetter::latest()->latest('id')->paginate(20, ['*'], 'out_page')->withQueryString();
+        $tab = request()->query('tab') === 'outgoing' ? 'outgoing' : 'incoming';
 
-        return view('auditor.reports.correspondence', compact('incoming', 'outgoing'));
+        return view('auditor.reports.correspondence', [
+            'tab' => $tab,
+            'letters' => $tab === 'incoming'
+                ? $this->rows(IncomingLetter::latest('received_at'), ['subject', 'sender_name', 'external_letter_number'], IncomingLetter::STATUS_LABELS)
+                : $this->rows(OutgoingLetter::latest(), ['subject', 'recipient_name', 'official_letter_number'], OutgoingLetter::STATUS_LABELS),
+            'counts' => $this->counts($tab === 'incoming' ? IncomingLetter::query() : OutgoingLetter::query()),
+            'incomingCount' => IncomingLetter::count(),
+            'outgoingCount' => OutgoingLetter::count(),
+        ]);
     }
 
-    public function loans()
+    public function loans(): View
     {
-        $loans = AssetLoan::with(['asset', 'requester'])->latest()->latest('id')->paginate(20);
-
-        return view('auditor.reports.loans', compact('loans'));
+        return view('auditor.reports.loans', [
+            'loans' => $this->rows(AssetLoan::with(['asset', 'requester'])->latest(), ['loan_number', 'asset.name', 'requester.name'], AssetLoan::STATUS_LABELS),
+            'counts' => $this->counts(AssetLoan::query()),
+        ]);
     }
 
-    public function stock()
+    public function stock(): View
     {
-        $requests = StockRequest::with(['requester', 'items.supplyItem'])->latest()->latest('id')->paginate(20);
-
-        return view('auditor.reports.stock', compact('requests'));
+        return view('auditor.reports.stock', [
+            'requests' => $this->rows(StockRequest::with(['requester', 'items.supplyItem'])->latest(), ['request_number', 'requester.name', 'items.supplyItem.name'], StockRequest::STATUS_LABELS),
+            'counts' => $this->counts(StockRequest::query()),
+        ]);
     }
 
-    public function vehicles()
+    public function vehicles(): View
     {
-        $requests = VehicleRequest::with(['vehicle', 'requester'])->latest()->latest('id')->paginate(20);
-
-        return view('auditor.reports.vehicles', compact('requests'));
+        return view('auditor.reports.vehicles', [
+            'requests' => $this->rows(VehicleRequest::with(['vehicle', 'requester'])->latest(), ['request_number', 'destination', 'requester.name', 'vehicle.license_plate'], VehicleRequest::STATUS_LABELS),
+            'counts' => $this->counts(VehicleRequest::query()),
+        ]);
     }
 
-    public function bookings()
+    public function bookings(): View
     {
-        $bookings = RoomBooking::with(['room', 'requester'])->latest()->latest('id')->paginate(20);
-
-        return view('auditor.reports.bookings', compact('bookings'));
+        return view('auditor.reports.bookings', [
+            'bookings' => $this->rows(RoomBooking::with(['room', 'requester'])->latest(), ['booking_number', 'purpose', 'room.name', 'requester.name'], RoomBooking::STATUS_LABELS),
+            'counts' => $this->counts(RoomBooking::query()),
+        ]);
     }
 
-    public function travel()
+    public function travel(): View
     {
-        $requests = OfficialTravelRequest::with('requester')->latest()->latest('id')->paginate(20);
+        return view('auditor.reports.travel', [
+            'requests' => $this->rows(OfficialTravelRequest::with(['requester', 'participants'])->latest(), ['request_number', 'destination', 'requester.name'], OfficialTravelRequest::STATUS_LABELS),
+            'counts' => $this->counts(OfficialTravelRequest::query()),
+        ]);
+    }
 
-        return view('auditor.reports.travel', compact('requests'));
+    /**
+     * @param  list<string>  $columns
+     * @param  array<string, string>  $labels
+     */
+    private function rows(Builder $query, array $columns, array $labels): LengthAwarePaginator
+    {
+        $status = request()->query('status');
+
+        return $query->when(is_string($status) && isset($labels[$status]), fn ($q) => $q->where('status', $status))
+            ->searchSimbu($columns)->latest('id')->paginateSimbu();
+    }
+
+    private function counts(Builder $query): Collection
+    {
+        return $query->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
     }
 
     public function exportCsv(string $type): StreamedResponse
@@ -105,10 +137,10 @@ class ReportViewerController extends Controller
                     }
                 });
             } elseif ($type === 'travel-requests') {
-                fputcsv($out, ['No', 'Pemohon', 'Tujuan', 'Berangkat', 'Status']);
-                OfficialTravelRequest::with('requester')->chunk(500, function ($rows) use ($out) {
+                fputcsv($out, ['No', 'Surat Tugas', 'Pemohon', 'Tujuan', 'Berangkat', 'Kembali', 'Rencana Biaya', 'Biaya Terpakai', 'Status']);
+                OfficialTravelRequest::with(['requester', 'participants'])->chunk(500, function ($rows) use ($out) {
                     foreach ($rows as $r) {
-                        fputcsv($out, [$r->request_number, $r->requester->name, $r->destination, $r->departure_at?->format('Y-m-d H:i'), $r->status]);
+                        fputcsv($out, [$r->request_number, $r->assignment_number, $r->requester->name, $r->place(), $r->departure_at->format('Y-m-d H:i'), $r->return_at->format('Y-m-d H:i'), $r->total(), $r->total('used'), $r->statusLabel()]);
                     }
                 });
             }

@@ -91,124 +91,21 @@
             ->map(fn($w) => mb_substr($w, 0, 1))
             ->join('')
     );
-
-    /* ---- Ringkasan ---- */
-    $cntUrgent = $items->filter(
-        fn($d) => $tonePriority($d->priority) === 'danger'
-    )->count();
-
-    $cntOverdue = $items->filter(
-        fn($d) =>
-            $d->due_at &&
-            $d->due_at->copy()->endOfDay()->isPast() &&
-            $toneStatus($d->status) !== 'success'
-    )->count();
-
-    $cntDone = $items->filter(
-        fn($d) => $toneStatus($d->status) === 'success'
-    )->count();
-
-    $statusList = $items
-        ->map(fn($d) => $statusLabel($d->status))
-        ->unique()
-        ->values();
 @endphp
 
-<div class="page-head">
-    <div>
-        <h2>{{ ! empty($isHistory) ? 'Riwayat Disposisi' : 'Kotak Disposisi' }}</h2>
-        <p>{{ ! empty($isHistory) ? 'Disposisi yang hasilnya sudah Anda kirim atau sudah selesai.' : 'Surat yang didisposisikan kepada Anda. Buka untuk membaca instruksi dan menindaklanjuti.' }}</p>
-    </div>
-</div>
+<x-page-hero :title="! empty($isHistory) ? 'Riwayat Disposisi' : 'Kotak Disposisi'" :desc="! empty($isHistory) ? 'Disposisi yang hasilnya sudah Anda kirim atau sudah selesai.' : 'Surat yang didisposisikan kepada Anda. Buka untuk membaca instruksi dan menindaklanjuti.'" icons="mail,file,send" />
 
 <!-- RINGKASAN -->
-<div class="stat-grid">
-    <div class="stat-card">
-        <div class="stat-ico blue">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
-                <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
-            </svg>
-        </div>
-        <div>
-            <div class="stat-val">{{ $dispositions->total() }}</div>
-            <div class="stat-lbl">Total disposisi</div>
-        </div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-ico red">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
-                <path d="M4 22v-7"/>
-            </svg>
-        </div>
-        <div>
-            <div class="stat-val">{{ $cntUrgent }}</div>
-            <div class="stat-lbl">Prioritas tinggi <small>· halaman ini</small></div>
-        </div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-ico amber">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 6v6l4 2"/>
-            </svg>
-        </div>
-        <div>
-            <div class="stat-val">{{ $cntOverdue }}</div>
-            <div class="stat-lbl">Lewat tenggat <small>· halaman ini</small></div>
-        </div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-ico green">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="m9 12 2 2 4-4"/>
-            </svg>
-        </div>
-        <div>
-            <div class="stat-val">{{ $cntDone }}</div>
-            <div class="stat-lbl">Selesai <small>· halaman ini</small></div>
-        </div>
-    </div>
-</div>
+<x-stat-cards :cards="[
+    ['blue', 'Total Disposisi', $counts->sum(), 'mail'],
+    ['amber', 'Prioritas Tinggi', $urgentCount, 'clock'],
+    ['red', 'Lewat Tenggat', $overdueCount, 'cross'],
+    ['green', $isHistory ? 'Selesai' : 'Sedang Dikerjakan', $isHistory ? $counts->only(\App\Models\LetterDisposition::CLOSED_STATUSES)->sum() : $counts->get('in_progress', 0), 'check'],
+]" />
 
 <!-- TABEL -->
 <div class="table-card">
-
-    @if($items->count() > 0)
-        <div class="table-toolbar">
-
-            <label class="tb-search">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"/>
-                    <path d="m21 21-4.3-4.3"/>
-                </svg>
-                <input
-                    type="text"
-                    id="dispSearch"
-                    placeholder="Cari surat, pengirim, instruksi..."
-                    autocomplete="off"
-                >
-            </label>
-
-            <div class="chips">
-                <button type="button" class="chip on" data-filter="all">
-                    Semua
-                </button>
-
-                @foreach($statusList as $st)
-                    <button type="button" class="chip" data-filter="{{ $st }}">
-                        {{ $st }}
-                    </button>
-                @endforeach
-            </div>
-
-        </div>
-    @endif
+    <x-table-head title="Daftar Disposisi" :labels="$labels" :counts="$counts" placeholder="Cari surat, pengirim, instruksi..." />
 
     <div class="table-wrap">
         <table class="data-table">
@@ -269,8 +166,6 @@
                     <tr
                         data-row
                         data-href="{{ route('dispositions.show', $d) }}"
-                        data-status="{{ $sLabel }}"
-                        data-search="{{ \Illuminate\Support\Str::lower($subject . ' ' . $sender . ' ' . $d->instruction) }}"
                     >
 
                         <!-- SURAT & INSTRUKSI -->
@@ -404,86 +299,13 @@
 
                 @endforelse
 
-                <!-- HASIL PENCARIAN KOSONG -->
-                <tr id="noResult" hidden>
-                    <td colspan="6">
-                        <div class="empty-state" style="padding:36px 20px">
-                            <div class="empty-ico">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="11" cy="11" r="8"/>
-                                    <path d="m21 21-4.3-4.3"/>
-                                </svg>
-                            </div>
-                            <h3>Tidak ada hasil</h3>
-                            <p>Coba kata kunci atau filter status yang lain.</p>
-                        </div>
-                    </td>
-                </tr>
-
             </tbody>
         </table>
     </div>
 
     <!-- PAGINATION -->
-    @if($items->count() > 0)
-        <x-pagination :paginator="$dispositions" item-label="disposisi" />
-    @endif
+    <x-pagination :paginator="$dispositions" item-label="disposisi" />
 
 </div>
-
-<script>
-    (function () {
-        var rows = [].slice.call(document.querySelectorAll('[data-row]'));
-        var search = document.getElementById('dispSearch');
-        var chips = [].slice.call(document.querySelectorAll('.chip'));
-        var none = document.getElementById('noResult');
-
-        var active = 'all';
-
-        if (!search) return;
-
-        function apply() {
-            var q = search.value.trim().toLowerCase();
-            var shown = 0;
-
-            rows.forEach(function (r) {
-                var okQ = !q ||
-                    r.getAttribute('data-search').indexOf(q) > -1;
-
-                var okS = active === 'all' ||
-                    r.getAttribute('data-status') === active;
-
-                r.hidden = !(okQ && okS);
-
-                if (okQ && okS) shown++;
-            });
-
-            none.hidden = shown !== 0;
-        }
-
-        search.addEventListener('input', apply);
-
-        chips.forEach(function (c) {
-            c.addEventListener('click', function () {
-                active = c.getAttribute('data-filter');
-
-                chips.forEach(function (x) {
-                    x.classList.toggle('on', x === c);
-                });
-
-                apply();
-            });
-        });
-
-        rows.forEach(function (r) {
-            r.addEventListener('click', function (e) {
-                if (e.target.closest('a,button')) return;
-
-                window.location.href = r.getAttribute('data-href');
-            });
-        });
-
-    })();
-</script>
 
 @endsection

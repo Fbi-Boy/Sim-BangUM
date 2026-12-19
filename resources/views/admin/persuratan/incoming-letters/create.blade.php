@@ -3,16 +3,6 @@
 
 @section('content')
 <style>
-    /* === FORM === */
-    .form-group { margin-bottom: 20px; }
-    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 8px; }
-    .form-control {
-        width: 100%; padding: 11px 14px; background: var(--bg-soft); border: 1px solid var(--border-color);
-        border-radius: 10px; color: var(--text-main); font-size: 13.5px; outline: none; transition: .2s;
-    }
-    .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--bg-card); }
-    .form-control::placeholder { color: var(--text-muted); }
-
     /* === UPLOADER === */
     .uploader { display: flex; flex-direction: column; gap: 12px; flex: 1; }
 
@@ -24,15 +14,15 @@
     }
     .uploader-main:hover { border-color: var(--accent); background: var(--accent-soft); }
     .uploader-main.dragover { border-color: var(--accent); background: var(--accent-soft); }
-    .uploader-main.has-file { border-style: solid; background: #fff; border-color: var(--border-color); }
-    .uploader-main.has-file:hover { border-color: var(--accent); background: #fff; }
+    .uploader-main.has-file { border-style: solid; background: var(--bg-card); border-color: var(--border-color); }
+    .uploader-main.has-file:hover { border-color: var(--accent); background: var(--bg-card); }
 
     .uploader-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 20px; }
     .uploader-empty svg { width: 42px; height: 42px; color: var(--accent); }
     .uploader-empty .t1 { font-size: 13.5px; font-weight: 600; color: var(--text-main); }
     .uploader-empty .t2 { font-size: 11.5px; color: var(--text-muted); }
 
-    .uploader-preview { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #f8fafc; }
+    .uploader-preview { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg-soft); }
     .uploader-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
     .uploader-icon { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; }
@@ -59,7 +49,7 @@
     .thumb {
         position: relative; flex-shrink: 0;
         width: 60px; height: 60px; border-radius: 10px;
-        border: 2px solid var(--border-color); background: #fff;
+        border: 2px solid var(--border-color); background: var(--bg-card);
         cursor: pointer; overflow: hidden;
         display: flex; align-items: center; justify-content: center;
         transition: .15s;
@@ -95,77 +85,60 @@
     }
     .up-modal.open { display: flex; }
     .up-modal-inner {
-        background: #fff; border-radius: 16px;
+        background: var(--bg-card); border-radius: 16px;
         max-width: 900px; width: 100%; max-height: 90vh;
         display: flex; flex-direction: column; overflow: hidden;
         box-shadow: 0 20px 60px rgba(0,0,0,.4);
     }
-    .up-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid #e5e7eb; gap: 12px; }
-    .up-modal-title { font-size: 14px; font-weight: 600; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .up-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--border-color); gap: 12px; }
+    .up-modal-title { font-size: 14px; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
     .up-modal-actions { display: flex; gap: 8px; flex-shrink: 0; }
     .up-modal-btn { padding: 6px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
     .up-modal-btn.del { background: #fee2e2; color: #dc2626; }
     .up-modal-btn.del:hover { background: #dc2626; color: #fff; }
-    .up-modal-btn.close { width: 30px; padding: 0; height: 30px; background: #f3f4f6; color: #6b7280; font-size: 18px; }
-    .up-modal-btn.close:hover { background: #e5e7eb; color: #111827; }
-    .up-modal-body { flex: 1; overflow: auto; padding: 16px; min-height: 300px; display: flex; align-items: center; justify-content: center; background: #f9fafb; }
+    .up-modal-btn.close { width: 30px; padding: 0; height: 30px; background: var(--bg-soft); color: var(--text-muted); font-size: 18px; }
+    .up-modal-btn.close:hover { background: var(--bg-hover); color: var(--text-main); }
+    .up-modal-body { flex: 1; overflow: auto; padding: 16px; min-height: 300px; display: flex; align-items: center; justify-content: center; background: var(--bg-body); }
     .up-modal-body img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; }
     .up-modal-body iframe { width: 100%; height: 70vh; border: none; border-radius: 8px; background: #fff; }
-    .up-modal-body .no-preview { padding: 60px 20px; text-align: center; color: #6b7280; font-size: 14px; }
+    .up-modal-body .no-preview { padding: 60px 20px; text-align: center; color: var(--text-muted); font-size: 14px; }
 </style>
 
-<div class="page-head" style="margin-bottom: 24px;">
-    <div>
-        <a href="{{ route('admin.persuratan.incoming-letters.index') }}" style="color:var(--text-muted); text-decoration:none; font-size:12.5px; font-weight:500; display:inline-flex; align-items:center; gap:6px; margin-bottom:8px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-            Kembali
-        </a>
-        <h2>Registrasi Surat Masuk</h2>
-        <p>Lengkapi data surat dan unggah file PDF-nya.</p>
-    </div>
-</div>
-
-@if($errors->any())
-    <div class="alert alert-error" style="margin-bottom: 20px;">
-        <ul style="margin-left:16px;">
-            @foreach($errors->all() as $e) <li>{{ $e }}</li> @endforeach
-        </ul>
-    </div>
-@endif
+<x-page-head title="Registrasi Surat Masuk" desc="Lengkapi data surat dan unggah file PDF-nya." :back="route('admin.persuratan.incoming-letters.index')" back-label="Kembali ke Surat Masuk" />
+@include('partials.flash')
 
 <form method="POST" action="{{ route('admin.persuratan.incoming-letters.store') }}" enctype="multipart/form-data">
     @csrf
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: stretch;">
+    <div class="iv-grid">
 
-        <!-- KOLOM KIRI -->
-        <div class="table-card" style="padding: 28px; margin-bottom: 0;">
-            <div class="form-group">
-                <label class="form-label">Nama Pengirim *</label>
-                <input name="sender_name" required value="{{ old('sender_name') }}" class="form-control" placeholder="Instansi atau nama perorangan">
+        <div class="table-card iv-card form-grid">
+            <h3>Data Surat</h3>
+            <div class="wide">
+                <label class="form-label" for="sender_name">Nama Pengirim *</label>
+                <input name="sender_name" id="sender_name" required value="{{ old('sender_name') }}" class="form-control" placeholder="Instansi atau nama perorangan">
             </div>
-            <div class="form-group">
-                <label class="form-label">Perihal Surat *</label>
-                <input name="subject" required value="{{ old('subject') }}" class="form-control" placeholder="Judul atau maksud surat">
+            <div class="wide">
+                <label class="form-label" for="subject">Perihal Surat *</label>
+                <input name="subject" id="subject" required value="{{ old('subject') }}" class="form-control" placeholder="Judul atau maksud surat">
             </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                <div class="form-group">
-                    <label class="form-label">Nomor Surat</label>
-                    <input name="external_letter_number" value="{{ old('external_letter_number') }}" class="form-control" placeholder="001/UND/2026">
+                <div>
+                    <label class="form-label" for="external_letter_number">Nomor Surat</label>
+                    <input name="external_letter_number" id="external_letter_number" value="{{ old('external_letter_number') }}" class="form-control" placeholder="001/UND/2026">
                 </div>
-                <div class="form-group">
-                    <label class="form-label">Tanggal Surat</label>
-                    <input type="date" name="letter_date" value="{{ old('letter_date') }}" class="form-control">
+                <div>
+                    <label class="form-label" for="letter_date">Tanggal Surat</label>
+                    <input type="date" name="letter_date" id="letter_date" value="{{ old('letter_date') }}" class="form-control">
                 </div>
+            @include('admin.persuratan.incoming-letters._extra-fields')
+            <div>
+                <label class="form-label" for="summary">Ringkasan / Catatan</label>
+                <textarea name="summary" id="summary" rows="3" class="form-control" placeholder="Tulis ringkasan singkat..." style="resize: vertical;">{{ old('summary') }}</textarea>
             </div>
-            <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label">Ringkasan / Catatan</label>
-                <textarea name="summary" rows="3" class="form-control" placeholder="Tulis ringkasan singkat..." style="resize: vertical;">{{ old('summary') }}</textarea>
-            </div>
+            <div class="form-foot"><x-button type="submit" submit-loading>Simpan Surat</x-button><x-button :href="route('admin.persuratan.incoming-letters.index')" variant="secondary">Batal</x-button></div>
         </div>
 
-        <!-- KOLOM KANAN -->
-        <div class="table-card" style="padding: 28px; display: flex; flex-direction: column; margin-bottom: 0;">
-            <label class="form-label" style="margin-bottom: 12px;">Lampiran Scan (PDF/Gambar)</label>
+        <div class="table-card iv-card">
+            <h3>Lampiran Scan</h3>
 
             <div class="uploader">
                 <div class="uploader-main" id="uploaderMain">
@@ -187,10 +160,6 @@
         </div>
     </div>
 
-    <div style="margin-top: 24px; display: flex; gap: 12px;">
-        <button type="submit" class="btn" style="padding: 12px 24px; font-size: 14px;">Simpan Surat</button>
-        <a href="{{ route('admin.persuratan.incoming-letters.index') }}" class="btn" style="padding: 12px 24px; font-size: 14px; background: var(--bg-soft); color: var(--text-main); border: 1px solid var(--border-color);">Batal</a>
-    </div>
 </form>
 
 <!-- MODAL -->

@@ -398,10 +398,10 @@
         <form id="loginForm" method="POST" action="{{ route('login') }}">
             @csrf
             <div class="form-group">
-                <input type="email" name="email" value="{{ old('email') }}" required autofocus placeholder="Alamat Email" data-i18n-ph="email">
+                <input type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" placeholder="Alamat Email" data-i18n-ph="email">
             </div>
             <div class="form-group">
-                <input type="password" name="password" id="password" required placeholder="Password" data-i18n-ph="password">
+                <input type="password" name="password" id="password" required autocomplete="current-password" placeholder="Password" data-i18n-ph="password">
                 <button type="button" class="toggle-pass" id="togglePass" aria-label="Toggle password">
                     <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19M14.12 14.12a3 3 0 11-4.24-4.24M1 1l22 22"/>
@@ -411,8 +411,8 @@
             </div>
 
             <div class="row">
-                <label><input type="checkbox" name="remember" id="remember" checked> <span data-i18n="remember">Ingat saya</span></label>
-                <a href="#" data-i18n="forgot">Lupa password?</a>
+                <label><input type="checkbox" name="remember" id="remember"> <span data-i18n="remember">Ingat saya</span></label>
+                <a href="{{ route('password.request') }}" data-i18n="forgot">Lupa password?</a>
             </div>
 
             <button type="submit" class="btn-submit" id="submitBtn"><span class="spinner" aria-hidden="true"></span><span data-i18n="submit">Masuk</span></button>

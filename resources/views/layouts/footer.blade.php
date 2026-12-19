@@ -11,14 +11,11 @@
         color: var(--text-muted); font-size: 11.5px; text-align: start;
         transition: background .3s, border-color .3s;
     }
-    /* garis gradasi tipis yang mengalir di tepi atas */
+    /* garis gradasi tipis di tepi atas */
     .footer::before {
         content: ''; position: absolute; inset-inline: 0; top: -1px; height: 2px;
         background: linear-gradient(90deg, #2563eb, #38bdf8, #10b981, #f59e0b, #8b5cf6, #2563eb);
-        background-size: 200% 100%; animation: ftflow 9s linear infinite;
     }
-    body[dir="rtl"] .footer::before { animation-direction: reverse; }
-    @keyframes ftflow { to { background-position: 200% 0; } }
     .footer-glow {
         position: absolute; inset-inline-start: -90px; bottom: -110px; width: 280px; height: 220px; border-radius: 50%;
         background: radial-gradient(circle, var(--accent-soft), transparent 70%); pointer-events: none;
@@ -57,12 +54,10 @@
         display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 20px; white-space: nowrap;
         font-size: 11px; font-weight: 600; color: #059669; background: rgba(16,185,129,.12);
     }
-    .ft-status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: ftping 2s infinite; }
+    .ft-status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
     .ft-status.off { color: #dc2626; background: rgba(239,68,68,.12); }
-    .ft-status.off i { animation: none; }
     body.dark-mode .ft-status { color: #34d399; }
     body.dark-mode .ft-status.off { color: #f87171; }
-    @keyframes ftping { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(16,185,129,0); } }
 
     .ft-top {
         position: relative; width: 38px; height: 38px; border: none; border-radius: 50%; padding: 0; flex-shrink: 0; cursor: pointer;
@@ -88,7 +83,7 @@
     }
     @media (max-width: 420px) { .ft-brand-text span { white-space: normal; } }
     @media print { .footer { display: none; } }
-    @media (prefers-reduced-motion: reduce) { .footer::before, .ft-status i { animation: none; } .ft-ring .fg { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .ft-ring .fg { transition: none; } }
 </style>
 
 <footer class="footer" id="appFooter">

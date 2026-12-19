@@ -2,7 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\CashRequest;
+use App\Models\Event;
+use App\Models\OfficialTravelRequest;
 use App\Models\User;
+use App\Models\VehicleExpense;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
@@ -16,6 +20,9 @@ class RequestDocuments
         'room-booking' => 'admin_fasilitas',
         'stock-request' => 'admin_inventaris',
         'travel-request' => 'admin_perjalanan_dinas',
+        'vehicle-expense' => 'admin_kendaraan',
+        'cash-request' => 'bendahara',
+        'event' => 'admin_protokol',
     ];
 
     public static function validate(Request $request): void
@@ -30,13 +37,13 @@ class RequestDocuments
         ]);
     }
 
-    public static function store(Model $model, Request $request): void
+    public static function store(Model $model, Request $request, ?string $folder = null): void
     {
         foreach ($request->file('documents', []) as $file) {
             $model->documents()->create([
                 'title' => $file->getClientOriginalName(),
                 'disk' => 'local',
-                'path' => $file->store('requests/'.self::type($model).'/'.$model->id, 'local'),
+                'path' => $file->store(($folder ?? 'requests/'.self::type($model)).'/'.$model->id, 'local'),
                 'original_filename' => $file->getClientOriginalName(),
                 'mime_type' => $file->getMimeType(),
                 'file_size_bytes' => $file->getSize(),
@@ -54,6 +61,10 @@ class RequestDocuments
     public static function isVisibleTo(Model $model, User $user): bool
     {
         return (int) $model->requester_user_id === (int) $user->id
-            || $user->hasAnyRole([...DispositionHierarchy::DISPOSER_ROLES, 'auditor', self::MODULE_ADMINS[self::type($model)]]);
+            || $user->hasAnyRole([...DispositionHierarchy::DISPOSER_ROLES, 'auditor', self::MODULE_ADMINS[self::type($model)]])
+            || ($model instanceof VehicleExpense && $user->hasRole('bendahara'))
+            || ($model instanceof OfficialTravelRequest && ($user->hasRole('bendahara') || $model->participants()->where('user_id', $user->id)->exists()))
+            || ($model instanceof CashRequest && $model->official_travel_request_id && $user->hasRole('admin_perjalanan_dinas'))
+            || ($model instanceof Event && $model->tasks()->releasedTo($user)->exists());
     }
 }

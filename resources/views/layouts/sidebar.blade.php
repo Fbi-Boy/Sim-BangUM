@@ -1,5 +1,6 @@
 @php
 $u = auth()->user();
+$requestMenus = $u ? \App\Support\RequestMenus::for($u) : [];
 $taskCounts = $u ? \App\Support\TaskCounts::for($u) : [];
 
 /* Dashboard satu-satunya menu tunggal. Semua menu lain wajib masuk grup (submenu). */
@@ -11,13 +12,15 @@ $sections = [
             ['label'=>'Disposisi Saya','route'=>'dispositions.index','show'=>$u?->hasAnyRole(\App\Support\DispositionHierarchy::RECEIVER_ROLES)],
             ['label'=>'Riwayat Disposisi','route'=>'dispositions.history','show'=>$u?->hasAnyRole(\App\Support\DispositionHierarchy::RECEIVER_ROLES)],
             ['label'=>'Surat Menunggu Disposisi','route'=>'pejabat.dispositions.index','show'=>$u?->hasAnyRole(['kepala_bagian','super_admin'])],
+            ['label'=>'Persetujuan Surat Keluar','route'=>'pejabat.outgoing-letters.index','show'=>$u?->hasAnyRole(['kepala_bagian','super_admin'])],
             ['label'=>'Review Hasil','route'=>'pejabat.reviews.index','show'=>$u?->hasAnyRole(['kepala_bagian','kasubbag','super_admin'])],
             ['label'=>'Tugas Saya','route'=>'pengemudi.tasks.index','show'=>$u?->hasRole('pengemudi')],
+            ['label'=>'Tugas Kegiatan','route'=>'event-tasks.index','show'=>$u && \App\Models\EventTask::releasedTo($u)->exists()],
+            ['label'=>'BBM & Biaya','route'=>'pengemudi.expenses.index','show'=>$u?->hasRole('pengemudi')],
             ['label'=>'Inbox Persetujuan','route'=>'pejabat.approvals.index','show'=>$u?->hasAnyRole(['kepala_bagian','kasubbag','super_admin'])],
         ],
         'LAPORAN' => [
-            ['label'=>'Laporan','route'=>'reports.index','show'=>$u?->hasAnyRole(['super_admin','kepala_bagian','kasubbag','auditor'])],
-            ['label'=>'Laporan Auditor','route'=>'auditor.reports.index','show'=>$u?->hasRole('auditor')],
+            ['label'=>'Laporan Pemeriksaan','route'=>'auditor.reports.index','show'=>$u?->hasRole('auditor')],
         ],
     ]],
     'MODUL' => ['short'=>'Modul', 'groups'=>[
@@ -27,6 +30,7 @@ $sections = [
             ['label'=>'Pantau Disposisi','route'=>'disposition-tracking','show'=>$u?->hasAnyRole(['super_admin','admin_persuratan','kepala_bagian'])],
         ],
         'ARSIP' => [
+            ['label'=>'Surat Siap Diarsipkan','route'=>'admin.arsip.ready-letters.index','show'=>$u?->hasAnyRole(['super_admin','petugas_arsip'])],
             ['label'=>'Daftar Arsip','route'=>'admin.arsip.records.index','show'=>$u?->hasAnyRole(['super_admin','petugas_arsip'])],
             ['label'=>'Klasifikasi','route'=>'admin.arsip.classifications.index','show'=>$u?->hasAnyRole(['super_admin','petugas_arsip'])],
         ],
@@ -35,17 +39,28 @@ $sections = [
             ['label'=>'Peminjaman','route'=>'admin.inventaris.loans.index','show'=>$u?->hasAnyRole(['super_admin','admin_inventaris'])],
             ['label'=>'Item ATK','route'=>'admin.inventaris.supply-items.index','show'=>$u?->hasAnyRole(['super_admin','admin_inventaris'])],
             ['label'=>'Permintaan ATK','route'=>'admin.inventaris.stock-requests.index','show'=>$u?->hasAnyRole(['super_admin','admin_inventaris'])],
+            ['label'=>'Kategori','route'=>'admin.inventaris.categories.index','show'=>$u?->hasAnyRole(['super_admin','admin_inventaris'])],
         ],
         'BMD' => [
             ['label'=>'Data BMD','route'=>'admin.barang-daerah.assets.index','show'=>$u?->hasAnyRole(['super_admin','pengurus_bmd'])],
+            ['label'=>'Kartu Ruangan (KIR)','route'=>'admin.barang-daerah.room-cards.index','show'=>$u?->hasAnyRole(['super_admin','pengurus_bmd'])],
+            ['label'=>'Laporan BMD','route'=>'admin.barang-daerah.reports.index','show'=>$u?->hasAnyRole(['super_admin','pengurus_bmd'])],
         ],
         'KENDARAAN' => [
             ['label'=>'Kendaraan','route'=>'admin.kendaraan.vehicles.index','show'=>$u?->hasAnyRole(['super_admin','admin_kendaraan'])],
             ['label'=>'Permohonan','route'=>'admin.kendaraan.requests.index','show'=>$u?->hasAnyRole(['super_admin','admin_kendaraan'])],
+            ['label'=>'Pengemudi','route'=>'admin.kendaraan.drivers.index','show'=>$u?->hasAnyRole(['super_admin','admin_kendaraan'])],
+            ['label'=>'BBM & Biaya','route'=>'admin.kendaraan.expenses.index','show'=>$u?->hasAnyRole(['super_admin','admin_kendaraan'])],
+            ['label'=>'Laporan Kendaraan','route'=>'admin.kendaraan.reports.index','show'=>$u?->hasAnyRole(['super_admin','admin_kendaraan'])],
+        ],
+        'KEUANGAN' => [
+            ['label'=>'Pembayaran Uang','route'=>'admin.keuangan.cash-requests.index','show'=>$u?->hasAnyRole(['super_admin','bendahara'])],
+            ['label'=>'Pembayaran Kendaraan','route'=>'admin.keuangan.vehicle-payments.index','show'=>$u?->hasAnyRole(['super_admin','bendahara'])],
         ],
         'FASILITAS' => [
             ['label'=>'Ruangan','route'=>'admin.fasilitas.rooms.index','show'=>$u?->hasAnyRole(['super_admin','admin_fasilitas'])],
             ['label'=>'Booking','route'=>'admin.fasilitas.bookings.index','show'=>$u?->hasAnyRole(['super_admin','admin_fasilitas'])],
+            ['label'=>'Jadwal Ruangan','route'=>'admin.fasilitas.schedule.index','show'=>$u?->hasAnyRole(['super_admin','admin_fasilitas'])],
         ],
         'PROTOKOL' => [
             ['label'=>'Kegiatan','route'=>'admin.protokol.events.index','show'=>$u?->hasAnyRole(['super_admin','admin_protokol'])],
@@ -56,16 +71,18 @@ $sections = [
     ]],
     'AKUN' => ['short'=>'Akun', 'groups'=>[
         'PENGAJUAN SAYA' => [
-            ['label'=>'Pinjam Aset','route'=>'pegawai.asset-loans.index','show'=>true],
-            ['label'=>'Minta ATK','route'=>'pegawai.stock-requests.index','show'=>true],
-            ['label'=>'Booking Ruangan','route'=>'pegawai.room-bookings.index','show'=>true],
-            ['label'=>'Kendaraan','route'=>'pegawai.vehicle-requests.index','show'=>true],
-            ['label'=>'Perjalanan Dinas','route'=>'pegawai.travel-requests.index','show'=>true],
+            ['label'=>'Pinjam Aset','route'=>'pegawai.asset-loans.index','show'=>in_array('asset-loans', $requestMenus, true)],
+            ['label'=>'Minta ATK','route'=>'pegawai.stock-requests.index','show'=>in_array('stock-requests', $requestMenus, true)],
+            ['label'=>'Booking Ruangan','route'=>'pegawai.room-bookings.index','show'=>in_array('room-bookings', $requestMenus, true)],
+            ['label'=>'Kendaraan','route'=>'pegawai.vehicle-requests.index','show'=>in_array('vehicle-requests', $requestMenus, true)],
+            ['label'=>'Perjalanan Dinas','route'=>'pegawai.travel-requests.index','show'=>in_array('travel-requests', $requestMenus, true)],
+            ['label'=>'Pengajuan Uang','route'=>'pegawai.cash-requests.index','show'=>in_array('cash-requests', $requestMenus, true)],
         ],
         'ADMINISTRASI' => [
             ['label'=>'Kelola User','route'=>'super-admin.users.index','show'=>$u?->hasRole('super_admin')],
             ['label'=>'Kelola Role','route'=>'super-admin.roles.index','show'=>$u?->hasRole('super_admin')],
             ['label'=>'Audit Log','route'=>'super-admin.activity-log.index','show'=>$u?->hasRole('super_admin')],
+            ['label'=>'Keamanan Siber','route'=>'super-admin.security.index','show'=>$u?->hasRole('super_admin')],
         ],
     ]],
 ];
@@ -79,9 +96,10 @@ $groupMeta = [
     'INVENTARIS'     => ['label'=>'Inventaris',          'icon'=>'package'],
     'BMD'            => ['label'=>'BMD',                 'icon'=>'landmark'],
     'KENDARAAN'      => ['label'=>'Kendaraan',           'icon'=>'car'],
+    'KEUANGAN'       => ['label'=>'Keuangan',            'icon'=>'wallet'],
     'FASILITAS'      => ['label'=>'Fasilitas',           'icon'=>'building'],
     'PROTOKOL'       => ['label'=>'Protokol',            'icon'=>'calendar'],
-    'TRAVEL'         => ['label'=>'Travel',              'icon'=>'plane'],
+    'TRAVEL'         => ['label'=>'Perjalanan Dinas',              'icon'=>'plane'],
     'PENGAJUAN SAYA' => ['label'=>'Pengajuan Saya',      'icon'=>'file-plus'],
     'ADMINISTRASI'   => ['label'=>'Administrasi',        'icon'=>'shield'],
 ];
@@ -103,6 +121,7 @@ $icons = [
     'package'         => '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/>',
     'landmark'        => '<path d="M3 21h18"/><path d="M4 18h16"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="M12 3 3 8h18z"/>',
     'car'             => '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+    'wallet'          => '<rect x="2" y="6" width="20" height="13" rx="2.5"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6 10v.01M18 15v.01"/>',
     'building'        => '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>',
     'calendar'        => '<rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
     'plane'           => '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
@@ -124,7 +143,7 @@ $icons = [
         background: var(--bg-topbar, #fff);
         border-right: 1px solid var(--border-color, #e6e9f2);
         display: flex; flex-direction: column;
-        position: sticky; top: 0; height: 100vh; overflow: hidden;
+        position: sticky; top: 0; z-index: 60; height: 100vh; overflow: hidden;
         transition: width .28s cubic-bezier(.4,0,.2,1), background .3s;
     }
     body.dark-mode .sidebar {
@@ -297,7 +316,29 @@ $icons = [
     body[dir="rtl"] .sidebar.collapsed .sb-sub-inner::before { left: auto; right: 0; }
     body[dir="rtl"] .sidebar.collapsed .sb-subitem { transform: none; }
 
+    /* ================= HP & TABLET: menu menjadi drawer, tanpa tombol ciut/lebar ================= */
+    .sb-close { display: none; }
+    .sb-backdrop { position: fixed; inset: 0; z-index: 110; background: rgba(15,23,42,.5); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+    @media (max-width: 1024px) {
+        .sidebar {
+            position: fixed; top: 0; bottom: 0; left: 0; z-index: 120; width: min(290px, 86vw); height: auto;
+            transform: translateX(-100%); visibility: hidden; transition: transform .28s cubic-bezier(.4,0,.2,1), visibility .28s, background .3s;
+        }
+        body[dir="rtl"] .sidebar { left: auto; right: 0; transform: translateX(100%); }
+        body.drawer-open .sidebar, body[dir="rtl"].drawer-open .sidebar { transform: none; visibility: visible; box-shadow: 0 18px 50px rgba(20,30,80,.28); }
+        body.drawer-open .sb-backdrop { opacity: 1; visibility: visible; }
+        body.drawer-open { overflow: hidden; }
+        .sidebar-nav { overscroll-behavior: contain; }
+        .sb-toggle { display: none; }
+        .sb-close {
+            display: grid; place-items: center; width: 36px; height: 36px; margin-inline-start: auto; flex-shrink: 0;
+            border: none; border-radius: 10px; background: var(--sb-search); color: var(--sb-text); cursor: pointer;
+        }
+        .sb-close svg { width: 17px; height: 17px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
+        .sb-backdrop { transition: none; }
         .sidebar, .sidebar * , .sidebar *::before { transition: none !important; }
     }
 </style>
@@ -315,6 +356,12 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
     'Persuratan':        ['Correspondence', 'المراسلات', '公文管理'],
     'BMD':               ['Regional Assets', 'ممتلكات الإقليم', '地方资产'],
     'Kendaraan':         ['Vehicles', 'المركبات', '车辆'],
+    'Keuangan':          ['Finance', 'المالية', '财务'],
+    'Tugas Kegiatan':    ['Event Tasks', 'مهام الفعاليات', '活动任务'],
+    'Jadwal Ruangan':    ['Room Schedule', 'جدول القاعات', '会议室日程'],
+    'Pengajuan Uang':    ['Cash Requests', 'طلبات نقدية', '用款申请'],
+    'Pembayaran Uang':   ['Cash Payments', 'المدفوعات النقدية', '付款'],
+    'Pembayaran Kendaraan': ['Vehicle Payments', 'مدفوعات المركبات', '车辆付款'],
     'Fasilitas':         ['Facilities', 'المرافق', '设施'],
     'Protokol':          ['Protocol', 'المراسم', '礼宾'],
     'Travel':            ['Travel', 'السفر', '差旅'],
@@ -324,13 +371,18 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
     // Item menu
     'Disposisi Saya':    ['My Dispositions', 'توجيهاتي', '我的批示'],
     'Tugas Saya':        ['My Tasks', 'مهامي', '我的任务'],
+    'Persetujuan Surat Keluar': ['Outgoing Letter Approval', 'الموافقة على الرسائل الصادرة', '发文审批'],
     'Inbox Persetujuan': ['Approval Inbox', 'صندوق الموافقات', '审批收件箱'],
-    'Laporan Auditor':   ['Auditor Reports', 'تقارير المدقق', '审计报告'],
+    'Laporan Pemeriksaan': ['Audit Reports', 'تقارير التدقيق', '审计报告'],
+    'Surat Siap Diarsipkan': ['Letters Ready to Archive', 'رسائل جاهزة للأرشفة', '待归档信件'],
     'Daftar Arsip':      ['Archive List', 'قائمة الأرشيف', '档案清单'],
     'Klasifikasi':       ['Classification', 'التصنيف', '分类'],
     'Peminjaman':        ['Loans', 'الإعارة', '借用'],
+    'Kategori':          ['Categories', 'الفئات', '类别'],
     'Item ATK':          ['Stationery Items', 'مواد القرطاسية', '文具物品'],
     'Permintaan ATK':    ['Stationery Requests', 'طلبات القرطاسية', '文具申请'],
+    'Kartu Ruangan (KIR)': ['Room Inventory Card', 'بطاقة جرد الغرفة', '房间资产卡'],
+    'Laporan BMD':       ['Regional Asset Report', 'تقرير ممتلكات الإقليم', '地方资产报告'],
     'Data BMD':          ['Regional Asset Data', 'بيانات ممتلكات الإقليم', '地方资产数据'],
     'Permohonan':        ['Requests', 'الطلبات', '申请'],
     'Ruangan':           ['Rooms', 'القاعات', '房间'],
@@ -342,6 +394,7 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
     'Perjalanan Dinas':  ['Official Travel', 'السفر الرسمي', '公务出差'],
     'Kelola User':       ['Manage Users', 'إدارة المستخدمين', '管理用户'],
     'Kelola Role':       ['Manage Roles', 'إدارة الأدوار', '管理角色'],
+    'Keamanan Siber':    ['Cyber Security', 'الأمن السيبراني', '网络安全'],
     'Audit Log':         ['Audit Log', 'سجل التدقيق', '审计日志'],
 
     // Kontrol sidebar
@@ -371,6 +424,9 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
             <div class="sidebar-brand-title" data-no-i18n>SIM-<span>BU</span></div>
             <div class="sidebar-brand-sub">Pemda · Bagian Umum</div>
         </div>
+        <button type="button" class="sb-close" id="sbClose" aria-label="Tutup menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
         <button type="button" class="sb-toggle" id="sbToggle" aria-label="Ciutkan sidebar" title="Ciutkan / lebarkan sidebar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </button>
@@ -523,21 +579,41 @@ window.I18N_EXTRA = Object.assign(window.I18N_EXTRA || {}, {
         window.addEventListener('languageChanged', function () { closeFly(); });
 
         /* ---------- ciutkan / lebarkan sidebar ---------- */
-        function applyCollapsed(v) {
+        function applyCollapsed(v, remember) {
             collapsed = v;
             sb.classList.toggle('collapsed', v);
             closeFly();
             toggleBtn.setAttribute('aria-label', v ? 'Lebarkan sidebar' : 'Ciutkan sidebar');
-            try { localStorage.setItem('simbu_sb_collapsed', v ? '1' : '0'); } catch (e) {}
+            if (remember) { try { localStorage.setItem('simbu_sb_collapsed', v ? '1' : '0'); } catch (e) {} }
             retranslate();
         }
-        toggleBtn.addEventListener('click', function () { applyCollapsed(!collapsed); });
+        toggleBtn.addEventListener('click', function () { applyCollapsed(!collapsed, true); });
         searchWrap.addEventListener('click', function () {
-            if (collapsed) { applyCollapsed(false); setTimeout(function () { search.focus(); }, 290); }
+            if (collapsed) { applyCollapsed(false, true); setTimeout(function () { search.focus(); }, 290); }
         });
-        var saved = false;
-        try { saved = localStorage.getItem('simbu_sb_collapsed') === '1'; } catch (e) {}
-        applyCollapsed(saved);
+
+        /* ---------- HP & tablet: drawer. Pilihan ciut hanya berlaku (dan tetap diingat) di layar lebar ---------- */
+        var small = window.matchMedia('(max-width: 1024px)');
+        function setDrawer(open) {
+            var opener = document.getElementById('drawerBtn'), wasOpen = document.body.classList.contains('drawer-open');
+            document.body.classList.toggle('drawer-open', open);
+            if (opener) opener.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) document.getElementById('sbClose').focus();
+            else if (wasOpen && opener) opener.focus();
+        }
+        function fitScreen() {
+            var saved = false;
+            try { saved = localStorage.getItem('simbu_sb_collapsed') === '1'; } catch (e) {}
+            setDrawer(false);
+            applyCollapsed(!small.matches && saved);
+        }
+        small.addEventListener('change', fitScreen);
+        fitScreen();
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('#drawerBtn')) setDrawer(true);
+            else if (e.target.closest('#sbClose, #sbBackdrop') || e.target.closest('.sidebar a[href]')) setDrawer(false);
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) setDrawer(false); });
 
         /* ---------- buka / tutup semua ---------- */
         allBtn.addEventListener('click', function () {

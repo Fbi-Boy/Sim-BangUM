@@ -320,7 +320,7 @@ class DispositionFlowTest extends TestCase
     public function test_dashboards_show_real_disposition_data(): void
     {
         $this->forwardToKabag();
-        $this->actingAs($this->kabag)->get('/dashboard')->assertOk()->assertSee('Surat menunggu disposisi')->assertSee("v: '1'", false);
+        $this->actingAs($this->kabag)->get('/dashboard')->assertOk()->assertSee('Surat menunggu disposisi')->assertSee('1 menunggu disposisi');
 
         $this->kabagDisposesTo($this->pegawai);
         $this->actingAs($this->pegawai)->get('/dashboard')->assertOk()->assertSee('Disposisi untuk Anda');

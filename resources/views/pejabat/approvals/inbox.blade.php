@@ -5,6 +5,8 @@
 @php
     /* ============ KONFIGURASI KATEGORI ============ */
     $icon = [
+        'event'   => '<rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+        'cash'    => '<rect x="2" y="6" width="20" height="13" rx="2.5"/><circle cx="12" cy="12.5" r="2.6"/>',
         'asset'   => '<path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>',
         'vehicle' => '<path d="M5 17h14M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M3 17V9l2-4h11l3 4h2v8"/>',
         'room'    => '<path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>',
@@ -17,9 +19,12 @@
     $sections = [
         ['key' => 'asset-loan',      'label' => 'Peminjaman Aset',   'ico' => 'asset',   'badge' => 'badge-info',    'items' => $asset_loans,       'title' => fn($i) => $i->asset->name,                          'sub' => fn($i) => $range($i->starts_at, $i->expected_return_at).' · '.$i->purpose],
         ['key' => 'vehicle-request', 'label' => 'Kendaraan Dinas',   'ico' => 'vehicle', 'badge' => 'badge-warning', 'items' => $vehicle_requests,  'title' => fn($i) => $i->destination,                         'sub' => fn($i) => $range($i->starts_at, $i->ends_at).' · '.$i->passenger_count.' orang · '.$i->purpose],
-        ['key' => 'room-booking',    'label' => 'Booking Ruangan',   'ico' => 'room',    'badge' => 'badge-success', 'items' => $room_bookings,     'title' => fn($i) => $i->room->name,                           'sub' => fn($i) => $range($i->starts_at, $i->ends_at).' · '.$i->attendee_count.' dari kapasitas '.$i->room->capacity.' orang · '.$i->purpose],
+        ['key' => 'room-booking',    'label' => 'Booking Ruangan',   'ico' => 'room',    'badge' => 'badge-success', 'items' => $room_bookings,     'title' => fn($i) => $i->room->name,                           'sub' => fn($i) => $range($i->starts_at, $i->ends_at).' · '.$i->attendee_count.' dari kapasitas '.$i->room->capacity.' orang · '.$i->purpose.($i->needs ? ' · kebutuhan: '.$i->needs : '').(($c = $i->conflict()) ? ' · BENTROK dengan '.$c->booking_number : '')],
         ['key' => 'stock-request',   'label' => 'Permintaan ATK',    'ico' => 'atk',     'badge' => 'badge-danger',  'items' => $stock_requests,    'title' => fn($i) => $i->purpose,                              'sub' => fn($i) => $i->items->map(fn($it) => ($it->supplyItem->name ?? '-').' '.(float) $it->requested_quantity.' '.($it->supplyItem->unit ?? '').' (stok '.(float) ($it->supplyItem->current_stock ?? 0).')')->join(', ')],
-        ['key' => 'travel-request',  'label' => 'Perjalanan Dinas',  'ico' => 'travel',  'badge' => 'badge-muted',   'items' => $travel_requests,   'title' => fn($i) => $i->destination,                         'sub' => fn($i) => $range($i->departure_at, $i->return_at).' · '.max(1, $i->participants->count()).' peserta · '.$i->purpose],
+        ['key' => 'vehicle-expense', 'label' => 'Biaya Kendaraan', 'ico' => 'vehicle', 'badge' => 'badge-info', 'items' => $vehicle_expenses, 'title' => fn($i) => \App\Models\VehicleExpense::TYPE_LABELS[$i->type].' '.\App\Models\VehicleExpense::rupiah($i->cost), 'sub' => fn($i) => $i->vehicle->license_plate.' · '.$i->spent_on->format('d/m/Y').' · '.$i->vendor.($i->receipt_number ? ' no. '.$i->receipt_number : '').' · '.($i->type === 'fuel' ? $i->fuel_type.' '.$i->liters.' L' : $i->description).($i->no_receipt_reason ? ' · Tanpa struk: '.$i->no_receipt_reason : '').' · diperiksa '.($i->verifier->name ?? '-')],
+        ['key' => 'cash-request', 'label' => 'Pengajuan Uang', 'ico' => 'cash', 'badge' => 'badge-success', 'items' => $cash_requests, 'title' => fn($i) => \App\Models\CashRequest::KIND_LABELS[$i->kind].' '.\App\Models\VehicleExpense::rupiah($i->amount), 'sub' => fn($i) => $i->purpose.' · dasar: '.$i->basis.($i->needed_on ? ' · dibutuhkan '.$i->needed_on->format('d/m/Y') : '').(($open = $open_advances[$i->requester_user_id] ?? 0) ? ' · masih punya '.$open.' panjar yang belum selesai LPJ' : '')],
+        ['key' => 'event', 'label' => 'Kegiatan', 'ico' => 'event', 'badge' => 'badge-info', 'items' => $events, 'title' => fn($i) => $i->title, 'sub' => fn($i) => \App\Models\Event::TYPE_LABELS[$i->event_type].' · '.$range($i->starts_at, $i->ends_at).' · '.$i->place().' · '.$i->attendee_count.' orang'.($i->leader ? ' · dipimpin/dihadiri '.$i->leader : '').($i->basis ? ' · dasar: '.$i->basis : '')],
+        ['key' => 'travel-request',  'label' => 'Perjalanan Dinas',  'ico' => 'travel',  'badge' => 'badge-muted',   'items' => $travel_requests,   'title' => fn($i) => $i->place().' '.\App\Models\VehicleExpense::rupiah($i->total()), 'sub' => fn($i) => $range($i->departure_at, $i->return_at).' · '.$i->participants->pluck('participant_name')->join(', ').' · '.$i->purpose.' · dasar: '.$i->basis.' · '.$i->transportLabel().collect($i->componentTotals())->filter()->map(fn($v, $k) => ' · '.mb_strtolower(\App\Support\TravelCost::COMPONENTS[$k]).' '.\App\Models\VehicleExpense::rupiah($v))->join('').' · diperiksa '.($i->verifier->name ?? '-')],
     ];
 
     $initials = fn($name) => mb_strtoupper(collect(preg_split('/\s+/', trim($name)))->take(2)->map(fn($w) => mb_substr($w, 0, 1))->join(''));
@@ -40,7 +45,7 @@
                 'by'      => $item->requester->name,
                 'created' => $item->created_at,
                 'past'    => (bool) ($item->starts_at ?? $item->departure_at ?? null)?->isPast(),
-                'own'     => (int) $item->requester_user_id === (int) auth()->id(),
+                'own'     => \App\Support\RequestApproval::isInvolved($item, auth()->user()),
                 'url'     => route('pejabat.approvals.decide', [$s['key'], $item->id]),
             ]);
         }
@@ -49,6 +54,18 @@
     $total = $rows->count();
     $today = $rows->filter(fn($r) => $r['created']->isToday())->count();
     $late  = $rows->filter(fn($r) => $r['created']->lt(now()->subDays(3)))->count();
+
+    $tab = request('tab') === 'riwayat' ? 'riwayat' : 'menunggu';
+
+    /* Filter jenis dan pencarian berlaku untuk semua pengajuan, baru dibagi per halaman. */
+    $catCounts = $rows->countBy('cat');
+    $catLabels = collect($sections)->reject(fn($s) => $s['key'] === 'cash-request' && ! \App\Support\RequestApproval::canDecide('cash-request', auth()->user()))->pluck('label', 'key');
+    $term      = is_string(request('q')) ? mb_strtolower(trim(request('q'))) : '';
+    $category  = is_string(request('status')) && $catLabels->has(request('status')) ? request('status') : null;
+    $found     = $rows
+        ->when($category, fn($list) => $list->where('cat', $category))
+        ->when($term !== '', fn($list) => $list->filter(fn($r) => str_contains(mb_strtolower($r['label'].' '.$r['title'].' '.$r['sub'].' '.$r['by']), $term)))
+        ->paginateSimbu();
 @endphp
 
 <style>
@@ -104,12 +121,7 @@
     @media (max-width: 720px) { .decide { flex-direction: column; } }
 </style>
 
-<div class="page-head">
-    <div>
-        <h2>Inbox Persetujuan</h2>
-        <p>Tinjau pengajuan yang menunggu keputusan Anda. Pengajuan terbaru ditampilkan paling atas.</p>
-    </div>
-</div>
+<x-page-hero title="Inbox Persetujuan" desc="Tinjau pengajuan yang menunggu keputusan Anda. Pengajuan terbaru ditampilkan paling atas." icons="file,check,clock" />
 
 @if(session('success') || session('status'))
     <div class="alert-box ok" role="status">{{ session('success') ?? session('status') }}</div>
@@ -122,35 +134,17 @@
 @endif
 
 <!-- STATISTIK -->
-<div class="stat-grid">
-    <div class="stat-card">
-        <div class="stat-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-        <div><div class="stat-val">{{ $total }}</div><div class="stat-lbl">Menunggu keputusan</div></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9 6 9-6M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/></svg></div>
-        <div><div class="stat-val">{{ $today }}</div><div class="stat-lbl">Masuk hari ini</div></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-ico {{ $late ? 'red' : 'amber' }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
-        <div><div class="stat-val">{{ $late }}</div><div class="stat-lbl">Lebih dari 3 hari <small>perlu segera diputuskan</small></div></div>
-    </div>
-</div>
+<x-stat-cards :cards="[
+    ['blue', 'Menunggu Keputusan', $total, 'clock'],
+    ['green', 'Masuk Hari Ini', $today, 'mail'],
+    ['red', 'Lebih dari 3 Hari', $late, 'cross'],
+]" />
 
 <!-- TABEL -->
+<x-table-tabs :active="$tab" :tabs="['menunggu' => ['Menunggu Keputusan', $total], 'riwayat' => ['Keputusan Anda', $decisionCounts->sum()]]" />
+@if($tab === 'menunggu')
 <div class="table-card">
-    <div class="table-toolbar">
-        <label class="tb-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" id="apSearch" placeholder="Cari ringkasan atau nama pemohon..." autocomplete="off" aria-label="Cari pengajuan">
-        </label>
-        <div class="chips" id="apChips">
-            <button type="button" class="chip on" data-cat="all">Semua ({{ $total }})</button>
-            @foreach($sections as $s)
-                <button type="button" class="chip" data-cat="{{ $s['key'] }}">{{ $s['label'] }} ({{ $s['items']->count() }})</button>
-            @endforeach
-        </div>
-    </div>
+    <x-table-head title="Daftar Pengajuan" :labels="$catLabels" :counts="$catCounts" placeholder="Cari ringkasan atau nama pemohon..." />
 
     <div class="table-wrap">
         <table class="data-table">
@@ -164,9 +158,9 @@
                 </tr>
             </thead>
             <tbody id="apBody">
-                @foreach($rows as $r)
+                @foreach($found as $r)
                     @php $isLate = $r['created']->lt(now()->subDays(3)); @endphp
-                    <tr data-cat="{{ $r['cat'] }}" data-search="{{ mb_strtolower($r['label'].' '.$r['title'].' '.$r['sub'].' '.$r['by']) }}">
+                    <tr>
                         <td>
                             <div class="cell-cat">
                                 <span class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $icon[$r['ico']] !!}</svg></span>
@@ -195,7 +189,7 @@
                         </td>
                         <td class="col-action">
                             @if($r['own'])
-                                <span class="cell-sub">Pengajuan Anda sendiri</span>
+                                <span class="cell-sub">Anda buat atau periksa sendiri</span>
                             @else
                             <div class="decide">
                                 <button type="button" class="btn-act approve" data-decision="approve" data-url="{{ $r['url'] }}" data-title="{{ $r['title'] }}" data-by="{{ $r['by'] }}" data-label="{{ $r['label'] }}">
@@ -213,37 +207,38 @@
         </table>
     </div>
 
-    <div class="empty-state" id="apEmpty" @if($total) hidden @endif>
+    <div class="empty-state" id="apEmpty" @if($found->count()) hidden @endif>
         <div class="empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
         <h3 id="apEmptyTitle">{{ $total ? 'Tidak ada hasil' : 'Semua sudah diputuskan' }}</h3>
         <p id="apEmptyText">{{ $total ? 'Ubah kata kunci atau pilih kategori lain.' : 'Belum ada pengajuan baru yang menunggu persetujuan Anda.' }}</p>
     </div>
 
-    <div class="table-foot" @if(!$total) hidden @endif>
-        <div class="foot-info" id="apInfo"></div>
-    </div>
+    <x-pagination :paginator="$found" item-label="pengajuan" />
 </div>
 
-@if($history->isNotEmpty())
+@else
     @php $typeLabels = collect($sections)->mapWithKeys(fn($s) => [\App\Support\RequestApproval::TYPES[$s['key']] => $s['label']]); @endphp
-    <h3 style="font-size:16px; margin:24px 0 12px;">Keputusan terakhir Anda</h3>
     <div class="table-card">
+        <x-table-head title="Riwayat Keputusan Anda" :labels="['approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan']" :counts="$decisionCounts" :search="false" />
         <div class="table-wrap">
             <table class="data-table">
                 <thead><tr><th>Pengajuan</th><th>Pemohon</th><th>Keputusan</th><th>Catatan</th><th>Waktu</th></tr></thead>
                 <tbody>
-                @foreach($history as $h)
+                @forelse($history as $h)
                     <tr>
-                        <td><div class="cell-main"><span class="cell-title">{{ $typeLabels[$h->subject_type] ?? '-' }}</span><span class="cell-sub">{{ $h->subject?->loan_number ?? $h->subject?->booking_number ?? $h->subject?->request_number ?? '-' }}</span></div></td>
+                        <td><div class="cell-main"><span class="cell-title">{{ $typeLabels[$h->subject_type] ?? '-' }}</span><span class="cell-sub">{{ $h->subject?->loan_number ?? $h->subject?->booking_number ?? $h->subject?->request_number ?? $h->subject?->event_number ?? $h->subject?->vehicle?->license_plate ?? '-' }}</span></div></td>
                         <td>{{ $h->subject?->requester?->name ?? '-' }}</td>
                         <td><span class="badge badge-{{ $h->decision === 'approved' ? 'success' : 'danger' }}"><span class="dot"></span>{{ ['approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan'][$h->decision] ?? $h->decision }}</span></td>
                         <td>{{ $h->note ?: '-' }}</td>
                         <td>{{ $h->created_at->format('d/m/Y H:i') }}</td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr><td colspan="5"><div class="empty-state"><h3>Belum ada keputusan</h3><p>Pengajuan yang Anda setujui atau tolak muncul di sini.</p></div></td></tr>
+                @endforelse
                 </tbody>
             </table>
         </div>
+        <x-pagination :paginator="$history" item-label="keputusan" />
     </div>
 @endif
 
@@ -269,33 +264,6 @@
 <script>
 (function () {
     var $ = function (id) { return document.getElementById(id); };
-    var rows = Array.prototype.slice.call(document.querySelectorAll('#apBody tr'));
-    var total = rows.length, cat = 'all';
-
-    /* ---------- filter + cari ---------- */
-    function apply() {
-        var q = $('apSearch').value.trim().toLowerCase(), shown = 0;
-        rows.forEach(function (tr) {
-            var ok = (cat === 'all' || tr.getAttribute('data-cat') === cat) &&
-                     (!q || tr.getAttribute('data-search').indexOf(q) > -1);
-            tr.hidden = !ok;
-            if (ok) shown++;
-        });
-        var empty = $('apEmpty');
-        if (total) {
-            empty.hidden = shown > 0;
-            $('apEmptyTitle').textContent = 'Tidak ada hasil';
-            $('apEmptyText').textContent = 'Ubah kata kunci atau pilih kategori lain.';
-        }
-        $('apInfo').textContent = 'Menampilkan ' + shown + ' dari ' + total + ' pengajuan';
-    }
-    $('apSearch').addEventListener('input', apply);
-    $('apChips').addEventListener('click', function (e) {
-        var c = e.target.closest('.chip'); if (!c) return;
-        cat = c.getAttribute('data-cat');
-        document.querySelectorAll('#apChips .chip').forEach(function (x) { x.classList.toggle('on', x === c); });
-        apply();
-    });
 
     /* ---------- modal keputusan ---------- */
     var okIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
@@ -332,7 +300,7 @@
         if (lastBtn) lastBtn.focus();
     }
 
-    $('apBody').addEventListener('click', function (e) {
+    if ($('apBody')) $('apBody').closest('.table-card').addEventListener('click', function (e) {
         var b = e.target.closest('.btn-act'); if (b) openModal(b);
     });
     $('apCancel').addEventListener('click', closeModal);
@@ -343,8 +311,6 @@
     $('apForm').addEventListener('submit', function () {
         var s = $('apSubmit'); s.disabled = true; s.textContent = 'Memproses...';
     });
-
-    apply();
 })();
 </script>
 @endsection

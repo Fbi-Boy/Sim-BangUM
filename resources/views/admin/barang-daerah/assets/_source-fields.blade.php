@@ -1,0 +1,3 @@
+<div><label class="form-label" for="transaction_date">Tanggal dokumen *</label><input type="date" name="transaction_date" id="transaction_date" class="form-control" required max="{{ now()->format('Y-m-d') }}" value="{{ old('transaction_date', now()->format('Y-m-d')) }}"></div>
+<div><label class="form-label" for="document_number">Nomor dokumen sumber *</label><input name="document_number" id="document_number" class="form-control" maxlength="150" required value="{{ old('document_number') }}" placeholder="Nomor BAST, SK, atau berita acara"></div>
+<div><label class="form-label" for="description">Keterangan *</label><textarea name="description" id="description" rows="2" maxlength="300" class="form-control" required>{{ old('description') }}</textarea></div>

@@ -521,13 +521,17 @@
                 if($u->hasAnyRole(['super_admin','admin_inventaris'])) {
                     $quickMenus[] = ['name'=>'Inventaris', 'desc'=>'Aset & ATK', 'url'=>route('admin.inventaris.assets.index'), 'class'=>'qc-2', 'icon'=>'<path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>'];
                 }
+                if($u->hasAnyRole(['super_admin','admin_protokol'])) {
+                    $eventIcon = '<rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/>';
+                    $quickMenus[] = ['name'=>'Kegiatan', 'desc'=>'Protokol', 'url'=>route('admin.protokol.events.index'), 'class'=>'qc-2', 'icon'=>$eventIcon];
+                    $quickMenus[] = ['name'=>'Kegiatan Baru', 'desc'=>'Ajukan acara', 'url'=>route('admin.protokol.events.create'), 'class'=>'qc-3', 'icon'=>$eventIcon];
+                }
                 if($u->hasAnyRole(['super_admin','admin_fasilitas'])) {
                     $quickMenus[] = ['name'=>'Ruangan', 'desc'=>'Fasilitas', 'url'=>route('admin.fasilitas.rooms.index'), 'class'=>'qc-3', 'icon'=>'<path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>'];
                 }
                 if($u->hasAnyRole(['super_admin','kepala_bagian','kasubbag'])) {
                     $quickMenus[] = ['name'=>'Persetujuan', 'desc'=>'Inbox Pejabat', 'url'=>route('pejabat.approvals.index'), 'class'=>'qc-4', 'icon'=>'<path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>'];
                 }
-                $quickMenus[] = ['name'=>'Laporan', 'desc'=>'Rekap Sistem', 'url'=>route('reports.index'), 'class'=>'qc-5', 'icon'=>'<path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>'];
                 $quickMenus[] = ['name'=>'Bantuan', 'desc'=>'Panduan', 'url'=>'#', 'class'=>'qc-1', 'icon'=>'<path d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>'];
             @endphp
 
@@ -572,7 +576,7 @@
         <!-- PROFIL + NOTIFIKASI -->
         <div class="r-sec">
             <div class="profile-mini">
-                <div class="avatar-ph">{{ $initials }}</div>
+                <x-avatar :user="$u" class="avatar-ph">{{ $initials }}</x-avatar>
                 <div class="info">
                     <h4>{{ $u->name }}</h4>
                     <p>{{ $u->roles->pluck('name')->join(', ') ?: 'Tanpa Role' }}</p>

@@ -6,7 +6,6 @@ use App\Models\IncomingLetter;
 use App\Models\LetterDisposition;
 use App\Models\User;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 
 /** Ringkasan disposisi milik seorang user untuk dashboard. */
 class DispositionSummary
@@ -34,31 +33,10 @@ class DispositionSummary
     /** Bentuk data notifikasi yang dipakai skrip dashboard. */
     public static function notifications(Collection $pending): array
     {
-        return $pending->take(5)->map(fn ($i) => [
+        return $pending->map(fn ($i) => [
             'k' => 'mail', 't' => $i['title'], 'd' => $i['subject'].' · '.$i['person'],
-            's' => $i['at']->locale('id')->diffForHumans(), 'r' => false, 'u' => $i['url'],
+            's' => $i['at']->locale('id')->diffForHumans(), 'at' => $i['at']->timestamp, 'r' => false, 'u' => $i['url'],
         ])->all();
-    }
-
-    /** Data kartu, grafik, dan dokumen prioritas di dashboard pejabat. */
-    public static function forPejabat(User $user, Collection $pending): array
-    {
-        $start = now()->startOfDay()->subDays(29);
-        $perDay = LetterDisposition::where('created_at', '>=', $start)
-            ->where(fn ($q) => $q->where('to_user_id', $user->id)->orWhere('from_user_id', $user->id))
-            ->pluck('created_at')->countBy(fn ($date) => $date->toDateString());
-        $daily = collect(range(0, 29))->map(fn ($i) => $perDay->get($start->copy()->addDays($i)->toDateString(), 0));
-
-        return [
-            'pending' => $pending->count(),
-            'overdue' => $pending->where('overdue', true)->count(),
-            'week' => $daily->take(-7)->sum(),
-            'daily' => $daily->all(),
-            'priority' => $pending->sortBy(fn ($i) => $i['due']?->timestamp ?? PHP_INT_MAX)->take(3)->map(fn ($i) => [
-                'n' => Str::limit($i['subject'], 24), 'p' => 'Disposisi', 'c' => '#d946ef', 'i' => 'DS', 'jenis' => 'Surat Masuk',
-                'dari' => $i['person'], 'tempo' => $i['due']?->format('d/m/Y') ?? 'Tanpa tenggat', 'ket' => $i['title'].': '.$i['subject'],
-            ])->values()->all(),
-        ];
     }
 
     private static function item(string $title, ?IncomingLetter $letter, ?string $person, $at, $due, string $url, bool $overdue): array

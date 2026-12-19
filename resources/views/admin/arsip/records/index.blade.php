@@ -3,7 +3,6 @@
 
 @section('content')
 <style>
-    .head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn-ghost {
         display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 10px; text-decoration: none;
         border: 1px solid var(--border-color); background: transparent; color: var(--text-muted);
@@ -18,65 +17,41 @@
     }
 </style>
 
-@php
-    $isPaginator = $records instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator;
-    $total  = $isPaginator ? $records->total() : $records->count();
-    $onPage = $records->count();
-    $badgeOf = function ($status) {
-        $s = strtolower((string) $status);
-        if (preg_match('/(musnah|dimusnahkan|reject|tolak)/', $s))        return 'badge-danger';
-        if (preg_match('/(inaktif|pasif|pending|menunggu|proses)/', $s))  return 'badge-warning';
-        if (preg_match('/(aktif|active|tersimpan|statis|permanen)/', $s)) return 'badge-success';
-        if (preg_match('/(draft|konsep)/', $s))                           return 'badge-muted';
-        return 'badge-info';
-    };
-@endphp
-
 <!-- ===== KEPALA HALAMAN ===== -->
-<div class="page-head">
-    <div>
-        <h2 data-translate>Arsip</h2>
-        <p data-translate>Daftar arsip beserta kode, klasifikasi, dan statusnya.</p>
-    </div>
-    <div class="head-actions">
+<x-page-hero title="Arsip" desc="Daftar arsip beserta kode, klasifikasi, dan statusnya." icons="file,archive,check">
         <a href="{{ route('admin.arsip.classifications.index') }}" class="btn-ghost">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
             <span data-translate>Klasifikasi</span>
         </a>
-        <a href="{{ route('admin.arsip.records.create') }}" class="btn-open">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-            <span data-translate>Daftarkan Arsip</span>
-        </a>
-    </div>
-</div>
+</x-page-hero>
+
+@include('partials.flash')
 
 <!-- ===== STATISTIK ===== -->
 <div class="stat-grid">
     <div class="stat-card">
         <div class="stat-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg></div>
-        <div>
-            <div class="stat-val" data-convert="digit">{{ number_format($total, 0, ',', '.') }}</div>
-            <div class="stat-lbl" data-translate>Total arsip</div>
-        </div>
+        <div><div class="stat-val" data-convert="digit">{{ $counts->sum() }}</div><div class="stat-lbl" data-translate>Total Arsip</div></div>
     </div>
     <div class="stat-card">
-        <div class="stat-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
-        <div>
-            <div class="stat-val" data-convert="digit">{{ number_format($onPage, 0, ',', '.') }}</div>
-            <div class="stat-lbl"><span data-translate>Ditampilkan</span> <small>(<span data-translate>halaman ini</span>)</small></div>
-        </div>
+        <div class="stat-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div><div class="stat-val" data-convert="digit">{{ $counts['active'] }}</div><div class="stat-lbl" data-translate>Aktif</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <div><div class="stat-val" data-convert="digit">{{ $counts['due'] }}</div><div class="stat-lbl" data-translate>Habis Masa Aktif</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></div>
+        <div><div class="stat-val" data-convert="digit">{{ $readyCount }}</div><div class="stat-lbl" data-translate>Surat Belum Diarsipkan</div></div>
     </div>
 </div>
 
 <!-- ===== TABEL ===== -->
 <div class="table-card">
-    <div class="table-toolbar">
-        <label class="tb-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" id="arsipSearch" placeholder="Cari kode, judul, klasifikasi..." autocomplete="off">
-        </label>
-        <div class="chips" id="statusChips"></div>
-    </div>
+    <x-table-head title="Daftar Arsip" :labels="\App\Models\ArchiveRecord::STATUS_LABELS" :counts="$counts" placeholder="Cari kode, judul, klasifikasi, lokasi...">
+        <x-button :href="route('admin.arsip.records.create')">Daftarkan Arsip</x-button>
+    </x-table-head>
 
     <div class="table-wrap">
         <table class="data-table">
@@ -86,6 +61,7 @@
                     <th data-translate>Judul</th>
                     <th data-translate>Klasifikasi</th>
                     <th data-translate>Tanggal</th>
+                    <th data-translate>Aktif Sampai</th>
                     <th data-translate>Status</th>
                     <th class="col-action"></th>
                 </tr>
@@ -94,16 +70,15 @@
                 @foreach($records as $r)
                     @php
                         $cls   = $r->classification;
-                        $clsTx = $cls ? $cls->code . ' — ' . $cls->name : '-';
                         $date  = $r->record_date?->format('d-m-Y') ?? '-';
                         $href  = route('admin.arsip.records.show', $r);
                     @endphp
-                    <tr data-href="{{ $href }}" data-status="{{ $r->archive_status }}"
-                        data-search="{{ strtolower($r->archive_code . ' ' . $r->title . ' ' . $clsTx . ' ' . $r->archive_status) }}">
+                    <tr data-href="{{ $href }}" style="cursor:pointer;">
                         <td><span class="code-tag" data-convert="full">{{ $r->archive_code }}</span></td>
                         <td>
                             <div class="cell-main">
                                 <span class="cell-title">{{ $r->title }}</span>
+                                <span class="cell-sub">{{ $r->physical_location ?? 'Lokasi belum diisi' }}@if($r->source) · {{ $r->source instanceof \App\Models\IncomingLetter ? 'Surat masuk' : 'Surat keluar' }} {{ $r->source->agendaNumber() }}@endif</span>
                             </div>
                         </td>
                         <td>
@@ -117,7 +92,8 @@
                             @endif
                         </td>
                         <td style="white-space:nowrap" data-convert="digit">{{ $date }}</td>
-                        <td><span class="badge {{ $badgeOf($r->archive_status) }}"><span class="dot"></span><span data-translate>{{ $r->archive_status }}</span></span></td>
+                        <td style="white-space:nowrap" data-convert="digit">{{ $r->retention_until?->format('d-m-Y') ?? '-' }}</td>
+                        <td><span class="badge {{ $r->statusBadge() }}"><span class="dot"></span><span data-translate>{{ $r->statusLabel() }}</span></span></td>
                         <td class="col-action">
                             <a href="{{ $href }}" class="btn-open"><span data-translate>Detail</span>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -129,84 +105,9 @@
         </table>
     </div>
 
-    <div class="empty-state" id="emptyServer" @if($onPage > 0) hidden @endif>
-        <div class="empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg></div>
-        <h3 data-translate>Belum ada arsip.</h3>
-        <p data-translate>Klik "Daftarkan Arsip" untuk menambahkan arsip pertama.</p>
-    </div>
-
-    <div class="empty-state" id="emptyFilter" hidden>
-        <div class="empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
-        <h3 data-translate>Arsip tidak ditemukan</h3>
-        <p data-translate>Coba kata kunci atau filter status yang lain.</p>
-    </div>
-
-    <div class="table-foot">
-        <div class="foot-info">
-            @if($isPaginator && $records->total() > 0)
-                <span data-translate>Menampilkan</span>
-                <span data-convert="digit">{{ $records->firstItem() }}–{{ $records->lastItem() }}</span>
-                <span data-translate>dari</span>
-                <span data-convert="digit">{{ number_format($records->total(), 0, ',', '.') }}</span>
-                <span data-translate>arsip</span>
-            @endif
-        </div>
-        @if($isPaginator && $records->hasPages())
-            <div>{{ $records->links() }}</div>
-        @endif
-    </div>
+    @if($records->isEmpty())
+        <div class="empty-state"><h3 data-translate>Tidak ada arsip</h3><p data-translate>Ubah pencarian, atau klik Daftarkan Arsip.</p></div>
+    @endif
+    <x-pagination :paginator="$records" item-label="arsip" />
 </div>
-
-<script>
-(function () {
-    var rows = Array.prototype.slice.call(document.querySelectorAll('#arsipBody tr[data-search]'));
-    if (!rows.length) return;
-
-    var search = document.getElementById('arsipSearch');
-    var chipsEl = document.getElementById('statusChips');
-    var emptyF = document.getElementById('emptyFilter');
-    var active = 'Semua';
-    var applyI18N = function () { if (window.I18N) window.I18N.apply(); };
-
-    /* baris bisa diklik untuk membuka detail (kecuali klik pada link/tombol) */
-    rows.forEach(function (r) {
-        r.addEventListener('click', function (e) {
-            if (e.target.closest('a, button')) return;
-            window.location.href = r.getAttribute('data-href');
-        });
-    });
-
-    var statuses = ['Semua'];
-    rows.forEach(function (r) { var s = r.getAttribute('data-status'); if (s && statuses.indexOf(s) < 0) statuses.push(s); });
-
-    function renderChips() {
-        chipsEl.innerHTML = '';
-        if (statuses.length <= 2) return;
-        statuses.forEach(function (s) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'chip' + (s === active ? ' on' : '');
-            var span = document.createElement('span'); span.setAttribute('data-translate', ''); span.textContent = s;
-            b.appendChild(span);
-            b.onclick = function () { active = s; renderChips(); filter(); };
-            chipsEl.appendChild(b);
-        });
-        applyI18N();
-    }
-
-    function filter() {
-        var q = search.value.trim().toLowerCase(), shown = 0;
-        rows.forEach(function (r) {
-            var ok = (active === 'Semua' || r.getAttribute('data-status') === active) &&
-                     (!q || r.getAttribute('data-search').indexOf(q) > -1);
-            r.style.display = ok ? '' : 'none';
-            if (ok) shown++;
-        });
-        emptyF.hidden = shown > 0;
-    }
-
-    search.addEventListener('input', filter);
-    renderChips();
-})();
-</script>
 @endsection

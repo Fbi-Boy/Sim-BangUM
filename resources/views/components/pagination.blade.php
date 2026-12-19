@@ -1,7 +1,7 @@
 @props([
     'paginator',
     'itemLabel'      => 'data',
-    'perPageOptions' => [10, 25, 50, 100],
+    'perPageOptions' => [5, 10, 25, 50, 100],
     'onEachSide'     => 1,
 ])
 

@@ -127,6 +127,7 @@ window.I18N = (function () {
         'Perjalanan Dinas': ['Official Travel', 'السفر الرسمي', '公务出差'],
         'Kelola User': ['Manage Users', 'إدارة المستخدمين', '管理用户'],
         'Kelola Role': ['Manage Roles', 'إدارة الأدوار', '管理角色'],
+        'Keamanan Siber': ['Cyber Security', 'الأمن السيبراني', '网络安全'],
         'Audit Log': ['Audit Log', 'سجل التدقيق', '审计日志'],
 
         // Topbar
@@ -574,18 +575,7 @@ window.I18N = (function () {
 
         applyTranslations(lang);
         if (window.CharConvert) window.CharConvert.apply();
-        updateDate(lang);
         window.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang: lang, rtl: rtl } }));
-    }
-
-    function updateDate(lang) {
-        var el = document.getElementById('tb-date');
-        if (!el) return;
-        try {
-            el.textContent = new Date().toLocaleDateString(LOCALES[lang] || 'id-ID', {
-                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-            });
-        } catch (e) {}
     }
 
     function init() {
@@ -674,13 +664,75 @@ document.addEventListener('DOMContentLoaded', function () {
         if (href === '#' || href.startsWith('#') || link.getAttribute('target') === '_blank' || href.indexOf('logout') > -1 || link.hasAttribute('download')) return;
         var url = new URL(link.href);
         if (url.origin !== window.location.origin) return;
-        if (link.closest('.sidebar') || link.closest('.topbar') || link.classList.contains('quick-card')) {
+        var isTab = !!link.closest('.tt');
+        if (isTab || link.closest('.sidebar') || link.closest('.topbar') || link.classList.contains('quick-card')) {
+            if (e.ctrlKey || e.metaKey || e.shiftKey) return;
             e.preventDefault();
-            navigateTo(url.href);
+            navigateTo(url.href, true, isTab);
         }
     });
 
     window.addEventListener('popstate', function () { navigateTo(window.location.href, false); });
+
+    /* ===== CARI DATA di bar atas: tombol / untuk membuka, panah dan Enter untuk memilih ===== */
+    (function () {
+        var box = document.getElementById('gs');
+        if (!box) return;
+        var input = document.getElementById('gsInput'), pop = document.getElementById('gsPop');
+        var timer = null, asked = 0, active = -1;
+
+        function add(tag, className, text, parent) {
+            var el = document.createElement(tag);
+            el.className = className; el.textContent = text;
+            (parent || pop).appendChild(el);
+            return el;
+        }
+        function show(open) {
+            pop.hidden = !open;
+            input.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        function note(text) { pop.innerHTML = ''; add('div', 'gs-note', text); show(true); }
+        function mark(step) {
+            var items = pop.querySelectorAll('.gs-item');
+            if (!items.length) return;
+            active = (active + step + items.length) % items.length;
+            items.forEach(function (el, i) { el.classList.toggle('on', i === active); });
+            items[active].scrollIntoView({ block: 'nearest' });
+        }
+        function render(results) {
+            if (!results.length) { note('Tidak ada data yang cocok.'); return; }
+            pop.innerHTML = ''; active = -1;
+            var group = null;
+            results.forEach(function (r) {
+                if (r.group !== group) { group = r.group; add('div', 'gs-group', group); }
+                var a = add('a', 'gs-item', '');
+                a.href = r.url;
+                add('b', '', r.title, a); add('span', '', r.detail, a);
+            });
+            show(true);
+        }
+        function search() {
+            var term = input.value.trim(), turn = ++asked;
+            if (term.length < 2) { show(false); return; }
+            fetch(box.dataset.url + '?q=' + encodeURIComponent(term), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (r) { if (!r.ok) throw r; return r.json(); })
+                .then(function (data) { if (turn === asked) render(data.results); })
+                .catch(function (r) { if (turn === asked) note(r && r.status === 429 ? 'Terlalu banyak pencarian. Coba lagi sebentar.' : 'Pencarian gagal. Coba lagi.'); });
+        }
+
+        input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 250); });
+        input.addEventListener('focus', function () { if (pop.childNodes.length && input.value.trim().length > 1) show(true); });
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mark(e.key === 'ArrowDown' ? 1 : (active < 0 ? 0 : -1)); }
+            else if (e.key === 'Enter') { var items = pop.querySelectorAll('.gs-item'); if (!pop.hidden && items.length) { e.preventDefault(); items[Math.max(active, 0)].click(); } }
+            else if (e.key === 'Escape') { show(false); input.blur(); }
+        });
+        pop.addEventListener('click', function (e) { if (e.target.closest('.gs-item')) { show(false); input.value = ''; pop.innerHTML = ''; input.blur(); } });
+        document.addEventListener('click', function (e) { if (!box.contains(e.target)) show(false); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !document.activeElement.matches('input, textarea, select, [contenteditable]')) { e.preventDefault(); input.focus(); input.select(); }
+        });
+    })();
 
     /* =====================================================================
    SIDEBAR ACTIVE SYNC — Update highlight setelah SPA navigation
@@ -748,7 +800,7 @@ window.updateSidebarActive = function () {
     }, 100);
 };
 
-    window.navigateTo = function (url, pushState) {
+    window.navigateTo = function (url, pushState, keepScroll) {
         if (pushState === undefined) pushState = true;
         var content = document.getElementById('app-content');
         if (!content) { window.location.href = url; return; }
@@ -762,15 +814,13 @@ window.updateSidebarActive = function () {
                 var doc = parser.parseFromString(html, 'text/html');
                 var newContent = doc.getElementById('app-content');
                 var newTitle = doc.querySelector('title');
-                var newTopbarTitle = doc.querySelector('.topbar-title');
 
                                 if (newContent) {
                     content.innerHTML = newContent.innerHTML;
                     content.style.opacity = '1';
                     if (newTitle) document.title = newTitle.innerText;
-                    if (newTopbarTitle) document.getElementById('topbar-title').innerText = newTopbarTitle.innerText;
                     if (pushState) window.history.pushState({}, '', url);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    if (!keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
                     runScripts(content);
                     I18N.apply();
                     window.updateSidebarActive();  // ⬅️ TAMBAH INI
@@ -789,18 +839,31 @@ window.updateSidebarActive = function () {
         var link = e.target.closest('.sbp-list a');
         if (link && link.getAttribute('href') && link.getAttribute('href') !== '#') {
             e.preventDefault();
-            loadAjaxPage(link.getAttribute('href'));
+            loadAjaxPage(link.getAttribute('href'), link);
         }
     });
 
     document.body.addEventListener('change', function (e) {
         if (e.target.classList.contains('ajax-per-page')) {
-            loadAjaxPage(e.target.value);
+            loadAjaxPage(e.target.value, e.target);
         }
     });
 
-    window.loadAjaxPage = function (url) {
-        var container = document.getElementById('ajax-table-container') || document.querySelector('.table-card');
+    /* baris tabel dengan data-href bisa diklik, menu filter menutup saat klik di luar */
+    document.body.addEventListener('click', function (e) {
+        document.querySelectorAll('.th-filter[open]').forEach(function (d) {
+            if (!d.contains(e.target)) d.removeAttribute('open');
+        });
+        var row = e.target.closest('tr[data-href]');
+        if (row && !e.target.closest('a, button, input, select, textarea, label, form, summary')) {
+            window.location.href = row.getAttribute('data-href');
+        }
+    });
+
+    /* trigger: tombol yang diklik, supaya halaman dengan dua tabel memperbarui tabel yang benar */
+    window.loadAjaxPage = function (url, trigger) {
+        var container = (trigger && trigger.closest('.table-card')) || document.getElementById('ajax-table-container') || document.querySelector('.table-card');
+        var index = [].indexOf.call(document.querySelectorAll('.table-card'), container);
         if (!container) return;
         showProgress();
         container.style.opacity = '0.4';
@@ -811,7 +874,7 @@ window.updateSidebarActive = function () {
             .then(function (html) {
                 var parser = new DOMParser();
                 var doc = parser.parseFromString(html, 'text/html');
-                var newContent = doc.getElementById('ajax-table-container') || doc.querySelector('.table-card');
+                var newContent = index > -1 ? doc.querySelectorAll('.table-card')[index] : doc.getElementById('ajax-table-container');
                 if (newContent && container) {
                     container.innerHTML = newContent.innerHTML;
                     container.style.opacity = '1';
@@ -829,4 +892,115 @@ window.updateSidebarActive = function () {
                 hideProgress();
             });
     };
+
+    /* ===== Unduh dan Cetak tabel: mengambil semua halaman data sesuai filter yang aktif ===== */
+    var EXPORT_MAX_PAGES = 50;
+
+    function cellText(cell) {
+        var copy = cell.cloneNode(true);
+        copy.querySelectorAll('button, .sbtn, .avatar-sm, form, svg, script, style, input, select, textarea, template').forEach(function (el) { el.remove(); });
+        /* tiap baris di dalam sel dipisah koma */
+        copy.querySelectorAll('br').forEach(function (el) { el.replaceWith('\u0001'); });
+        copy.querySelectorAll('div, p, li, .cell-main > * + *').forEach(function (el) { el.prepend('\u0001'); el.append('\u0001'); });
+        copy.querySelectorAll('small').forEach(function (el) { el.prepend(' '); });
+        return copy.textContent.split('\u0001').map(function (s) { return s.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join(', ');
+    }
+
+    function readTable(card) {
+        var table = card && card.querySelector('.data-table');
+        if (!table) return null;
+        return {
+            head: [].map.call(table.querySelectorAll('thead tr:last-child > *'), cellText),
+            rows: [].filter.call(table.querySelectorAll('tbody > tr, tfoot > tr'), function (tr) { return tr.cells.length > 1; }).map(function (tr) {
+                var out = [];
+                [].forEach.call(tr.cells, function (td) { out.push(cellText(td)); for (var i = 1; i < td.colSpan; i++) out.push(''); });
+                return out;
+            })
+        };
+    }
+
+    async function collectTable(card, onProgress) {
+        var index = [].indexOf.call(document.querySelectorAll('.table-card'), card);
+        var paged = !!card.querySelector('.sbp'), all = null, last = '', cut = false;
+        for (var page = 1; ; page++) {
+            var url = new URL(window.location.href);
+            if (paged) { url.searchParams.set('per_page', 100); url.searchParams.set('page', page); }
+            var res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            var part = readTable(new DOMParser().parseFromString(await res.text(), 'text/html').querySelectorAll('.table-card')[index]);
+            if (!part) throw new Error('Tabel tidak ditemukan');
+            var mark = JSON.stringify(part.rows);
+            if (all && mark === last) break;
+            last = mark;
+            if (all) all.rows = all.rows.concat(part.rows); else all = part;
+            if (!paged || part.rows.length < 100) break;
+            if (page === EXPORT_MAX_PAGES) { cut = true; break; }
+            onProgress(all.rows.length);
+        }
+        /* kolom tombol tidak ikut: judulnya kosong/"Aksi", atau seluruh isinya hanya tombol */
+        var keep = all.head.map(function (h, i) { return h !== '' && !/^aksi$/i.test(h) && (!all.rows.length || all.rows.some(function (r) { return r[i]; })); });
+        var pick = function (row) { return row.filter(function (_, i) { return keep[i] !== false; }); };
+        return { head: pick(all.head), rows: all.rows.map(pick), cut: cut };
+    }
+
+    function saveCsv(name, data) {
+        var safe = function (v) {
+            /* teks yang diawali tanda rumus dinetralkan supaya tidak dijalankan Excel; angka biasa dibiarkan */
+            if (/^[=+\-@]/.test(v) && !/^[+-]?\s?(Rp\s?)?[\d.,]*$/.test(v)) v = "'" + v;
+            return '"' + v.replace(/"/g, '""') + '"';
+        };
+        var csv = [data.head].concat(data.rows).map(function (r) { return r.map(safe).join(';'); }).join('\r\n');
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + new Date().toLocaleDateString('en-CA') + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+    }
+
+    function printTable(name, data) {
+        var old = document.getElementById('printFrame');
+        if (old) old.remove();
+        var frame = document.createElement('iframe');
+        frame.id = 'printFrame';
+        frame.setAttribute('aria-hidden', 'true');
+        frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+        document.body.appendChild(frame);
+        var doc = frame.contentDocument;
+        var add = function (parent, tag, text) { var el = doc.createElement(tag); if (text !== undefined) el.textContent = text; return parent.appendChild(el); };
+        doc.title = name;
+        add(doc.head, 'style', '@page{size:A4 landscape;margin:12mm}body{font:10px Arial,sans-serif;color:#000;margin:0}h1{font-size:15px;margin:0 0 3px}p{margin:0 0 10px;color:#444}table{width:100%;border-collapse:collapse}th,td{border:1px solid #777;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}');
+        add(doc.body, 'h1', name);
+        add(doc.body, 'p', 'Dicetak ' + new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) + ', ' + data.rows.length + ' baris');
+        var table = add(doc.body, 'table');
+        var headRow = add(add(table, 'thead'), 'tr');
+        data.head.forEach(function (h) { add(headRow, 'th', h); });
+        var body = add(table, 'tbody');
+        data.rows.forEach(function (r) { var tr = add(body, 'tr'); r.forEach(function (c) { add(tr, 'td', c); }); });
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+    }
+
+    document.body.addEventListener('click', async function (e) {
+        var btn = e.target.closest('[data-table-export]');
+        if (!btn || btn.disabled) return;
+        var name = btn.closest('.th').getAttribute('data-title');
+        var label = btn.querySelector('.sbtn-label'), text = label.textContent;
+        btn.disabled = true;
+        showProgress();
+        try {
+            var data = await collectTable(btn.closest('.table-card'), function (n) { label.textContent = n.toLocaleString('id-ID') + ' baris...'; });
+            if (!data.rows.length) { alert('Belum ada data untuk diproses.'); return; }
+            if (data.cut) alert('Datanya sangat banyak, jadi hanya ' + data.rows.length + ' baris pertama yang diambil. Pakai filter untuk mempersempit.');
+            (btn.getAttribute('data-table-export') === 'csv' ? saveCsv : printTable)(name, data);
+        } catch (err) {
+            console.error(err);
+            alert('Data gagal diambil. Coba lagi.');
+        } finally {
+            btn.disabled = false;
+            label.textContent = text;
+            hideProgress();
+        }
+    });
 });

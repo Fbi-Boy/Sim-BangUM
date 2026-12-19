@@ -5,14 +5,15 @@ namespace Database\Seeders;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 /**
- * Lima akun uji untuk setiap role, misalnya kabag1@sim-bu.local s.d. kabag5@sim-bu.local.
+ * Lima akun uji untuk setiap role, dengan email dari nama orangnya, misalnya bambang.hartono@sim-bu.local.
  * Aman dijalankan berulang: hanya nama akun yang disamakan dengan daftar ini.
  */
 class RoleAccountsSeeder extends Seeder
 {
-    /** Kode role => [awalan email, nama role, nama orang]. */
+    /** Kode role => [awalan email lama, nama role, nama orang]. */
     private const ROLES = [
         'super_admin' => ['superadmin', 'Super Admin', ['Hendra Wijaya', 'Ratna Kusumawati', 'Agus Setiawan', 'Maya Anggraini', 'Rizky Firmansyah']],
         'kepala_bagian' => ['kabag', 'Kepala Bagian', ['Bambang Hartono', 'Endang Sulastri', 'Suryanto Nugroho', 'Wahyuni Rahmawati', 'Iwan Gunawan']],
@@ -27,6 +28,7 @@ class RoleAccountsSeeder extends Seeder
         'admin_fasilitas' => ['fasilitas', 'Admin Fasilitas', ['Anisa Rahmadani', 'Teguh Santosa', 'Vina Oktaviana', 'Gilang Saputro', 'Diah Pitaloka Sari']],
         'admin_protokol' => ['protokol', 'Admin Protokol', ['Citra Melati', 'Aditya Nugraha', 'Laras Wulandari', 'Hafiz Ramdani', 'Novi Andriani']],
         'admin_perjalanan_dinas' => ['perjalanan', 'Admin Perjalanan Dinas', ['Farhan Alamsyah', 'Tika Rahayu', 'Wawan Darmawan', 'Melati Kusuma', 'Ilham Syahputra']],
+        'bendahara' => ['bendahara', 'Bendahara Pengeluaran', ['Retno Wulansari', 'Agung Wicaksono', 'Dian Puspita', 'Hendro Cahyono', 'Umi Kalsum']],
         'auditor' => ['auditor', 'Auditor', ['Sutrisno Hadi Wibowo', 'Kartini Simanjuntak', 'Yoga Pranata', 'Hesti Purwaningsih', 'Made Suartana']],
     ];
 
@@ -42,11 +44,14 @@ class RoleAccountsSeeder extends Seeder
             $role = Role::firstOrCreate(['code' => $code], ['name' => $label, 'is_active' => true]);
 
             foreach ($names as $index => $name) {
-                $user = User::firstOrCreate(
-                    ['email' => $prefix.($index + 1).'@sim-bu.local'],
-                    ['name' => $name, 'password' => 'password']
-                );
-                $user->update(['name' => $name]);
+                $email = Str::slug($name, '.').'@sim-bu.local';
+                $oldEmail = $prefix.($index + 1).'@sim-bu.local';
+
+                // Akun dari versi awal (kabag1@..., pegawai1@...) diganti emailnya, bukan dibuat ganda.
+                $user = User::firstWhere('email', $email)
+                    ?? User::firstWhere('email', $oldEmail)
+                    ?? new User(['password' => 'password']);
+                $user->fill(['name' => $name, 'email' => $email])->save();
 
                 if (! $user->roles()->whereKey($role->id)->exists()) {
                     $user->roles()->attach($role->id, ['valid_from' => now()]);

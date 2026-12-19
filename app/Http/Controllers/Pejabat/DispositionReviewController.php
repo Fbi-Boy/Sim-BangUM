@@ -12,15 +12,22 @@ use Illuminate\Support\Facades\DB;
 
 class DispositionReviewController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $dispositions = LetterDisposition::with(['incomingLetter', 'toUser', 'fromUser'])
-            ->submitted()
-            ->where('from_user_id', Auth::id())
-            ->latest('submitted_at')->latest('id')
-            ->paginateSimbu();
+        $waiting = fn () => LetterDisposition::submitted()->where('from_user_id', Auth::id());
 
-        return view('pejabat.reviews.index', compact('dispositions'));
+        return view('pejabat.reviews.index', [
+            'dispositions' => $waiting()->with(['incomingLetter', 'toUser', 'fromUser'])
+                ->when($request->query('status') === 'today', fn ($q) => $q->where('submitted_at', '>=', today()))
+                ->when($request->query('status') === 'late', fn ($q) => $q->where('submitted_at', '<', now()->subDays(3)))
+                ->searchSimbu(['instruction', 'incomingLetter.subject', 'toUser.name'])
+                ->latest('submitted_at')->latest('id')->paginateSimbu(),
+            'counts' => collect([
+                'today' => $waiting()->where('submitted_at', '>=', today())->count(),
+                'late' => $waiting()->where('submitted_at', '<', now()->subDays(3))->count(),
+            ]),
+            'total' => $waiting()->count(),
+        ]);
     }
 
     public function show(LetterDisposition $disposition)

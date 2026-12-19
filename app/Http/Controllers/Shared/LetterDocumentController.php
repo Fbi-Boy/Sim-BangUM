@@ -7,6 +7,7 @@ use App\Models\Document;
 use App\Models\IncomingLetter;
 use App\Models\LetterDisposition;
 use App\Models\LetterDispositionUpdate;
+use App\Models\OutgoingLetter;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
@@ -40,6 +41,14 @@ class LetterDocumentController extends Controller
         abort_unless($document->documentable_type === LetterDispositionUpdate::class
             && $disposition->updates()->whereKey($document->documentable_id)->exists(), 404);
         abort_unless($disposition->isVisibleTo(Auth::user()), 403, 'Anda tidak terlibat dalam disposisi ini.');
+
+        return Storage::disk($document->disk)->download($document->path, $document->original_filename);
+    }
+
+    /** Unduh lampiran surat keluar. Role dibatasi di rute. */
+    public function downloadOutgoing(OutgoingLetter $outgoingLetter, Document $document)
+    {
+        $document = $outgoingLetter->documents()->findOrFail($document->id);
 
         return Storage::disk($document->disk)->download($document->path, $document->original_filename);
     }

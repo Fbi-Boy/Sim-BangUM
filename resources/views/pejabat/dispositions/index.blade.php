@@ -2,17 +2,20 @@
 @section('title', 'Surat Menunggu Disposisi')
 
 @section('content')
-<div class="page-head">
-    <div>
-        <h2>Surat Menunggu Disposisi</h2>
-        <p>Surat masuk yang sudah diteruskan admin persuratan dan perlu Anda disposisikan.</p>
-    </div>
-</div>
+<x-page-hero title="Surat Menunggu Disposisi" desc="Surat masuk yang sudah diteruskan admin persuratan dan perlu Anda disposisikan." icons="mail,send,users" />
 
 @if(session('success'))<div class="alert alert-success" style="margin-bottom:16px;">{{ session('success') }}</div>@endif
 @if(session('error'))<div class="alert alert-error" style="margin-bottom:16px;">{{ session('error') }}</div>@endif
 
+<x-stat-cards :cards="[
+    ['blue', 'Menunggu Disposisi', $counts->sum(), 'mail'],
+    ['green', 'Diteruskan Hari Ini', $todayCount, 'calendar'],
+    ['amber', 'Segera / Sangat Segera', $counts->get('urgent', 0) + $counts->get('very_urgent', 0), 'clock'],
+    ['red', 'Lebih dari 3 Hari', $lateCount, 'cross'],
+]" />
+
 <div class="table-card">
+    <x-table-head title="Daftar Surat Menunggu" :labels="\App\Models\IncomingLetter::URGENCY_LABELS" :counts="$counts" placeholder="Cari perihal, pengirim, nomor..." />
     <div class="table-wrap">
         <table class="data-table">
             <thead>
@@ -32,6 +35,7 @@
                         <div class="cell-main">
                             <span class="cell-title">{{ $l->subject }}</span>
                             <span class="cell-sub">{{ $l->external_letter_number ?? '-' }}</span>
+                            @include('admin.persuratan.incoming-letters._flags', ['letter' => $l])
                         </div>
                     </td>
                     <td>{{ $l->sender_name }}</td>
@@ -61,8 +65,6 @@
             </tbody>
         </table>
     </div>
-    @if($letters->hasPages())
-        <x-pagination :paginator="$letters" item-label="surat" />
-    @endif
+    <x-pagination :paginator="$letters" item-label="surat" />
 </div>
 @endsection

@@ -771,7 +771,7 @@
         <!-- PROFIL + NOTIFIKASI + TUTUP PANEL -->
         <div class="r-sec">
             <div class="profile-mini">
-                <div class="avatar-ph">{{ $initials }}</div>
+                <x-avatar :user="$u" class="avatar-ph">{{ $initials }}</x-avatar>
                 <div class="info">
                     <h4>{{ $u->name }}</h4>
                     <p>{{ $roleText }}</p>

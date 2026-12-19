@@ -64,7 +64,7 @@
     .sbtn:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
     .sbtn svg { width: var(--b-ico); height: var(--b-ico); flex-shrink: 0; }
     .sbtn-ico { display: inline-flex; align-items: center; justify-content: center; }
-    .sbtn-label { overflow: hidden; text-overflow: ellipsis; }
+    .sbtn-label { overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
 
     /* ---------- ukuran ---------- */
     .sbtn-xs { --b-h: 28px; --b-px: 10px; --b-fs: 11.5px; --b-r: 8px;  --b-ico: 13px; --b-gap: 5px; }

@@ -18,17 +18,23 @@ use Illuminate\Validation\Rule;
 class DispositionController extends Controller
 {
     /** Surat yang menunggu disposisi pertama dari Kepala Bagian. */
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
         abort_unless($user->hasAnyRole(['super_admin', 'kepala_bagian']), 403);
 
-        $letters = IncomingLetter::with(['directedTo', 'registeredBy'])
-            ->awaitingDispositionBy($user)
-            ->latest('forwarded_at')->latest('id')
-            ->paginateSimbu();
+        $waiting = fn () => IncomingLetter::awaitingDispositionBy($user);
+        $urgency = $request->query('status');
 
-        return view('pejabat.dispositions.index', compact('letters'));
+        return view('pejabat.dispositions.index', [
+            'letters' => $waiting()->with(['directedTo', 'registeredBy'])
+                ->when(is_string($urgency) && isset(IncomingLetter::URGENCY_LABELS[$urgency]), fn ($q) => $q->where('urgency', $urgency))
+                ->searchSimbu(['subject', 'sender_name', 'external_letter_number'])
+                ->latest('forwarded_at')->latest('id')->paginateSimbu(),
+            'counts' => $waiting()->selectRaw('urgency, count(*) as total')->groupBy('urgency')->pluck('total', 'urgency'),
+            'todayCount' => $waiting()->where('forwarded_at', '>=', today())->count(),
+            'lateCount' => $waiting()->where('forwarded_at', '<', now()->subDays(3))->count(),
+        ]);
     }
 
     /** Disposisi pertama: dari surat masuk. */
