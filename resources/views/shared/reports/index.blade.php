@@ -69,7 +69,7 @@
     $n   = fn($v) => number_format((int) $v, 0, ',', '.');
     $g   = fn($path) => (int) data_get($data, $path, 0);
     $pct = fn($a, $b) => $b > 0 ? (int) round($a / $b * 100) : 0;
-    $url = fn($name) => \Illuminate\Support\Facades\Route::has($name) ? route($name) : null;
+    $url = fn($name, $role) => auth()->user()->hasAnyRole(['super_admin', $role]) ? route($name) : null;
 
     $pendingTotal = $g('inventory.loans_pending') + $g('supply.requests_pending') + $g('vehicles.requests_pending')
                   + $g('facilities.bookings_pending') + $g('travel.pending');
@@ -79,7 +79,7 @@
         [
             'key' => 'letters', 'title' => 'Persuratan', 'sub' => 'Surat masuk & keluar', 'tint' => '#2563eb',
             'icon' => '<path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>',
-            'url' => $url('admin.persuratan.incoming-letters.index'), 'attn' => 0, 'bar' => null,
+            'url' => $url('admin.persuratan.incoming-letters.index', 'admin_persuratan'), 'attn' => 0, 'bar' => null,
             'rows' => [
                 ['Surat Masuk (total)',     $g('letters.incoming_total'), 'strong'],
                 ['Surat Masuk (bulan ini)', $g('letters.incoming_month'), null],
@@ -90,7 +90,7 @@
         [
             'key' => 'inventory', 'title' => 'Inventaris Aset', 'sub' => 'Aset & peminjaman', 'tint' => '#f97316',
             'icon' => '<path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>',
-            'url' => $url('admin.inventaris.assets.index'), 'attn' => $g('inventory.loans_pending'),
+            'url' => $url('admin.inventaris.assets.index', 'admin_inventaris'), 'attn' => $g('inventory.loans_pending'),
             'bar' => ['Ketersediaan aset', $g('inventory.assets_available'), $g('inventory.assets_total')],
             'rows' => [
                 ['Total Aset',            $g('inventory.assets_total'),     'strong'],
@@ -126,7 +126,7 @@
         [
             'key' => 'facilities', 'title' => 'Fasilitas', 'sub' => 'Booking ruangan', 'tint' => '#8b5cf6',
             'icon' => '<path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>',
-            'url' => $url('admin.fasilitas.rooms.index'), 'attn' => $g('facilities.bookings_pending'), 'bar' => null,
+            'url' => $url('admin.fasilitas.rooms.index', 'admin_fasilitas'), 'attn' => $g('facilities.bookings_pending'), 'bar' => null,
             'rows' => [
                 ['Booking pending',   $g('facilities.bookings_pending'),  'warn'],
                 ['Booking disetujui', $g('facilities.bookings_approved'), 'ok'],

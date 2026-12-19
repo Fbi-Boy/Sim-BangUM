@@ -211,4 +211,12 @@ class RoleDashboardTest extends TestCase
         // Yang belum disetujui pejabat belum menjadi urusan bendahara.
         $this->assertEqualsCanonicalizing(['U-1' => 'Belum LPJ', 'U-2' => 'Perlu Diproses'], array_column($dash['table']['rows'], 'status', 'no'));
     }
+
+    public function test_report_page_only_links_to_modules_the_role_may_open(): void
+    {
+        $assets = route('admin.inventaris.assets.index');
+
+        $this->actingAs($this->admin)->get(route('reports.index'))->assertOk()->assertSee('Buka Modul')->assertSee($assets);
+        $this->actingAs($this->userWithRole('kepala_bagian'))->get(route('reports.index'))->assertOk()->assertDontSee('Buka Modul');
+    }
 }

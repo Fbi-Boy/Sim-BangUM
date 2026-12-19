@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
@@ -40,6 +41,8 @@ class RoleAccountsSeeder extends Seeder
             return;
         }
 
+        // Password di-hash sekali saja, karena hash untuk 75 akun memakan waktu lama.
+        $password = Hash::make('password');
         foreach (self::ROLES as $code => [$prefix, $label, $names]) {
             $role = Role::firstOrCreate(['code' => $code], ['name' => $label, 'is_active' => true]);
 
@@ -50,7 +53,7 @@ class RoleAccountsSeeder extends Seeder
                 // Akun dari versi awal (kabag1@..., pegawai1@...) diganti emailnya, bukan dibuat ganda.
                 $user = User::firstWhere('email', $email)
                     ?? User::firstWhere('email', $oldEmail)
-                    ?? new User(['password' => 'password']);
+                    ?? new User(['password' => $password]);
                 $user->fill(['name' => $name, 'email' => $email])->save();
 
                 if (! $user->roles()->whereKey($role->id)->exists()) {
