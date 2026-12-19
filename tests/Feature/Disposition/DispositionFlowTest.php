@@ -329,6 +329,28 @@ class DispositionFlowTest extends TestCase
         }
     }
 
+    public function test_sender_can_view_disposition_detail_without_work_forms(): void
+    {
+        $this->forwardToKabag();
+        $top = $this->kabagDisposesTo($this->kasubbag);
+
+        $this->actingAs($this->kabag)->get(route('dispositions.show', $top))->assertOk()
+            ->assertSee('Kembali ke Pantau Disposisi')
+            ->assertDontSee('Simpan Progres')
+            ->assertDontSee('Teruskan Disposisi');
+
+        $this->forwardTo($top, $this->kasubbag, $this->pegawai);
+        $child = $top->children()->firstOrFail();
+        $this->actingAs($this->kabag)->get(route('dispositions.show', $child))->assertOk()->assertDontSee('Simpan Progres');
+        $this->actingAs($this->kabag)
+            ->post(route('dispositions.update', $child), ['status' => 'accepted', 'progress_note' => 'x'])
+            ->assertForbidden();
+
+        $this->actingAs($this->pegawai)->get(route('dispositions.show', $child))->assertOk()->assertSee('Simpan Progres');
+        $this->actingAs($this->pegawai)->get(route('dispositions.show', $top))->assertForbidden();
+        $this->actingAs($this->userWithRole('pegawai'))->get(route('dispositions.show', $child))->assertForbidden();
+    }
+
     public function test_pages_render(): void
     {
         $this->forwardToKabag();

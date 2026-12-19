@@ -2,7 +2,8 @@
 @section('title','Detail Disposisi')
 
 @section('content')
-<x-page-head title="Detail Disposisi" :desc="'Instruksi dari '.($disposition->fromUser->name ?? 'Atasan')" :back="route('dispositions.index')" back-label="Kembali ke Kotak Disposisi" :badge="['badge-'.$disposition->statusTone(), $disposition->statusLabel()]" />
+<x-page-head title="Detail Disposisi" :desc="'Instruksi dari '.($disposition->fromUser->name ?? 'Atasan').($isRecipient ? '' : ' kepada '.($disposition->toUser->name ?? '-'))"
+    :back="route(! $isRecipient && $canTrack ? 'disposition-tracking' : 'dispositions.index')" :back-label="! $isRecipient && $canTrack ? 'Kembali ke Pantau Disposisi' : 'Kembali ke Kotak Disposisi'" :badge="['badge-'.$disposition->statusTone(), $disposition->statusLabel()]" />
 @include('partials.flash')
 
 @php
@@ -45,7 +46,7 @@
                 </div>
                 @if($disposition->status === 'delegated')
                     <p class="iv-text" style="margin-top:14px;">
-                        Setelah semua hasil bawahan Anda setujui di menu Review Hasil, disposisi ini otomatis dikirim ke {{ $disposition->fromUser->name ?? 'atasan' }} untuk direview.
+                        Setelah semua hasil bawahan {{ $isRecipient ? 'Anda setujui di menu Review Hasil' : 'disetujui '.($disposition->toUser->name ?? 'penerima') }}, disposisi ini otomatis dikirim ke {{ $disposition->fromUser->name ?? 'atasan' }} untuk direview.
                     </p>
                 @endif
             </div>
@@ -61,7 +62,9 @@
             </div>
         @endif
 
-        @if($disposition->isWorkable())
+        @if(! $isRecipient && $disposition->isWorkable())
+            <div class="table-card iv-card"><h3>Langkah Berikutnya</h3><p class="iv-text" style="margin:0;">Menunggu {{ $disposition->toUser->name ?? 'penerima' }} mengerjakan dan mengirim hasil.</p></div>
+        @elseif($disposition->isWorkable())
             <div class="table-card iv-card">
                 <h3>Update Progres</h3>
                 <form method="POST" action="{{ route('dispositions.update', $disposition) }}" class="iv-form">
