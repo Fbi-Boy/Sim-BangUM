@@ -1,0 +1,154 @@
+WEBVTT
+
+00:00:02.650 --> 00:00:07.010
+Menu Permohonan, di kelompok Perjalanan Dinas.
+
+00:00:07.010 --> 00:00:12.670
+Memeriksa permohonan dan menghitung biayanya sebelum diteruskan ke Kepala Bagian.
+
+00:00:12.670 --> 00:00:18.680
+Kita membukanya sebagai Admin Travel, dengan role Admin Perjalanan Dinas.
+
+00:00:25.520 --> 00:00:31.030
+Menu Permohonan ada di menu samping, di kelompok Perjalanan Dinas.
+
+00:00:32.280 --> 00:00:39.650
+Kartu angka meringkas Total Permohonan, Perlu Diperiksa, Perlu LPJ, dan Selesai.
+
+00:00:39.650 --> 00:00:43.870
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:46.310 --> 00:00:49.230
+Tombol Filter menyaring tabel.
+
+00:00:49.230 --> 00:00:59.570
+Pilihannya Perlu Diperiksa, Perlu LPJ, Menunggu Kabag, Disetujui, LPJ Diperiksa, Selesai, dan lainnya.
+
+00:01:00.730 --> 00:01:02.940
+Coba kita pakai.
+
+00:01:02.940 --> 00:01:06.890
+Buka Filter, lalu pilih Perlu Diperiksa.
+
+00:01:08.910 --> 00:01:13.180
+Tabel sekarang hanya menampilkan data Perlu Diperiksa.
+
+00:01:13.180 --> 00:01:18.940
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:24.610 --> 00:01:26.530
+Kotak cari.
+
+00:01:26.530 --> 00:01:32.240
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:34.570 --> 00:01:38.740
+Misalnya ketik Jawa, lalu tekan Enter.
+
+00:01:43.560 --> 00:01:46.430
+Hasilnya langsung tersaring.
+
+00:01:53.880 --> 00:02:01.330
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:02:03.810 --> 00:02:12.070
+Tabel ini berisi kolom Perjalanan, Peserta, Jadwal, Biaya, Status, dan Aksi.
+
+00:02:12.070 --> 00:02:16.230
+Setiap baris adalah satu data dari database.
+
+00:02:17.270 --> 00:02:19.260
+Tautan Buka.
+
+00:02:19.260 --> 00:02:23.430
+Membuka rincian satu pengajuan perjalanan dinas.
+
+00:02:24.720 --> 00:02:30.260
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:31.630 --> 00:02:37.680
+Sekarang kita buka layar berikutnya, Rincian Surabaya, Jawa Timur.
+
+00:02:39.850 --> 00:02:42.720
+Formulir Simpan Perubahan.
+
+00:02:42.720 --> 00:02:52.150
+Isiannya: Jabatan, NIP, Tingkat biaya, Penginapan, dan Transport pulang pergi (Rp).
+
+00:02:52.150 --> 00:02:57.240
+Menyimpan hitungan biaya, lalu meneruskan pengajuan ke pejabat.
+
+00:02:57.240 --> 00:03:03.550
+Datanya ditulis ke tabel official travel requests dan official travel participants.
+
+00:03:05.610 --> 00:03:08.480
+Tombol Kembalikan ke Pemohon.
+
+00:03:08.480 --> 00:03:11.870
+Hanya muncul pada keadaan tertentu.
+
+00:03:11.870 --> 00:03:16.120
+Mengembalikan pengajuan ke pemohon untuk diperbaiki.
+
+00:03:16.120 --> 00:03:20.460
+Datanya ditulis ke tabel official travel requests.
+
+00:03:21.650 --> 00:03:30.170
+Tabel ini berisi kolom Peserta, Uang harian, Transport, Penginapan, dan Jumlah (Rp).
+
+00:03:30.170 --> 00:03:34.320
+Setiap baris adalah satu data dari database.
+
+00:03:38.460 --> 00:03:42.460
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:44.030 --> 00:03:49.700
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:49.700 --> 00:03:55.500
+Rute menu ini ditulis di folder routes admin, file perjalanan-dinas.
+
+00:03:55.500 --> 00:04:00.680
+Rute itu menjalankan TravelRequestController, fungsi index.
+
+00:04:03.190 --> 00:04:06.040
+Membaca kata pencarian.
+
+00:04:07.210 --> 00:04:13.400
+Mengambil permohonan beserta pemohon dan pesertanya, disaring menurut status.
+
+00:04:15.240 --> 00:04:22.560
+Kata pencarian dicocokkan dengan nomor, tujuan, nomor surat tugas, dan nama peserta.
+
+00:04:23.440 --> 00:04:27.840
+Mengurutkan dari yang terbaru dan membaginya per halaman.
+
+00:04:28.670 --> 00:04:33.720
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:33.720 --> 00:04:43.170
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Perjalanan Dinas.
+
+00:04:43.170 --> 00:04:47.450
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:48.490 --> 00:04:54.800
+Datanya disimpan di database MySQL, di tabel official travel requests.
+
+00:04:54.800 --> 00:04:57.730
+Pengajuan perjalanan dinas.
+
+00:04:57.730 --> 00:05:01.990
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:05:03.110 --> 00:05:12.420
+Tabel ini menunjuk ke users, users, dan users, dan ditunjuk oleh cash requests dan official travel participants.
+
+00:05:12.420 --> 00:05:17.290
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:21.960 --> 00:05:23.700
+Selesai.
+
+00:05:23.700 --> 00:05:28.600
+Penjelasan lengkap setiap tombol ada di halaman belajar Permohonan.

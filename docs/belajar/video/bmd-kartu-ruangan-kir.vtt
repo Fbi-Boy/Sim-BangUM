@@ -1,0 +1,85 @@
+WEBVTT
+
+00:00:00.290 --> 00:00:05.120
+Menu Kartu Ruangan (KIR), di kelompok BMD.
+
+00:00:05.120 --> 00:00:10.160
+Daftar barang di satu ruangan, untuk ditempel di ruangan itu.
+
+00:00:10.160 --> 00:00:14.170
+Kita membukanya dengan akun Pengurus BMD.
+
+00:00:19.310 --> 00:00:25.730
+Menu Kartu Ruangan (KIR) ada di menu samping, di kelompok BMD.
+
+00:00:29.650 --> 00:00:35.520
+Formulir Ruangan Pilih ruangan Aula Serbaguna (0 barang)Rua.
+
+00:00:35.520 --> 00:00:38.300
+Isiannya: Ruangan.
+
+00:00:38.300 --> 00:00:44.710
+Isiannya dikirim ke halaman yang sama, lalu dibaca controller untuk menyaring data.
+
+00:00:44.710 --> 00:00:48.170
+Membuka daftar barang di satu ruangan.
+
+00:00:50.030 --> 00:00:54.030
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:01:03.080 --> 00:01:08.770
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:01:08.770 --> 00:01:14.300
+Rute menu ini ditulis di folder routes admin, file barang-daerah.
+
+00:01:14.300 --> 00:01:19.340
+Rute itu menjalankan BmdReportController, fungsi roomCard.
+
+00:01:22.250 --> 00:01:25.090
+Mengambil ruangan yang dipilih.
+
+00:01:25.090 --> 00:01:28.640
+Kalau belum memilih, isinya kosong.
+
+00:01:29.680 --> 00:01:33.180
+Mengambil semua ruangan untuk pilihan.
+
+00:01:34.240 --> 00:01:38.230
+Menghitung jumlah barang aktif di setiap ruangan.
+
+00:01:38.980 --> 00:01:42.510
+Mengirim ruangan yang dipilih ke tampilan.
+
+00:01:46.640 --> 00:01:51.690
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:01:51.690 --> 00:02:00.760
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Pengurus BMD.
+
+00:02:00.760 --> 00:02:05.040
+Kalau gagal, controllernya tidak dijalankan.
+
+00:02:05.720 --> 00:02:11.620
+Datanya disimpan di database MySQL, di tabel bmd assets.
+
+00:02:11.620 --> 00:02:14.010
+Barang milik daerah.
+
+00:02:14.010 --> 00:02:17.610
+Satu unit barang adalah satu baris.
+
+00:02:17.610 --> 00:02:21.840
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:02:23.450 --> 00:02:32.230
+Tabel ini menunjuk ke rooms, organizational units, dan assets, dan ditunjuk oleh bmd transactions.
+
+00:02:32.230 --> 00:02:37.060
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:02:40.870 --> 00:02:42.610
+Selesai.
+
+00:02:42.610 --> 00:02:48.590
+Penjelasan lengkap setiap tombol ada di halaman belajar Kartu Ruangan (KIR).

@@ -1,0 +1,145 @@
+WEBVTT
+
+00:00:01.180 --> 00:00:06.430
+Menu Inbox Persetujuan, di kelompok Tugas & Persetujuan.
+
+00:00:06.430 --> 00:00:11.770
+Semua pengajuan yang menunggu keputusan pejabat, dalam satu daftar.
+
+00:00:11.770 --> 00:00:17.010
+Kita membukanya sebagai Siti Nurhaliza, dengan role Kasubbag.
+
+00:00:30.930 --> 00:00:37.300
+Menu Inbox Persetujuan ada di menu samping, di kelompok Tugas & Persetujuan.
+
+00:00:38.710 --> 00:00:45.630
+Kartu angka meringkas Menunggu Keputusan, Masuk Hari Ini, dan Lebih dari 3 Hari.
+
+00:00:45.630 --> 00:00:49.860
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:50.940 --> 00:00:53.860
+Tombol Filter menyaring tabel.
+
+00:00:53.860 --> 00:01:05.210
+Pilihannya Peminjaman Aset, Kendaraan Dinas, Booking Ruangan, Permintaan ATK, Biaya Kendaraan, Kegiatan, dan Perjalanan Dinas.
+
+00:01:06.680 --> 00:01:08.880
+Coba kita pakai.
+
+00:01:08.880 --> 00:01:12.960
+Buka Filter, lalu pilih Peminjaman Aset.
+
+00:01:14.340 --> 00:01:18.680
+Tabel sekarang hanya menampilkan data Peminjaman Aset.
+
+00:01:18.680 --> 00:01:24.450
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:28.410 --> 00:01:30.330
+Kotak cari.
+
+00:01:30.330 --> 00:01:36.040
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:37.030 --> 00:01:41.410
+Misalnya ketik Kendaraan, lalu tekan Enter.
+
+00:01:44.490 --> 00:01:47.370
+Hasilnya langsung tersaring.
+
+00:01:54.270 --> 00:02:01.720
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:02:02.830 --> 00:02:10.710
+Tabel ini berisi kolom Kategori, Ringkasan, Pemohon, Diajukan, dan Keputusan.
+
+00:02:10.710 --> 00:02:14.860
+Setiap baris adalah satu data dari database.
+
+00:02:16.490 --> 00:02:18.690
+Tombol Setujui.
+
+00:02:18.690 --> 00:02:22.090
+Hanya muncul pada keadaan tertentu.
+
+00:02:22.090 --> 00:02:25.290
+Tombol ini belum mengirim apa pun.
+
+00:02:25.290 --> 00:02:32.800
+JavaScript di file yang sama membaca data-url dan data-title, lalu membuka jendela konfirmasi.
+
+00:02:32.800 --> 00:02:35.490
+Layarnya ada di bawah.
+
+00:02:36.930 --> 00:02:38.710
+Tombol Tolak.
+
+00:02:38.710 --> 00:02:42.130
+Hanya muncul pada keadaan tertentu.
+
+00:02:42.130 --> 00:02:45.540
+Cara kerjanya sama dengan Setujui.
+
+00:02:45.540 --> 00:02:51.680
+Bedanya, data-decision bernilai reject, jadi alasannya wajib diisi.
+
+00:02:53.980 --> 00:02:59.520
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:03:00.930 --> 00:03:04.930
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:07.280 --> 00:03:12.970
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:12.970 --> 00:03:17.760
+Rute menu ini ditulis di folder routes, file pejabat.
+
+00:03:17.760 --> 00:03:23.070
+Rute itu menjalankan ApprovalInboxController, fungsi index.
+
+00:03:24.050 --> 00:03:30.350
+Menampilkan tampilan approvals inbox dan mengirim semua data di bawah ini ke sana.
+
+00:03:38.380 --> 00:03:45.810
+Mengambil peminjaman aset, kendaraan, booking ruangan, dan ATK yang berstatus submitted.
+
+00:03:47.340 --> 00:03:52.510
+Perjalanan dinas hanya diambil kalau orang ini boleh memutuskannya.
+
+00:03:52.510 --> 00:03:57.600
+Statusnya harus verified, yaitu sudah diperiksa admin.
+
+00:03:58.670 --> 00:04:02.900
+Biaya kendaraan juga harus sudah diperiksa admin.
+
+00:04:04.950 --> 00:04:09.990
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:09.990 --> 00:04:20.340
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin, Kepala Bagian, dan Kasubbag.
+
+00:04:20.340 --> 00:04:24.620
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:25.630 --> 00:04:31.260
+Datanya disimpan di database MySQL, di tabel approval logs.
+
+00:04:31.260 --> 00:04:35.410
+Riwayat keputusan pejabat di Inbox Persetujuan.
+
+00:04:35.410 --> 00:04:39.630
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:04:41.450 --> 00:04:44.430
+Tabel ini menunjuk ke users.
+
+00:04:44.430 --> 00:04:49.290
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:04:54.470 --> 00:04:56.210
+Selesai.
+
+00:04:56.210 --> 00:05:01.700
+Penjelasan lengkap setiap tombol ada di halaman belajar Inbox Persetujuan.

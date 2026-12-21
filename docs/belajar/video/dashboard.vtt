@@ -1,0 +1,94 @@
+WEBVTT
+
+00:00:00.260 --> 00:00:06.140
+Di video ini kita kenali dashboard, halaman pertama yang muncul setelah masuk.
+
+00:00:06.140 --> 00:00:10.770
+Kita pakai akun Budi Santoso, seorang pegawai.
+
+00:00:13.620 --> 00:00:16.950
+Bagian paling atas adalah banner.
+
+00:00:16.950 --> 00:00:21.060
+Sapaannya mengikuti waktu dan nama orang yang masuk.
+
+00:00:21.700 --> 00:00:29.810
+Di bawahnya ada ringkasan pengajuan Budi: tujuh menunggu, dua puluh disetujui, dan satu ditolak.
+
+00:00:30.380 --> 00:00:35.640
+Tombol Kerjakan Sekarang membuka pekerjaan yang paling perlu diselesaikan.
+
+00:00:36.250 --> 00:00:40.400
+Akses Cepat berisi menu yang sering dipakai pegawai.
+
+00:00:40.400 --> 00:00:43.470
+Kotak di atasnya bisa menyaring.
+
+00:00:43.470 --> 00:00:46.120
+Misalnya ketik booking.
+
+00:00:46.760 --> 00:00:49.250
+Tinggal Booking Ruangan.
+
+00:00:49.250 --> 00:00:52.130
+Sekarang kita kosongkan lagi.
+
+00:00:52.760 --> 00:01:02.230
+Kartu angka menghitung pekerjaan bulan ini: pengajuan, disposisi masuk, tugas kegiatan, dan perjalanan dinas.
+
+00:01:02.800 --> 00:01:08.820
+Grafik ini menunjukkan jumlah pengajuan setiap hari selama empat belas hari terakhir.
+
+00:01:09.410 --> 00:01:13.030
+Tabel di bawahnya berisi pengajuan terbaru.
+
+00:01:13.030 --> 00:01:16.550
+Tombol di atas tabel menyaring status.
+
+00:01:16.550 --> 00:01:18.550
+Tekan Menunggu.
+
+00:01:19.180 --> 00:01:24.110
+Sekarang hanya pengajuan yang masih menunggu keputusan yang tampil.
+
+00:01:24.690 --> 00:01:29.470
+Di kolom kanan ada kalender minggu ini dan jadwal hari ini.
+
+00:01:30.090 --> 00:01:32.380
+Sekarang kodenya.
+
+00:01:32.380 --> 00:01:35.430
+Buka halaman belajar Dashboard.
+
+00:01:36.070 --> 00:01:42.100
+Alamat garis miring dashboard dijalankan oleh fungsi index di DashboardController.
+
+00:01:42.100 --> 00:01:46.570
+Pertama, diambil semua role milik orang yang masuk.
+
+00:01:47.250 --> 00:01:51.110
+Lalu daftar role diperiksa dari yang tertinggi.
+
+00:01:51.110 --> 00:01:55.360
+Role pertama yang dimiliki menentukan isi dashboard.
+
+00:01:55.970 --> 00:02:02.820
+Datanya disusun oleh RoleDashboard, lalu ditampilkan oleh file tampilan dashboard main.
+
+00:02:03.400 --> 00:02:08.350
+Di RoleDashboard, setiap role punya penyusun data sendiri.
+
+00:02:08.350 --> 00:02:15.410
+Pegawai tidak disebut di daftar ini, jadi ia mendapat bagian default, yaitu employee.
+
+00:02:16.090 --> 00:02:21.540
+Banner, Akses Cepat, dan jadwal ditambahkan di bagian akhir.
+
+00:02:21.540 --> 00:02:25.870
+Karena itu setiap role melihat dashboard yang berbeda.
+
+00:02:27.310 --> 00:02:29.030
+Selesai.
+
+00:02:29.030 --> 00:02:36.350
+Coba masuk dengan akun lain, misalnya Admin Fasilitas, lalu bandingkan dashboard-nya.

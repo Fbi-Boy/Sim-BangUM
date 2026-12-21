@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:05.800
+Menu BBM & Biaya, di kelompok Tugas & Persetujuan.
+
+00:00:05.800 --> 00:00:10.170
+Tempat pengemudi mengirim struk BBM dan biaya lain.
+
+00:00:10.170 --> 00:00:15.680
+Kita membukanya sebagai Pak Joko Pengemudi, dengan role Pengemudi.
+
+00:00:22.870 --> 00:00:29.020
+Menu BBM & Biaya ada di menu samping, di kelompok Tugas & Persetujuan.
+
+00:00:30.550 --> 00:00:38.430
+Kartu angka meringkas Total Bukti, Menunggu Verifikasi, Belum Dibayar, dan Sudah Dibayar.
+
+00:00:38.430 --> 00:00:42.650
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:43.730 --> 00:00:46.650
+Tombol Filter menyaring tabel.
+
+00:00:46.650 --> 00:00:55.190
+Pilihannya Menunggu Verifikasi, Menunggu Persetujuan, Belum Dibayar, Sudah Dibayar, dan Ditolak.
+
+00:00:56.750 --> 00:00:58.970
+Coba kita pakai.
+
+00:00:58.970 --> 00:01:03.420
+Buka Filter, lalu pilih Menunggu Verifikasi.
+
+00:01:05.150 --> 00:01:09.910
+Tabel sekarang hanya menampilkan data Menunggu Verifikasi.
+
+00:01:09.910 --> 00:01:15.700
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:19.480 --> 00:01:21.400
+Kotak cari.
+
+00:01:21.400 --> 00:01:27.110
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:28.880 --> 00:01:33.310
+Misalnya ketik Kecamatan, lalu tekan Enter.
+
+00:01:37.530 --> 00:01:40.400
+Hasilnya langsung tersaring.
+
+00:01:44.890 --> 00:01:52.340
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:53.850 --> 00:01:59.040
+Tabel ini berisi kolom Tanggal, Biaya, dan Status.
+
+00:01:59.040 --> 00:02:03.190
+Setiap baris adalah satu data dari database.
+
+00:02:04.530 --> 00:02:06.970
+Formulir Kirim Bukti.
+
+00:02:06.970 --> 00:02:17.580
+Isiannya: Perjalanan, Jenis, Tanggal pada bukti, Jenis BBM, Jumlah (liter / kWh), dan lainnya.
+
+00:02:17.580 --> 00:02:21.280
+Mencatat biaya perjalanan beserta buktinya.
+
+00:02:21.280 --> 00:02:29.070
+Datanya ditulis ke tabel vehicle expenses, vehicles, vehicle assignments, dan lainnya.
+
+00:02:30.330 --> 00:02:35.870
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:37.460 --> 00:02:41.470
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:02:42.940 --> 00:02:48.620
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:02:48.620 --> 00:02:53.600
+Rute menu ini ditulis di folder routes, file pengemudi.
+
+00:02:53.600 --> 00:02:58.670
+Rute itu menjalankan ExpenseController, fungsi index.
+
+00:03:00.570 --> 00:03:07.450
+Membatasi data: hanya biaya yang dicatat pengemudi ini dan terkait dengan sebuah perjalanan.
+
+00:03:09.060 --> 00:03:13.200
+Membaca pilihan status dari alamat halaman.
+
+00:03:14.600 --> 00:03:21.080
+Mengambil biaya beserta mobil, perjalanan, penyetuju, dan struknya.
+
+00:03:23.620 --> 00:03:30.410
+Menerapkan kata pencarian, mengurutkan dari yang terbaru, dan membaginya per halaman.
+
+00:03:32.420 --> 00:03:37.470
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:03:37.470 --> 00:03:46.110
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Pengemudi dan Super Admin.
+
+00:03:46.110 --> 00:03:50.390
+Kalau gagal, controllernya tidak dijalankan.
+
+00:03:52.140 --> 00:03:58.200
+Datanya disimpan di database MySQL, di tabel vehicle expenses.
+
+00:03:58.200 --> 00:04:04.040
+Biaya kendaraan, misalnya BBM, tol, dan servis.
+
+00:04:04.040 --> 00:04:08.260
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:04:09.190 --> 00:04:14.990
+Tabel ini menunjuk ke users, users, users, dan lainnya.
+
+00:04:14.990 --> 00:04:19.820
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:04:21.690 --> 00:04:23.430
+Selesai.
+
+00:04:23.430 --> 00:04:28.810
+Penjelasan lengkap setiap tombol ada di halaman belajar BBM & Biaya.

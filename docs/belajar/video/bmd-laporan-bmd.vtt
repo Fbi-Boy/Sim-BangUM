@@ -1,0 +1,109 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:05.260
+Menu Laporan BMD, di kelompok BMD.
+
+00:00:05.260 --> 00:00:09.250
+Barang yang bertambah dan berkurang setiap semester.
+
+00:00:09.250 --> 00:00:13.260
+Kita membukanya dengan akun Pengurus BMD.
+
+00:00:20.770 --> 00:00:26.310
+Menu Laporan BMD ada di menu samping, di kelompok BMD.
+
+00:00:27.450 --> 00:00:35.200
+Kartu angka meringkas Unit Awal Semester, Bertambah, Berkurang, dan Unit Akhir Semester.
+
+00:00:35.200 --> 00:00:39.440
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:40.750 --> 00:00:45.390
+Tombol Filter membuka isian tambahan untuk menyaring tabel.
+
+00:00:46.230 --> 00:00:50.770
+Tautan Unduh Daftar BMD (CSV).
+
+00:00:50.770 --> 00:00:54.160
+Hanya muncul pada keadaan tertentu.
+
+00:00:54.160 --> 00:00:59.040
+Membuat file CSV daftar barang yang bisa dibuka di Excel.
+
+00:01:00.030 --> 00:01:01.850
+Tombol Cetak.
+
+00:01:01.850 --> 00:01:05.240
+Hanya muncul pada keadaan tertentu.
+
+00:01:05.240 --> 00:01:10.350
+Tombol ini hanya menjalankan, perintah cetak milik browser.
+
+00:01:10.350 --> 00:01:13.500
+Tidak ada data yang dikirim ke server.
+
+00:01:14.700 --> 00:01:21.600
+Tabel ini berisi kolom Golongan, Awal, Tambah, Kurang, dan Akhir.
+
+00:01:21.600 --> 00:01:25.750
+Setiap baris adalah satu data dari database.
+
+00:01:28.170 --> 00:01:32.180
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:01:34.050 --> 00:01:39.720
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:01:39.720 --> 00:01:45.250
+Rute menu ini ditulis di folder routes admin, file barang-daerah.
+
+00:01:45.250 --> 00:01:50.440
+Rute itu menjalankan BmdReportController, fungsi index.
+
+00:01:51.640 --> 00:01:57.200
+Membaca tahun dan menjaganya di antara 1901 dan tahun ini.
+
+00:01:59.060 --> 00:02:01.340
+Membaca semester.
+
+00:02:01.340 --> 00:02:04.750
+Bawaannya semester yang sedang berjalan.
+
+00:02:06.720 --> 00:02:10.640
+Menghitung tanggal awal dan akhir semester itu.
+
+00:02:11.510 --> 00:02:16.010
+Membaca semua transaksi barang sampai akhir semester.
+
+00:02:16.790 --> 00:02:21.840
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:02:21.840 --> 00:02:30.910
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Pengurus BMD.
+
+00:02:30.910 --> 00:02:35.190
+Kalau gagal, controllernya tidak dijalankan.
+
+00:02:36.950 --> 00:02:43.180
+Datanya disimpan di database MySQL, di tabel bmd transactions.
+
+00:02:43.180 --> 00:02:45.160
+Kartu barang.
+
+00:02:45.160 --> 00:02:50.070
+Setiap kejadian pada barang ditulis sebagai satu baris baru.
+
+00:02:50.070 --> 00:02:54.300
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:02:56.020 --> 00:03:00.250
+Tabel ini menunjuk ke users dan bmd assets.
+
+00:03:00.250 --> 00:03:05.120
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:03:07.820 --> 00:03:09.560
+Selesai.
+
+00:03:09.560 --> 00:03:14.880
+Penjelasan lengkap setiap tombol ada di halaman belajar Laporan BMD.

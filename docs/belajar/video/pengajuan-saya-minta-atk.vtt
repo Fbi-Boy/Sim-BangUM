@@ -1,0 +1,148 @@
+WEBVTT
+
+00:00:02.240 --> 00:00:06.530
+Menu Minta ATK, di kelompok Pengajuan Saya.
+
+00:00:06.530 --> 00:00:10.590
+Meminta alat tulis kantor dan melihat statusnya.
+
+00:00:10.590 --> 00:00:15.720
+Kita membukanya sebagai Budi Santoso, dengan role Pegawai.
+
+00:00:26.200 --> 00:00:31.700
+Menu Minta ATK ada di menu samping, di kelompok Pengajuan Saya.
+
+00:00:32.730 --> 00:00:40.620
+Kartu angka meringkas Total Permintaan, Menunggu Persetujuan, Disetujui, dan Sudah Diserahkan.
+
+00:00:40.620 --> 00:00:44.850
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:45.980 --> 00:00:48.890
+Tombol Filter menyaring tabel.
+
+00:00:48.890 --> 00:00:56.180
+Pilihannya Diajukan, Disetujui, Diserahkan, Ditolak, dan Dibatalkan.
+
+00:00:57.200 --> 00:00:59.420
+Coba kita pakai.
+
+00:00:59.420 --> 00:01:03.180
+Buka Filter, lalu pilih Diajukan.
+
+00:01:04.100 --> 00:01:08.180
+Tabel sekarang hanya menampilkan data Diajukan.
+
+00:01:08.180 --> 00:01:13.950
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:31.460 --> 00:01:33.380
+Kotak cari.
+
+00:01:33.380 --> 00:01:39.090
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:39.960 --> 00:01:47.500
+Misalnya ketik ATK-2026-0003, lalu tekan Enter.
+
+00:01:54.080 --> 00:01:56.950
+Hasilnya langsung tersaring.
+
+00:02:07.030 --> 00:02:14.480
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:02:15.140 --> 00:02:18.110
+Tautan Ajukan Permintaan.
+
+00:02:18.110 --> 00:02:21.600
+Membuka formulir permintaan ATK.
+
+00:02:22.560 --> 00:02:28.580
+Tabel ini berisi kolom No, Keperluan, Item, dan Status.
+
+00:02:28.580 --> 00:02:32.730
+Setiap baris adalah satu data dari database.
+
+00:02:33.650 --> 00:02:39.190
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:40.470 --> 00:02:46.770
+Sekarang tekan Ajukan Permintaan untuk membuka Formulir Permintaan Alat Tulis Kantor.
+
+00:02:53.970 --> 00:02:56.800
+Formulir Kirim Permintaan.
+
+00:02:56.800 --> 00:03:07.420
+Isiannya: Keperluan permintaan, Tanggal dibutuhkan, items[0][id], dan items[0][qty].
+
+00:03:07.420 --> 00:03:10.670
+Mengirim permintaan ATK ke pejabat.
+
+00:03:10.670 --> 00:03:17.310
+Datanya ditulis ke tabel stock requests, stock request items, dan documents.
+
+00:03:18.770 --> 00:03:25.340
+Tabel ini berisi kolom Nama barang, Jumlah, Stok saat ini, dan Aksi.
+
+00:03:25.340 --> 00:03:29.490
+Setiap baris adalah satu data dari database.
+
+00:03:39.720 --> 00:03:43.720
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:45.570 --> 00:03:51.250
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:51.250 --> 00:03:56.190
+Rute menu ini ditulis di folder routes, file pegawai.
+
+00:03:56.190 --> 00:04:01.310
+Rute itu menjalankan StockRequestController, fungsi index.
+
+00:04:02.890 --> 00:04:07.840
+Membatasi data: hanya permintaan milik orang yang sedang masuk.
+
+00:04:09.200 --> 00:04:13.330
+Membaca pilihan status dari alamat halaman.
+
+00:04:14.630 --> 00:04:18.690
+Mengambil permintaan beserta barang dan lampirannya.
+
+00:04:18.690 --> 00:04:22.080
+Status yang tidak dikenal diabaikan.
+
+00:04:23.320 --> 00:04:31.240
+Menerapkan kata pencarian ke nomor, keperluan, dan nama barang, lalu membaginya per halaman.
+
+00:04:32.470 --> 00:04:37.510
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:37.510 --> 00:04:43.730
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh.
+
+00:04:43.730 --> 00:04:51.820
+Ada 9 role yang boleh membuka menu ini, termasuk Bendahara, Pegawai, dan Admin Persuratan.
+
+00:04:51.820 --> 00:04:56.100
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:57.080 --> 00:05:02.760
+Datanya disimpan di database MySQL, di tabel stock requests.
+
+00:05:02.760 --> 00:05:06.630
+Permintaan barang habis pakai dari pegawai.
+
+00:05:06.630 --> 00:05:10.890
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:05:13.510 --> 00:05:21.180
+Tabel ini menunjuk ke users dan users, dan ditunjuk oleh stock request items dan stock transactions.
+
+00:05:21.180 --> 00:05:26.050
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:29.160 --> 00:05:30.900
+Selesai.
+
+00:05:30.900 --> 00:05:35.980
+Penjelasan lengkap setiap tombol ada di halaman belajar Minta ATK.

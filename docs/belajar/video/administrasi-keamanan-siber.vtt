@@ -1,0 +1,169 @@
+WEBVTT
+
+00:00:00.260 --> 00:00:04.710
+Menu Keamanan Siber, di kelompok Administrasi.
+
+00:00:04.710 --> 00:00:09.040
+Kejadian mencurigakan yang terdeteksi dan penanganannya.
+
+00:00:09.040 --> 00:00:14.550
+Kita membukanya sebagai Administrator, dengan role Super Admin.
+
+00:00:17.490 --> 00:00:23.300
+Menu Keamanan Siber ada di menu samping, di kelompok Administrasi.
+
+00:00:23.920 --> 00:00:31.320
+Kartu angka meringkas Total Kejadian, Perlu Diperiksa, Insiden Ditangani, dan Selesai.
+
+00:00:31.320 --> 00:00:35.560
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:36.380 --> 00:00:39.300
+Tombol Filter menyaring tabel.
+
+00:00:39.300 --> 00:00:46.350
+Pilihannya Perlu diperiksa, Insiden ditangani, Selesai, dan Bukan ancaman.
+
+00:00:47.000 --> 00:00:49.220
+Coba kita pakai.
+
+00:00:49.220 --> 00:00:53.160
+Buka Filter, lalu pilih Perlu diperiksa.
+
+00:00:53.790 --> 00:00:58.110
+Tabel sekarang hanya menampilkan data Perlu diperiksa.
+
+00:00:58.110 --> 00:01:03.880
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:06.900 --> 00:01:08.820
+Kotak cari.
+
+00:01:08.820 --> 00:01:14.530
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:15.290 --> 00:01:19.640
+Misalnya ketik Membuka, lalu tekan Enter.
+
+00:01:20.390 --> 00:01:23.260
+Hasilnya langsung tersaring.
+
+00:01:25.610 --> 00:01:33.060
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:33.740 --> 00:01:42.510
+Tabel ini berisi kolom Kejadian, Risiko, Asal, Terakhir Terjadi, Status, dan Aksi.
+
+00:01:42.510 --> 00:01:46.670
+Setiap baris adalah satu data dari database.
+
+00:01:47.320 --> 00:01:49.490
+Tautan Tangani.
+
+00:01:49.490 --> 00:01:53.120
+Membuka rincian satu kejadian keamanan.
+
+00:01:53.760 --> 00:01:59.300
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:01:59.910 --> 00:02:02.190
+Formulir Blokir.
+
+00:02:02.190 --> 00:02:07.510
+Isiannya: Alamat IP, Alasan, dan Lama.
+
+00:02:07.510 --> 00:02:10.520
+Memblokir satu alamat IP.
+
+00:02:10.520 --> 00:02:14.400
+Datanya ditulis ke tabel blocked ips.
+
+00:02:15.110 --> 00:02:17.050
+Tombol Buka.
+
+00:02:17.050 --> 00:02:20.400
+Membuka blokir satu alamat IP.
+
+00:02:20.400 --> 00:02:24.320
+Datanya ditulis ke tabel blocked ips.
+
+00:02:24.320 --> 00:02:27.950
+Membuka rincian satu kejadian keamanan.
+
+00:02:28.720 --> 00:02:33.930
+Sekarang tekan Tangani untuk membuka Rincian Membuka halaman tanpa hak.
+
+00:02:34.620 --> 00:02:36.900
+Formulir Simpan.
+
+00:02:36.900 --> 00:02:44.620
+Isiannya: Hasil pemeriksaan, Tindakan, dan Dampak (wajib untuk insiden).
+
+00:02:44.620 --> 00:02:48.400
+Mengubah status penanganan kejadian keamanan.
+
+00:02:48.400 --> 00:02:52.360
+Datanya ditulis ke tabel security threats.
+
+00:02:53.170 --> 00:02:58.740
+Tabel ini berisi kolom Waktu, Pengguna, dan Aktivitas.
+
+00:02:58.740 --> 00:03:02.890
+Setiap baris adalah satu data dari database.
+
+00:03:07.250 --> 00:03:11.250
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:11.940 --> 00:03:17.630
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:17.630 --> 00:03:22.750
+Rute menu ini ditulis di folder routes, file super-admin.
+
+00:03:22.750 --> 00:03:27.760
+Rute itu menjalankan SecurityController, fungsi index.
+
+00:03:28.700 --> 00:03:33.500
+Mengambil kejadian dari security threats beserta penggunanya.
+
+00:03:34.280 --> 00:03:38.900
+Menyaring menurut status, tingkat, dan jenis.
+
+00:03:38.900 --> 00:03:42.270
+Pilihan yang tidak dikenal diabaikan.
+
+00:03:43.080 --> 00:03:48.060
+Menerapkan kata pencarian dan mengurutkan dari yang terakhir terjadi.
+
+00:03:48.960 --> 00:03:52.950
+Menghitung jumlah kejadian untuk setiap status.
+
+00:03:53.780 --> 00:03:58.830
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:03:58.830 --> 00:04:06.700
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin.
+
+00:04:06.700 --> 00:04:10.980
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:11.770 --> 00:04:17.630
+Datanya disimpan di database MySQL, di tabel security threats.
+
+00:04:17.630 --> 00:04:21.500
+Kejadian mencurigakan yang dikenali aplikasi.
+
+00:04:21.500 --> 00:04:25.720
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:04:26.500 --> 00:04:30.190
+Tabel ini menunjuk ke users dan users.
+
+00:04:30.190 --> 00:04:35.040
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:04:37.050 --> 00:04:38.790
+Selesai.
+
+00:04:38.790 --> 00:04:43.940
+Penjelasan lengkap setiap tombol ada di halaman belajar Keamanan Siber.

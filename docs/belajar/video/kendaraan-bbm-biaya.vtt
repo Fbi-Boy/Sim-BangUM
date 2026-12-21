@@ -1,0 +1,184 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:04.600
+Menu BBM & Biaya, di kelompok Kendaraan.
+
+00:00:04.600 --> 00:00:08.400
+Memeriksa struk BBM dan biaya kendaraan.
+
+00:00:08.400 --> 00:00:12.410
+Kita membukanya dengan akun Admin Kendaraan.
+
+00:00:16.170 --> 00:00:21.540
+Menu BBM & Biaya ada di menu samping, di kelompok Kendaraan.
+
+00:00:22.340 --> 00:00:30.420
+Kartu angka meringkas Total Catatan, Menunggu Verifikasi, Belum Dibayar, dan Sudah Dibayar.
+
+00:00:30.420 --> 00:00:34.640
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:35.360 --> 00:00:38.280
+Tombol Filter menyaring tabel.
+
+00:00:38.280 --> 00:00:46.820
+Pilihannya Menunggu Verifikasi, Menunggu Persetujuan, Belum Dibayar, Sudah Dibayar, dan Ditolak.
+
+00:00:47.620 --> 00:00:49.840
+Coba kita pakai.
+
+00:00:49.840 --> 00:00:54.290
+Buka Filter, lalu pilih Menunggu Verifikasi.
+
+00:00:55.080 --> 00:00:59.840
+Tabel sekarang hanya menampilkan data Menunggu Verifikasi.
+
+00:00:59.840 --> 00:01:05.630
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:10.600 --> 00:01:12.520
+Kotak cari.
+
+00:01:12.520 --> 00:01:18.230
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:18.940 --> 00:01:25.200
+Misalnya ketik BBM-7792, lalu tekan Enter.
+
+00:01:26.450 --> 00:01:29.330
+Hasilnya langsung tersaring.
+
+00:01:34.610 --> 00:01:42.060
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:42.660 --> 00:01:49.900
+Tabel ini berisi kolom Tanggal, Kendaraan, Biaya, Bukti, dan Status.
+
+00:01:49.900 --> 00:01:54.040
+Setiap baris adalah satu data dari database.
+
+00:01:54.940 --> 00:01:57.350
+Tombol Verifikasi.
+
+00:01:57.350 --> 00:02:00.750
+Hanya muncul pada keadaan tertentu.
+
+00:02:00.750 --> 00:02:05.190
+Memverifikasi atau menolak bukti biaya kendaraan.
+
+00:02:05.190 --> 00:02:10.160
+Datanya ditulis ke tabel vehicle expenses dan vehicles.
+
+00:02:10.950 --> 00:02:12.740
+Tombol Tolak.
+
+00:02:12.740 --> 00:02:16.140
+Hanya muncul pada keadaan tertentu.
+
+00:02:16.140 --> 00:02:20.580
+Memverifikasi atau menolak bukti biaya kendaraan.
+
+00:02:20.580 --> 00:02:25.560
+Datanya ditulis ke tabel vehicle expenses dan vehicles.
+
+00:02:26.410 --> 00:02:31.950
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:32.910 --> 00:02:40.280
+Sekarang kita buka layar berikutnya, Rincian B 1234 XYZ.
+
+00:02:41.700 --> 00:02:44.630
+Tautan Kartu Pemeliharaan.
+
+00:02:44.630 --> 00:02:48.810
+Membuka kartu kendaraan satu tahun untuk dicetak.
+
+00:02:49.850 --> 00:02:52.250
+Tautan Ubah Data.
+
+00:02:52.250 --> 00:02:55.590
+Membuka formulir ubah kendaraan.
+
+00:02:56.660 --> 00:02:59.510
+Formulir Simpan Catatan.
+
+00:02:59.510 --> 00:03:11.090
+Isiannya: Jenis, Tanggal pada bukti, Jenis BBM, Jumlah (liter / kWh), Total biaya (Rp), dan lainnya.
+
+00:03:11.090 --> 00:03:15.990
+Admin mencatat biaya kendaraan dari halaman rincian kendaraan.
+
+00:03:15.990 --> 00:03:24.120
+Datanya ditulis ke tabel vehicles, vehicle expenses, vehicle assignments, dan documents.
+
+00:03:25.770 --> 00:03:32.910
+Tabel ini berisi kolom Jadwal, Tujuan, Pengemudi, Jarak, dan Status.
+
+00:03:32.910 --> 00:03:37.060
+Setiap baris adalah satu data dari database.
+
+00:03:39.230 --> 00:03:41.440
+Formulir Unggah.
+
+00:03:41.440 --> 00:03:44.780
+Isiannya: Jenis dokumen.
+
+00:03:44.780 --> 00:03:49.350
+Menyimpan dokumen kendaraan, misalnya STNK.
+
+00:03:49.350 --> 00:03:53.760
+Datanya ditulis ke tabel vehicles dan documents.
+
+00:04:09.340 --> 00:04:13.340
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:04:14.420 --> 00:04:20.100
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:04:20.100 --> 00:04:25.470
+Rute menu ini ditulis di folder routes admin, file kendaraan.
+
+00:04:25.470 --> 00:04:30.940
+Rute itu menjalankan VehicleExpenseController, fungsi index.
+
+00:04:32.240 --> 00:04:36.370
+Membaca pilihan status dan kata pencarian.
+
+00:04:37.380 --> 00:04:41.320
+Menghitung jumlah biaya untuk setiap status.
+
+00:04:45.540 --> 00:04:52.940
+Mengambil biaya beserta mobil, pencatat, penyetuju, struk, dan perjalanannya.
+
+00:04:54.800 --> 00:05:00.600
+Kalau status yang dipilih dikenal, hanya biaya berstatus itu yang diambil.
+
+00:05:02.550 --> 00:05:07.590
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:05:07.590 --> 00:05:16.620
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Kendaraan.
+
+00:05:16.620 --> 00:05:20.900
+Kalau gagal, controllernya tidak dijalankan.
+
+00:05:22.080 --> 00:05:28.130
+Datanya disimpan di database MySQL, di tabel vehicle expenses.
+
+00:05:28.130 --> 00:05:33.980
+Biaya kendaraan, misalnya BBM, tol, dan servis.
+
+00:05:33.980 --> 00:05:38.190
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:05:40.420 --> 00:05:46.220
+Tabel ini menunjuk ke users, users, users, dan lainnya.
+
+00:05:46.220 --> 00:05:51.050
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:54.260 --> 00:05:56.000
+Selesai.
+
+00:05:56.000 --> 00:06:01.380
+Penjelasan lengkap setiap tombol ada di halaman belajar BBM & Biaya.

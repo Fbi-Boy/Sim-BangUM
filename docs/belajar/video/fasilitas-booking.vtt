@@ -1,0 +1,187 @@
+WEBVTT
+
+00:00:00.440 --> 00:00:04.180
+Menu Booking, di kelompok Fasilitas.
+
+00:00:04.180 --> 00:00:09.070
+Menyiapkan ruangan yang disetujui dan memeriksanya setelah dipakai.
+
+00:00:09.070 --> 00:00:13.290
+Kita membukanya dengan akun Admin Fasilitas.
+
+00:00:17.210 --> 00:00:22.190
+Menu Booking ada di menu samping, di kelompok Fasilitas.
+
+00:00:22.830 --> 00:00:30.250
+Kartu angka meringkas Total Booking, Perlu Disiapkan, Siap Dipakai, dan Perlu Diperiksa.
+
+00:00:30.250 --> 00:00:34.480
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:35.140 --> 00:00:38.060
+Tombol Filter menyaring tabel.
+
+00:00:38.060 --> 00:00:48.630
+Pilihannya Perlu Diperiksa, Menunggu Persetujuan, Perlu Disiapkan, Siap Dipakai, Selesai, Ditolak, dan Dibatalkan.
+
+00:00:49.340 --> 00:00:51.550
+Coba kita pakai.
+
+00:00:51.550 --> 00:00:55.500
+Buka Filter, lalu pilih Perlu Diperiksa.
+
+00:00:56.140 --> 00:01:00.410
+Tabel sekarang hanya menampilkan data Perlu Diperiksa.
+
+00:01:00.410 --> 00:01:06.170
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:09.090 --> 00:01:11.010
+Kotak cari.
+
+00:01:11.010 --> 00:01:16.720
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:17.360 --> 00:01:21.420
+Misalnya ketik Ruang, lalu tekan Enter.
+
+00:01:22.090 --> 00:01:24.960
+Hasilnya langsung tersaring.
+
+00:01:27.630 --> 00:01:35.080
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:35.710 --> 00:01:42.970
+Tabel ini berisi kolom Ruangan, Keperluan, Jadwal, Status, dan Aksi.
+
+00:01:42.970 --> 00:01:47.130
+Setiap baris adalah satu data dari database.
+
+00:01:47.830 --> 00:01:50.080
+Tombol Tandai Siap.
+
+00:01:50.080 --> 00:01:53.480
+Hanya muncul pada keadaan tertentu.
+
+00:01:53.480 --> 00:01:56.810
+Menandai ruangan sudah siap dipakai.
+
+00:01:56.810 --> 00:02:01.010
+Datanya ditulis ke tabel room bookings dan rooms.
+
+00:02:01.690 --> 00:02:03.680
+Tautan Buka.
+
+00:02:03.680 --> 00:02:06.590
+Membuka rincian satu booking.
+
+00:02:07.290 --> 00:02:12.830
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:13.500 --> 00:02:20.290
+Sekarang tekan Buka untuk membuka Rincian RB-2026-0005.
+
+00:02:20.890 --> 00:02:23.790
+Tombol Tandai Siap Dipakai.
+
+00:02:23.790 --> 00:02:27.190
+Hanya muncul pada keadaan tertentu.
+
+00:02:27.190 --> 00:02:30.520
+Menandai ruangan sudah siap dipakai.
+
+00:02:30.520 --> 00:02:34.720
+Datanya ditulis ke tabel room bookings dan rooms.
+
+00:02:35.680 --> 00:02:38.160
+Formulir Pindahkan.
+
+00:02:38.160 --> 00:02:41.850
+Isiannya: Pindah ke dan Alasan.
+
+00:02:41.850 --> 00:02:45.040
+Memindahkan booking ke ruangan lain.
+
+00:02:45.040 --> 00:02:49.240
+Datanya ditulis ke tabel room bookings dan rooms.
+
+00:02:50.160 --> 00:02:52.370
+Tombol Batalkan.
+
+00:02:52.370 --> 00:02:55.920
+Membatalkan booking yang sudah disetujui.
+
+00:02:55.920 --> 00:03:00.490
+Datanya ditulis ke tabel room bookings dan approval logs.
+
+00:03:00.490 --> 00:03:03.380
+Membuka rincian satu booking.
+
+00:03:08.660 --> 00:03:15.970
+Sekarang kita buka layar berikutnya, Rincian RB-2026-0004.
+
+00:03:16.630 --> 00:03:19.100
+Formulir Selesaikan.
+
+00:03:19.100 --> 00:03:23.170
+Isiannya: Kondisi ruangan dan Catatan.
+
+00:03:23.170 --> 00:03:27.760
+Menutup booking setelah ruangan selesai dipakai dan diperiksa.
+
+00:03:27.760 --> 00:03:31.980
+Datanya ditulis ke tabel room bookings dan rooms.
+
+00:03:35.630 --> 00:03:39.630
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:40.260 --> 00:03:45.970
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:45.970 --> 00:03:51.550
+Rute menu ini ditulis di folder routes admin, file fasilitas.
+
+00:03:51.550 --> 00:03:56.550
+Rute itu menjalankan RoomBookingController, fungsi index.
+
+00:03:57.270 --> 00:04:00.110
+Membaca kata pencarian.
+
+00:04:00.830 --> 00:04:07.150
+Mengambil semua booking beserta ruangan dan pemohonnya, disaring menurut status.
+
+00:04:07.860 --> 00:04:14.650
+Kata pencarian dicocokkan dengan nomor, keperluan, ruangan, dan pemohon.
+
+00:04:15.300 --> 00:04:19.700
+Mengurutkan dari yang terbaru dan membaginya per halaman.
+
+00:04:20.650 --> 00:04:25.700
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:25.700 --> 00:04:34.980
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Fasilitas.
+
+00:04:34.980 --> 00:04:39.250
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:39.910 --> 00:04:45.520
+Datanya disimpan di database MySQL, di tabel room bookings.
+
+00:04:45.520 --> 00:04:50.490
+Setiap pemesanan ruangan, dari diajukan sampai selesai.
+
+00:04:50.490 --> 00:04:54.700
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:04:55.350 --> 00:05:03.280
+Tabel ini menunjuk ke users, users, users, dan lainnya, dan ditunjuk oleh events.
+
+00:05:03.280 --> 00:05:08.130
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:09.770 --> 00:05:11.510
+Selesai.
+
+00:05:11.510 --> 00:05:16.250
+Penjelasan lengkap setiap tombol ada di halaman belajar Booking.

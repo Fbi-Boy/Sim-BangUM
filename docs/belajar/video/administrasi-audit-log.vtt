@@ -1,0 +1,106 @@
+WEBVTT
+
+00:00:00.280 --> 00:00:04.400
+Menu Audit Log, di kelompok Administrasi.
+
+00:00:04.400 --> 00:00:08.090
+Catatan siapa melakukan apa dan kapan.
+
+00:00:08.090 --> 00:00:13.590
+Kita membukanya sebagai Administrator, dengan role Super Admin.
+
+00:00:16.370 --> 00:00:21.850
+Menu Audit Log ada di menu samping, di kelompok Administrasi.
+
+00:00:22.490 --> 00:00:31.580
+Kartu angka meringkas Total Aktivitas, Aktivitas Hari Ini, Pengguna Aktif Hari Ini, dan Login Gagal Hari Ini.
+
+00:00:31.580 --> 00:00:35.810
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:36.610 --> 00:00:41.250
+Tombol Filter membuka isian tambahan untuk menyaring tabel.
+
+00:00:41.850 --> 00:00:43.770
+Kotak cari.
+
+00:00:43.770 --> 00:00:49.480
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:00:50.330 --> 00:00:54.630
+Misalnya ketik Rincian, lalu tekan Enter.
+
+00:00:55.310 --> 00:00:58.180
+Hasilnya langsung tersaring.
+
+00:01:01.320 --> 00:01:05.140
+Cetak mencetak semua baris sesuai filter.
+
+00:01:05.780 --> 00:01:08.570
+Tautan Unduh CSV.
+
+00:01:08.570 --> 00:01:11.960
+Mengunduh Audit Log sesuai saringan.
+
+00:01:12.660 --> 00:01:20.390
+Tabel ini berisi kolom Waktu, Pengguna, Aktivitas, Bagian, dan Alamat IP.
+
+00:01:20.390 --> 00:01:24.540
+Setiap baris adalah satu data dari database.
+
+00:01:25.210 --> 00:01:30.750
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:01:31.800 --> 00:01:35.800
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:01:36.460 --> 00:01:42.150
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:01:42.150 --> 00:01:47.290
+Rute menu ini ditulis di folder routes, file super-admin.
+
+00:01:47.290 --> 00:01:52.420
+Rute itu menjalankan ActivityLogController, fungsi index.
+
+00:01:53.110 --> 00:02:00.840
+Mengambil isi activity logs beserta pelakunya, disaring sesuai pilihan, yang terbaru di atas.
+
+00:02:01.470 --> 00:02:05.750
+Menghitung jumlah seluruh catatan dan catatan hari ini.
+
+00:02:06.580 --> 00:02:10.810
+Menghitung berapa orang berbeda yang beraktivitas hari ini.
+
+00:02:11.440 --> 00:02:15.160
+Menghitung login gagal dan terkunci hari ini.
+
+00:02:15.850 --> 00:02:20.900
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:02:20.900 --> 00:02:28.770
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin.
+
+00:02:28.770 --> 00:02:33.050
+Kalau gagal, controllernya tidak dijalankan.
+
+00:02:33.720 --> 00:02:39.630
+Datanya disimpan di database MySQL, di tabel activity logs.
+
+00:02:39.630 --> 00:02:44.630
+Log siapa melakukan apa, kapan, dan dari mana.
+
+00:02:44.630 --> 00:02:48.850
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:02:49.740 --> 00:02:52.710
+Tabel ini menunjuk ke users.
+
+00:02:52.710 --> 00:02:57.570
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:02:59.380 --> 00:03:01.120
+Selesai.
+
+00:03:01.120 --> 00:03:05.870
+Penjelasan lengkap setiap tombol ada di halaman belajar Audit Log.

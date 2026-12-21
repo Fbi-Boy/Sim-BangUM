@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.580 --> 00:00:04.760
+Menu Surat Siap Diarsipkan, di kelompok Arsip.
+
+00:00:04.760 --> 00:00:09.460
+Surat yang sudah selesai tetapi belum didaftarkan sebagai arsip.
+
+00:00:09.460 --> 00:00:13.180
+Kita membukanya dengan akun Petugas Arsip.
+
+00:00:18.220 --> 00:00:23.640
+Menu Surat Siap Diarsipkan ada di menu samping, di kelompok Arsip.
+
+00:00:24.430 --> 00:00:30.110
+Kartu angka meringkas Total Surat, Surat Masuk, dan Surat Keluar.
+
+00:00:30.110 --> 00:00:34.350
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:36.190 --> 00:00:39.120
+Tombol Filter menyaring tabel.
+
+00:00:39.120 --> 00:00:42.730
+Pilihannya Surat Masuk dan Surat Keluar.
+
+00:00:43.700 --> 00:00:45.910
+Coba kita pakai.
+
+00:00:45.910 --> 00:00:49.600
+Buka Filter, lalu pilih Surat Masuk.
+
+00:00:50.440 --> 00:00:54.380
+Tabel sekarang hanya menampilkan data Surat Masuk.
+
+00:00:54.380 --> 00:01:00.160
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:04.240 --> 00:01:06.160
+Kotak cari.
+
+00:01:06.160 --> 00:01:11.870
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:12.760 --> 00:01:17.060
+Misalnya ketik Laporan, lalu tekan Enter.
+
+00:01:18.320 --> 00:01:21.190
+Hasilnya langsung tersaring.
+
+00:01:25.670 --> 00:01:33.120
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:33.950 --> 00:01:39.700
+Tabel ini berisi kolom Agenda, Surat, Jenis, dan Sejak.
+
+00:01:39.700 --> 00:01:43.850
+Setiap baris adalah satu data dari database.
+
+00:01:44.950 --> 00:01:47.330
+Tautan Daftarkan.
+
+00:01:47.330 --> 00:01:50.340
+Membuka formulir arsip baru.
+
+00:01:51.280 --> 00:01:56.820
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:01:58.250 --> 00:02:03.500
+Sekarang kita buka layar berikutnya, Formulir Daftarkan Arsip.
+
+00:02:04.190 --> 00:02:06.480
+Formulir Simpan.
+
+00:02:06.480 --> 00:02:14.910
+Isiannya: Klasifikasi, Judul arsip, Tanggal dokumen, Lokasi fisik, dan Keterangan.
+
+00:02:14.910 --> 00:02:17.410
+Menyimpan arsip baru.
+
+00:02:17.410 --> 00:02:22.200
+Datanya ditulis ke tabel archive records dan documents.
+
+00:02:25.570 --> 00:02:29.570
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:02:31.570 --> 00:02:37.260
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:02:37.260 --> 00:02:42.360
+Rute menu ini ditulis di folder routes admin, file arsip.
+
+00:02:42.360 --> 00:02:47.200
+Rute itu menjalankan ArchiveRecordController, fungsi ready.
+
+00:02:47.990 --> 00:02:52.610
+Menghitung surat masuk dan surat keluar yang siap diarsipkan.
+
+00:02:53.230 --> 00:02:56.630
+Menyiapkan pencarian surat masuk yang siap.
+
+00:02:56.630 --> 00:03:01.970
+Kolomnya diberi nama yang sama dengan surat keluar supaya bisa digabung.
+
+00:03:02.650 --> 00:03:06.080
+Menyiapkan pencarian surat keluar yang siap.
+
+00:03:07.770 --> 00:03:11.540
+Menggabungkan keduanya menjadi satu daftar.
+
+00:03:15.310 --> 00:03:20.350
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:03:20.350 --> 00:03:29.140
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Petugas Arsip.
+
+00:03:29.140 --> 00:03:33.420
+Kalau gagal, controllernya tidak dijalankan.
+
+00:03:34.640 --> 00:03:40.430
+Datanya disimpan di database MySQL, di tabel incoming letters.
+
+00:03:40.430 --> 00:03:43.050
+Surat yang diterima kantor.
+
+00:03:43.050 --> 00:03:47.270
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:03:50.570 --> 00:04:00.390
+Tabel ini menunjuk ke users, organizational units, dan users, dan ditunjuk oleh letter dispositions dan outgoing letters.
+
+00:04:00.390 --> 00:04:05.220
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:04:09.990 --> 00:04:11.730
+Selesai.
+
+00:04:11.730 --> 00:04:17.380
+Penjelasan lengkap setiap tombol ada di halaman belajar Surat Siap Diarsipkan.

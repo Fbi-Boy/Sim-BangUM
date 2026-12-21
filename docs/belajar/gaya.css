@@ -293,3 +293,22 @@ main > .alur { max-width: none; }
 .fakta > div { min-width: 0; max-width: 100%; }
 .fakta code, main p code, main li code, summary code { overflow-wrap: anywhere; }
 @media (max-width: 640px) { .status { padding-right: 28px; } }
+/* Tombol Beranda: ada di atas, dan ikut menempel saat halaman digulir */
+nav.atas .beranda { display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px; border-radius: 10px; background: #fff; color: var(--malam); font-weight: 600; }
+nav.atas .beranda:hover { background: #ffd166; color: var(--malam); text-decoration: none; }
+nav.atas.lengket { position: sticky; top: 0; z-index: 20; }
+.bilah .pulang { position: sticky; left: 0; z-index: 1; display: inline-flex; align-items: center; gap: 7px; background: var(--kertas); color: var(--utama); padding-right: 16px; box-shadow: 1px 0 0 var(--garis), -24px 0 0 var(--kertas); }
+@media (max-width: 640px) { nav.atas div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } nav.atas a { flex: none; } nav.atas .merek { font-size: 0; gap: 0; margin: 0; } .merek b { font-size: 16px; } }
+
+/* Video tutorial */
+figure.video { margin: 18px 0 30px; max-width: 1040px; }
+figure.video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--malam); border-radius: 16px; box-shadow: 0 18px 40px -18px #0f1a3d66; }
+figure.video video::cue { font-family: Poppins, 'Segoe UI', sans-serif; font-size: 1.05em; background: #0b1430d9; }
+figure.video figcaption { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--redup); }
+figure.video figcaption span:first-child { font-weight: 600; color: var(--teks); }
+.kartu-video .mini { background: var(--malam); }
+.kartu-video .mini .putar { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; background: #fffffff2; box-shadow: 0 6px 18px #0005; transition: transform .18s; }
+.kartu-video .mini .putar::after { content: ''; position: absolute; left: 21px; top: 16px; border-style: solid; border-width: 11px 0 11px 17px; border-color: transparent transparent transparent var(--utama); }
+.kartu-video .kartu:hover .putar { transform: scale(1.1); }
+.kartu-video .mini .durasi { position: absolute; right: 8px; bottom: 8px; font: 600 12px/1 Poppins, 'Segoe UI', sans-serif; background: #0b1430d9; color: #fff; padding: 5px 8px; border-radius: 6px; }
+@media print { figure.video { display: none; } }

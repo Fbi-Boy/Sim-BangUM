@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:04.110 --> 00:00:09.160
+Menu Tugas Kegiatan, di kelompok Tugas & Persetujuan.
+
+00:00:09.160 --> 00:00:12.490
+Tugas Anda pada kegiatan protokol.
+
+00:00:12.490 --> 00:00:17.660
+Kita membukanya sebagai Budi Santoso, dengan role Pegawai.
+
+00:00:31.760 --> 00:00:37.900
+Menu Tugas Kegiatan ada di menu samping, di kelompok Tugas & Persetujuan.
+
+00:00:38.780 --> 00:00:45.460
+Kartu angka meringkas Total Tugas, Belum Selesai, Terlambat, dan Selesai.
+
+00:00:45.460 --> 00:00:49.670
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:53.280 --> 00:00:56.200
+Tombol Filter menyaring tabel.
+
+00:00:56.200 --> 00:01:00.980
+Pilihannya Belum selesai, Terlambat, dan Selesai.
+
+00:01:05.460 --> 00:01:07.680
+Coba kita pakai.
+
+00:01:07.680 --> 00:01:11.600
+Buka Filter, lalu pilih Belum selesai.
+
+00:01:15.990 --> 00:01:20.250
+Tabel sekarang hanya menampilkan data Belum selesai.
+
+00:01:20.250 --> 00:01:26.020
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:45.310 --> 00:01:47.230
+Kotak cari.
+
+00:01:47.230 --> 00:01:52.940
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:54.670 --> 00:01:58.990
+Misalnya ketik Penerima, lalu tekan Enter.
+
+00:02:14.310 --> 00:02:17.180
+Hasilnya langsung tersaring.
+
+00:02:28.320 --> 00:02:35.770
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:02:39.820 --> 00:02:45.960
+Tabel ini berisi kolom Tugas, Kegiatan, Tenggat, dan Status.
+
+00:02:45.960 --> 00:02:50.100
+Setiap baris adalah satu data dari database.
+
+00:02:52.180 --> 00:02:55.000
+Formulir Tandai Selesai.
+
+00:02:55.000 --> 00:02:57.790
+Isiannya: Catatan.
+
+00:02:57.790 --> 00:03:01.720
+Menandai tugas kegiatan sendiri sudah selesai.
+
+00:03:01.720 --> 00:03:05.980
+Datanya ditulis ke tabel event tasks dan events.
+
+00:03:07.990 --> 00:03:13.530
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:03:17.900 --> 00:03:21.910
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:27.340 --> 00:03:33.040
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:33.040 --> 00:03:37.980
+Rute menu ini ditulis di folder routes, file pegawai.
+
+00:03:37.980 --> 00:03:43.080
+Rute itu menjalankan MyEventTaskController, fungsi index.
+
+00:03:44.040 --> 00:03:51.530
+Membatasi data: hanya tugas kegiatan milik orang yang sedang masuk dan kegiatannya sudah disetujui.
+
+00:03:52.500 --> 00:03:57.180
+Kalau dipilih selesai, hanya tugas yang sudah selesai.
+
+00:03:58.290 --> 00:04:03.620
+Kalau dipilih belum atau terlambat, hanya tugas yang belum selesai.
+
+00:04:04.440 --> 00:04:09.600
+Kalau dipilih terlambat, batas waktunya juga harus sudah lewat.
+
+00:04:10.810 --> 00:04:15.860
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:15.860 --> 00:04:24.500
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Semua role yang sudah login.
+
+00:04:24.500 --> 00:04:28.780
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:29.860 --> 00:04:35.310
+Datanya disimpan di database MySQL, di tabel event tasks.
+
+00:04:35.310 --> 00:04:38.540
+Pembagian tugas petugas acara.
+
+00:04:38.540 --> 00:04:42.760
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:04:43.610 --> 00:04:48.550
+Tabel ini menunjuk ke users, events, dan users.
+
+00:04:48.550 --> 00:04:53.410
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:04:56.720 --> 00:04:58.460
+Selesai.
+
+00:04:58.460 --> 00:05:03.740
+Penjelasan lengkap setiap tombol ada di halaman belajar Tugas Kegiatan.

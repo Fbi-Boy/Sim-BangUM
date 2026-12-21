@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.260 --> 00:00:06.590
+Di video ini kita ikuti satu booking ruangan dari awal sampai ruangannya siap dipakai.
+
+00:00:06.590 --> 00:00:13.490
+Ada tiga orang yang bergantian: pegawai, pejabat, dan admin fasilitas.
+
+00:00:16.070 --> 00:00:20.780
+Kita mulai sebagai Budi Santoso, seorang pegawai.
+
+00:00:20.780 --> 00:00:27.290
+Ini menu Booking Ruangan Saya, berisi booking yang pernah ia ajukan beserta statusnya.
+
+00:00:27.930 --> 00:00:30.540
+Tekan Ajukan Booking.
+
+00:00:31.100 --> 00:00:38.660
+Isi waktu mulai tanggal dua puluh sembilan Desember jam sepuluh pagi, dan waktu selesai jam dua belas siang.
+
+00:00:39.250 --> 00:00:42.160
+Jumlah peserta delapan orang.
+
+00:00:42.160 --> 00:00:49.680
+Daftar ruangan menyesuaikan sendiri: ruangan yang terlalu kecil atau jadwalnya bentrok tidak bisa dipilih.
+
+00:00:50.330 --> 00:00:55.130
+Pilih Ruang Rapat Utama, kapasitasnya dua puluh orang.
+
+00:00:55.730 --> 00:01:00.570
+Tulis keperluan dan kebutuhan tambahan, misalnya proyektor.
+
+00:01:01.150 --> 00:01:03.690
+Lalu tekan Ajukan.
+
+00:01:04.720 --> 00:01:07.330
+Booking terkirim ke pejabat.
+
+00:01:07.330 --> 00:01:15.280
+Nomornya RB-2026-0006, dan statusnya masih menunggu persetujuan.
+
+00:01:15.940 --> 00:01:22.690
+Sekarang kita masuk sebagai Siti Nurhaliza, Kasubbag, yang bertugas memutuskan.
+
+00:01:24.580 --> 00:01:27.410
+Buka Inbox Persetujuan.
+
+00:01:27.410 --> 00:01:32.940
+Booking dari Budi ada di sini, bersama pengajuan lain yang menunggu.
+
+00:01:33.600 --> 00:01:35.750
+Tekan Setujui.
+
+00:01:35.750 --> 00:01:38.380
+Muncul kotak catatan.
+
+00:01:38.380 --> 00:01:43.940
+Catatan boleh kosong kalau menyetujui, tapi wajib diisi kalau menolak.
+
+00:01:44.590 --> 00:01:47.530
+Tekan Setujui di kotak itu.
+
+00:01:48.110 --> 00:01:53.760
+Pengajuan disetujui, dan booking ini hilang dari daftar yang menunggu.
+
+00:01:54.400 --> 00:02:00.500
+Terakhir, kita masuk sebagai Admin Fasilitas, yang menyiapkan ruangan.
+
+00:02:03.230 --> 00:02:09.060
+Di menu Booking Ruangan, booking yang sudah disetujui punya tombol Tandai Siap.
+
+00:02:09.640 --> 00:02:14.900
+Setelah ruangan dirapikan dan proyektor dipasang, tekan Tandai Siap.
+
+00:02:15.490 --> 00:02:18.750
+Statusnya sekarang Siap Dipakai.
+
+00:02:18.750 --> 00:02:23.410
+Budi juga bisa melihat bahwa ruangannya sudah disiapkan.
+
+00:02:24.050 --> 00:02:28.030
+Sekarang kita lihat kode untuk tiap langkah tadi.
+
+00:02:28.030 --> 00:02:32.390
+Mulai dari halaman belajar Booking Ruangan milik pegawai.
+
+00:02:33.030 --> 00:02:38.100
+Saat Budi menekan Ajukan, fungsi store memeriksa isian.
+
+00:02:38.100 --> 00:02:43.610
+Ruangan wajib dipilih, dan nomornya harus ada di tabel rooms.
+
+00:02:44.260 --> 00:02:50.460
+Waktu mulai harus setelah sekarang, dan waktu selesai harus setelah waktu mulai.
+
+00:02:51.050 --> 00:02:55.410
+Jumlah peserta tidak boleh melebihi kapasitas ruangan.
+
+00:02:55.990 --> 00:03:01.000
+Jadwal yang bentrok dengan booking lain yang sudah disetujui juga ditolak.
+
+00:03:01.570 --> 00:03:09.690
+Kalau semua lolos, satu baris disimpan ke tabel room bookings, dengan nomor booking baru dan status submitted.
+
+00:03:10.280 --> 00:03:14.870
+Lalu Budi dibawa kembali ke daftar dengan pesan berhasil.
+
+00:03:15.490 --> 00:03:22.840
+Ketika Kasubbag menekan Setujui, yang bekerja adalah fungsi decide di ApprovalInboxController.
+
+00:03:22.840 --> 00:03:29.230
+Keputusan hanya boleh approve atau reject, dan alasan wajib ada kalau menolak.
+
+00:03:29.850 --> 00:03:33.720
+Pekerjaannya diserahkan ke RequestApproval.
+
+00:03:33.720 --> 00:03:39.040
+Kalau pengajuan sudah diputuskan orang lain, prosesnya berhenti.
+
+00:03:39.690 --> 00:03:44.090
+Orang yang mengajukan sendiri tidak boleh ikut memutuskan.
+
+00:03:44.670 --> 00:03:51.840
+Kalau lolos, status disimpan menjadi approved, beserta siapa yang menyetujui dan kapan.
+
+00:03:52.420 --> 00:03:58.360
+Terakhir, tombol Tandai Siap menjalankan fungsi prepare di RoomBookingController.
+
+00:03:58.360 --> 00:04:03.950
+Hanya booking yang sudah disetujui dan belum lewat jadwalnya yang bisa disiapkan.
+
+00:04:04.660 --> 00:04:10.920
+Statusnya diubah menjadi ready, dan dicatat siapa yang menyiapkan serta kapan.
+
+00:04:12.290 --> 00:04:14.030
+Selesai.
+
+00:04:14.030 --> 00:04:22.640
+Alur lengkapnya, termasuk isi tabel database di setiap langkah, bisa dibaca di halaman alur kerja Booking ruangan.

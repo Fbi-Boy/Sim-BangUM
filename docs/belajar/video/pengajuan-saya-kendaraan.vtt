@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:02.340 --> 00:00:06.370
+Menu Kendaraan, di kelompok Pengajuan Saya.
+
+00:00:06.370 --> 00:00:10.240
+Meminta mobil dinas dan melihat penugasannya.
+
+00:00:10.240 --> 00:00:15.370
+Kita membukanya sebagai Budi Santoso, dengan role Pegawai.
+
+00:00:23.900 --> 00:00:29.130
+Menu Kendaraan ada di menu samping, di kelompok Pengajuan Saya.
+
+00:00:29.960 --> 00:00:37.440
+Kartu angka meringkas Total Permohonan, Menunggu Persetujuan, Ditugaskan, dan Selesai.
+
+00:00:37.440 --> 00:00:41.670
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:42.730 --> 00:00:45.650
+Tombol Filter menyaring tabel.
+
+00:00:45.650 --> 00:00:54.070
+Pilihannya Diajukan, Disetujui, Ditugaskan, Selesai, Ditolak, dan Dibatalkan.
+
+00:00:56.060 --> 00:00:58.280
+Coba kita pakai.
+
+00:00:58.280 --> 00:01:02.040
+Buka Filter, lalu pilih Diajukan.
+
+00:01:02.990 --> 00:01:07.080
+Tabel sekarang hanya menampilkan data Diajukan.
+
+00:01:07.080 --> 00:01:12.850
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:19.810 --> 00:01:21.730
+Kotak cari.
+
+00:01:21.730 --> 00:01:27.440
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:28.830 --> 00:01:35.910
+Misalnya ketik VR-2026-0007, lalu tekan Enter.
+
+00:01:45.380 --> 00:01:48.250
+Hasilnya langsung tersaring.
+
+00:02:06.070 --> 00:02:13.520
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:02:14.650 --> 00:02:17.540
+Tautan Ajukan Permohonan.
+
+00:02:17.540 --> 00:02:21.120
+Membuka formulir permohonan kendaraan.
+
+00:02:21.990 --> 00:02:29.080
+Tabel ini berisi kolom No, Tujuan, Jadwal, Kendaraan, dan Status.
+
+00:02:29.080 --> 00:02:33.230
+Setiap baris adalah satu data dari database.
+
+00:02:34.300 --> 00:02:39.840
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:41.510 --> 00:02:47.330
+Sekarang tekan Ajukan Permohonan untuk membuka Formulir Pengajuan Kendaraan.
+
+00:02:56.010 --> 00:02:58.770
+Formulir Kirim Pengajuan.
+
+00:02:58.770 --> 00:03:07.410
+Isiannya: Tujuan perjalanan, Keperluan, Waktu berangkat, Waktu selesai, dan Jumlah penumpang.
+
+00:03:07.410 --> 00:03:10.760
+Mengirim permohonan kendaraan ke pejabat.
+
+00:03:10.760 --> 00:03:15.680
+Datanya ditulis ke tabel vehicle requests dan documents.
+
+00:03:29.230 --> 00:03:33.230
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:34.400 --> 00:03:40.080
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:40.080 --> 00:03:45.030
+Rute menu ini ditulis di folder routes, file pegawai.
+
+00:03:45.030 --> 00:03:50.310
+Rute itu menjalankan VehicleRequestController, fungsi index.
+
+00:03:51.390 --> 00:03:56.400
+Membatasi data: hanya permohonan milik orang yang sedang masuk.
+
+00:03:57.540 --> 00:04:01.680
+Membaca pilihan status dari alamat halaman.
+
+00:04:02.500 --> 00:04:08.230
+Mengambil permohonan beserta mobil, lampiran, dan pengemudinya.
+
+00:04:08.230 --> 00:04:11.620
+Status yang tidak dikenal diabaikan.
+
+00:04:12.900 --> 00:04:19.690
+Menerapkan kata pencarian, mengurutkan dari yang terbaru, dan membaginya per halaman.
+
+00:04:20.930 --> 00:04:25.970
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:25.970 --> 00:04:32.190
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh.
+
+00:04:32.190 --> 00:04:39.830
+Ada 11 role yang boleh membuka menu ini, termasuk Bendahara, Kepala Bagian, dan Kasubbag.
+
+00:04:39.830 --> 00:04:44.110
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:45.390 --> 00:04:51.280
+Datanya disimpan di database MySQL, di tabel vehicle requests.
+
+00:04:51.280 --> 00:04:54.330
+Permohonan memakai kendaraan.
+
+00:04:54.330 --> 00:04:58.590
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:04:59.680 --> 00:05:06.200
+Tabel ini menunjuk ke vehicles dan users, dan ditunjuk oleh vehicle assignments.
+
+00:05:06.200 --> 00:05:11.050
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:15.730 --> 00:05:17.470
+Selesai.
+
+00:05:17.470 --> 00:05:22.440
+Penjelasan lengkap setiap tombol ada di halaman belajar Kendaraan.

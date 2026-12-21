@@ -1,0 +1,157 @@
+WEBVTT
+
+00:00:04.040 --> 00:00:07.920
+Menu Permohonan, di kelompok Kendaraan.
+
+00:00:07.920 --> 00:00:12.780
+Menugaskan mobil dan pengemudi untuk permohonan yang disetujui.
+
+00:00:12.780 --> 00:00:16.790
+Kita membukanya dengan akun Admin Kendaraan.
+
+00:00:21.870 --> 00:00:26.970
+Menu Permohonan ada di menu samping, di kelompok Kendaraan.
+
+00:00:29.480 --> 00:00:36.330
+Kartu angka meringkas Total permohonan, Menunggu penugasan, dan Kendaraan tersedia.
+
+00:00:36.330 --> 00:00:40.570
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:43.080 --> 00:00:46.000
+Tombol Filter menyaring tabel.
+
+00:00:46.000 --> 00:00:55.140
+Pilihannya Menunggu Persetujuan, Perlu Ditugaskan, Ditugaskan, Selesai, Ditolak, dan Dibatalkan.
+
+00:00:56.140 --> 00:00:58.360
+Coba kita pakai.
+
+00:00:58.360 --> 00:01:02.810
+Buka Filter, lalu pilih Menunggu Persetujuan.
+
+00:01:05.340 --> 00:01:10.140
+Tabel sekarang hanya menampilkan data Menunggu Persetujuan.
+
+00:01:10.140 --> 00:01:15.940
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:22.500 --> 00:01:24.430
+Kotak cari.
+
+00:01:24.430 --> 00:01:30.130
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:32.180 --> 00:01:39.260
+Misalnya ketik VR-2026-0007, lalu tekan Enter.
+
+00:01:42.550 --> 00:01:45.430
+Hasilnya langsung tersaring.
+
+00:01:50.020 --> 00:01:57.470
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:02:00.190 --> 00:02:08.010
+Tabel ini berisi kolom No, Pemohon, Tujuan, Jadwal, Status, dan Aksi.
+
+00:02:08.010 --> 00:02:12.160
+Setiap baris adalah satu data dari database.
+
+00:02:13.560 --> 00:02:15.550
+Tautan Buka.
+
+00:02:15.550 --> 00:02:19.320
+Membuka rincian satu permohonan kendaraan.
+
+00:02:20.420 --> 00:02:25.960
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:28.120 --> 00:02:33.340
+Sekarang kita buka layar berikutnya, Rincian Kecamatan Dringu.
+
+00:02:38.180 --> 00:02:40.830
+Tautan Surat Tanggung Jawab.
+
+00:02:40.830 --> 00:02:44.220
+Hanya muncul pada keadaan tertentu.
+
+00:02:44.220 --> 00:02:48.060
+Membuka surat tugas kendaraan untuk dicetak.
+
+00:02:49.170 --> 00:02:52.040
+Formulir Simpan Perubahan.
+
+00:02:52.040 --> 00:02:55.850
+Isiannya: Kendaraan dan Pengemudi.
+
+00:02:55.850 --> 00:02:59.030
+Menugaskan mobil dan pengemudi.
+
+00:02:59.030 --> 00:03:06.030
+Datanya ditulis ke tabel vehicle requests, vehicles, dan vehicle assignments.
+
+00:03:07.310 --> 00:03:09.520
+Tombol Batalkan.
+
+00:03:09.520 --> 00:03:12.810
+Membatalkan permohonan yang belum berangkat.
+
+00:03:12.810 --> 00:03:20.930
+Datanya ditulis ke tabel vehicle requests, approval logs, vehicle assignments, dan room bookings.
+
+00:03:20.930 --> 00:03:24.690
+Membuka rincian satu permohonan kendaraan.
+
+00:03:32.720 --> 00:03:36.720
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:39.010 --> 00:03:44.680
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:44.680 --> 00:03:50.050
+Rute menu ini ditulis di folder routes admin, file kendaraan.
+
+00:03:50.050 --> 00:03:55.320
+Rute itu menjalankan VehicleRequestController, fungsi index.
+
+00:03:56.520 --> 00:04:00.650
+Membaca pilihan status dan kata pencarian.
+
+00:04:02.820 --> 00:04:09.640
+Mengambil permohonan beserta mobil, pemohon, lampiran, dan pengemudinya.
+
+00:04:10.980 --> 00:04:16.970
+Kalau status yang dipilih dikenal, hanya permohonan berstatus itu yang diambil.
+
+00:04:17.930 --> 00:04:24.890
+Kata pencarian dicocokkan dengan nomor, tujuan, pemohon, dan nomor polisi.
+
+00:04:26.370 --> 00:04:31.410
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:31.410 --> 00:04:40.440
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Kendaraan.
+
+00:04:40.440 --> 00:04:44.720
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:47.070 --> 00:04:52.950
+Datanya disimpan di database MySQL, di tabel vehicle requests.
+
+00:04:52.950 --> 00:04:56.000
+Permohonan memakai kendaraan.
+
+00:04:56.000 --> 00:05:00.260
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:05:02.200 --> 00:05:08.720
+Tabel ini menunjuk ke vehicles dan users, dan ditunjuk oleh vehicle assignments.
+
+00:05:08.720 --> 00:05:13.560
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:16.030 --> 00:05:17.770
+Selesai.
+
+00:05:17.770 --> 00:05:22.680
+Penjelasan lengkap setiap tombol ada di halaman belajar Permohonan.

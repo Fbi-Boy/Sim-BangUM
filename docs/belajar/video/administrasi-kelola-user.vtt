@@ -1,0 +1,211 @@
+WEBVTT
+
+00:00:00.480 --> 00:00:04.780
+Menu Kelola User, di kelompok Administrasi.
+
+00:00:04.780 --> 00:00:10.110
+Membuat akun, mengatur role, dan menonaktifkan akun.
+
+00:00:10.110 --> 00:00:15.600
+Kita membukanya sebagai Administrator, dengan role Super Admin.
+
+00:00:20.980 --> 00:00:26.660
+Menu Kelola User ada di menu samping, di kelompok Administrasi.
+
+00:00:27.440 --> 00:00:34.060
+Kartu angka meringkas Total Akun, Aktif, Menunggu, dan Nonaktif.
+
+00:00:34.060 --> 00:00:38.290
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:39.340 --> 00:00:42.250
+Tombol Filter menyaring tabel.
+
+00:00:42.250 --> 00:00:47.250
+Pilihannya Aktif, Tanpa Akses, dan Nonaktif.
+
+00:00:48.340 --> 00:00:50.560
+Coba kita pakai.
+
+00:00:50.560 --> 00:00:54.240
+Buka Filter, lalu pilih Aktif.
+
+00:00:55.250 --> 00:00:59.190
+Tabel sekarang hanya menampilkan data Aktif.
+
+00:00:59.190 --> 00:01:04.960
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:09.590 --> 00:01:11.510
+Kotak cari.
+
+00:01:11.510 --> 00:01:17.220
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:18.110 --> 00:01:22.280
+Misalnya ketik Lina, lalu tekan Enter.
+
+00:01:23.160 --> 00:01:26.040
+Hasilnya langsung tersaring.
+
+00:01:30.990 --> 00:01:38.440
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:39.170 --> 00:01:41.500
+Tautan Akun Baru.
+
+00:01:41.500 --> 00:01:44.430
+Membuka formulir akun baru.
+
+00:01:45.320 --> 00:01:52.610
+Tabel ini berisi kolom Pengguna, Role, Terakhir Masuk, Status, dan Aksi.
+
+00:01:52.610 --> 00:01:56.760
+Setiap baris adalah satu data dari database.
+
+00:01:57.520 --> 00:01:59.630
+Tautan Kelola.
+
+00:01:59.630 --> 00:02:04.100
+Membuka formulir yang sudah terisi data akun dan role-nya.
+
+00:02:05.020 --> 00:02:10.560
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:11.690 --> 00:02:16.450
+Sekarang tekan Akun Baru untuk membuka Formulir Akun Baru.
+
+00:02:18.990 --> 00:02:21.500
+Formulir Buat Akun.
+
+00:02:21.500 --> 00:02:29.940
+Isiannya: Nama lengkap, Email untuk masuk, NIP, Jabatan, dan Dasar pemberian role.
+
+00:02:29.940 --> 00:02:33.180
+Membuat akun baru beserta role-nya.
+
+00:02:33.180 --> 00:02:36.430
+Datanya ditulis ke tabel roles.
+
+00:02:36.430 --> 00:02:40.880
+Membuka formulir yang sudah terisi data akun dan role-nya.
+
+00:02:44.550 --> 00:02:50.270
+Sekarang kita buka layar berikutnya, Halaman ubah Made Suartana.
+
+00:02:51.180 --> 00:02:53.460
+Formulir Simpan.
+
+00:02:53.460 --> 00:03:05.050
+Isiannya: Nama lengkap, Email untuk masuk, NIP, Jabatan, Auditor, dan Dasar pemberian role (wajib bila role berubah).
+
+00:03:05.050 --> 00:03:08.580
+Menyimpan perubahan data akun dan role.
+
+00:03:08.580 --> 00:03:11.840
+Datanya ditulis ke tabel roles.
+
+00:03:12.520 --> 00:03:14.750
+Tombol Reset Password.
+
+00:03:14.750 --> 00:03:18.170
+Hanya muncul pada keadaan tertentu.
+
+00:03:18.170 --> 00:03:21.850
+Membuat password sementara untuk pengguna lain.
+
+00:03:22.530 --> 00:03:25.000
+Tombol Nonaktifkan.
+
+00:03:25.000 --> 00:03:28.390
+Hanya muncul pada keadaan tertentu.
+
+00:03:28.390 --> 00:03:30.860
+Menonaktifkan akun.
+
+00:03:30.860 --> 00:03:33.990
+Pemiliknya tidak bisa masuk lagi.
+
+00:03:33.990 --> 00:03:37.290
+Datanya ditulis ke tabel roles.
+
+00:03:41.190 --> 00:03:46.290
+Sekarang tekan Kelola untuk membuka Halaman ubah Lina Hartati.
+
+00:03:46.940 --> 00:03:49.220
+Formulir Simpan.
+
+00:03:49.220 --> 00:03:55.950
+Isiannya: Nama lengkap, Email untuk masuk, NIP, dan Jabatan.
+
+00:03:55.950 --> 00:03:59.480
+Menyimpan perubahan data akun dan role.
+
+00:03:59.480 --> 00:04:02.730
+Datanya ditulis ke tabel roles.
+
+00:04:03.410 --> 00:04:05.940
+Tombol Aktifkan Lagi.
+
+00:04:05.940 --> 00:04:09.340
+Hanya muncul pada keadaan tertentu.
+
+00:04:09.340 --> 00:04:13.140
+Mengaktifkan kembali akun yang dinonaktifkan.
+
+00:04:16.520 --> 00:04:20.520
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:04:21.260 --> 00:04:26.950
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:04:26.950 --> 00:04:32.090
+Rute menu ini ditulis di folder routes, file super-admin.
+
+00:04:32.090 --> 00:04:36.830
+Rute itu menjalankan UserController, fungsi index.
+
+00:04:37.620 --> 00:04:42.550
+Membaca kata pencarian dan pilihan role dari alamat halaman.
+
+00:04:43.310 --> 00:04:48.390
+Mengambil akun beserta role-nya, disaring menurut status.
+
+00:04:49.070 --> 00:04:54.190
+Kalau role dipilih, hanya akun dengan role itu yang diambil.
+
+00:04:54.820 --> 00:05:01.710
+Kata pencarian dicocokkan dengan nama, email, nomor pegawai, dan jabatan.
+
+00:05:02.370 --> 00:05:07.420
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:05:07.420 --> 00:05:15.290
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin.
+
+00:05:15.290 --> 00:05:19.570
+Kalau gagal, controllernya tidak dijalankan.
+
+00:05:20.260 --> 00:05:25.540
+Datanya disimpan di database MySQL, di tabel users.
+
+00:05:25.540 --> 00:05:29.140
+Semua akun yang bisa masuk ke aplikasi.
+
+00:05:29.140 --> 00:05:32.300
+Satu baris adalah satu orang.
+
+00:05:32.300 --> 00:05:36.520
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:05:37.200 --> 00:05:46.490
+Tabel ini tidak menunjuk tabel lain, dan ditunjuk oleh activity logs, approval logs, archive records, dan lainnya.
+
+00:05:46.490 --> 00:05:51.320
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:53.130 --> 00:05:54.870
+Selesai.
+
+00:05:54.870 --> 00:05:59.860
+Penjelasan lengkap setiap tombol ada di halaman belajar Kelola User.

@@ -1,0 +1,202 @@
+WEBVTT
+
+00:00:00.940 --> 00:00:04.870
+Menu Surat Masuk, di kelompok Persuratan.
+
+00:00:04.870 --> 00:00:09.550
+Mencatat surat yang diterima dan meneruskannya ke Kepala Bagian.
+
+00:00:09.550 --> 00:00:13.540
+Kita membukanya dengan akun Admin Persuratan.
+
+00:00:21.980 --> 00:00:27.160
+Menu Surat Masuk ada di menu samping, di kelompok Persuratan.
+
+00:00:28.570 --> 00:00:35.720
+Kartu angka meringkas Total Surat, Baru Dicatat, Menunggu Disposisi, dan Selesai.
+
+00:00:35.720 --> 00:00:39.940
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:41.020 --> 00:00:43.940
+Tombol Filter menyaring tabel.
+
+00:00:43.940 --> 00:00:52.980
+Pilihannya Baru Dicatat, Menunggu Disposisi Kabag, Sedang Ditindaklanjuti, Selesai, dan Diserahkan ke Arsip.
+
+00:00:53.890 --> 00:00:56.120
+Coba kita pakai.
+
+00:00:56.120 --> 00:01:00.000
+Buka Filter, lalu pilih Baru Dicatat.
+
+00:01:01.250 --> 00:01:05.410
+Tabel sekarang hanya menampilkan data Baru Dicatat.
+
+00:01:05.410 --> 00:01:11.190
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:22.000 --> 00:01:23.920
+Kotak cari.
+
+00:01:23.920 --> 00:01:29.630
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:30.660 --> 00:01:34.960
+Misalnya ketik Laporan, lalu tekan Enter.
+
+00:01:45.320 --> 00:01:48.190
+Hasilnya langsung tersaring.
+
+00:01:56.260 --> 00:02:03.710
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:02:04.890 --> 00:02:07.190
+Tautan Tambah Surat.
+
+00:02:07.190 --> 00:02:10.560
+Membuka formulir surat masuk baru.
+
+00:02:11.570 --> 00:02:18.640
+Tabel ini berisi kolom Agenda, Surat & Pengirim, Tanggal Diterima, dan Status.
+
+00:02:18.640 --> 00:02:22.790
+Setiap baris adalah satu data dari database.
+
+00:02:24.250 --> 00:02:26.330
+Tautan Detail.
+
+00:02:26.330 --> 00:02:29.390
+Membuka rincian satu surat masuk.
+
+00:02:31.790 --> 00:02:37.330
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:39.510 --> 00:02:44.900
+Sekarang tekan Tambah Surat untuk membuka Formulir Registrasi Surat Masuk.
+
+00:02:52.550 --> 00:02:55.040
+Formulir Simpan Surat.
+
+00:02:55.040 --> 00:03:04.050
+Isiannya: Nama Pengirim, Perihal Surat, Nomor Surat, Tanggal Surat, Tanggal Diterima, dan lainnya.
+
+00:03:04.050 --> 00:03:06.790
+Mencatat surat masuk baru.
+
+00:03:06.790 --> 00:03:11.470
+Datanya ditulis ke tabel incoming letters dan documents.
+
+00:03:11.470 --> 00:03:14.540
+Membuka rincian satu surat masuk.
+
+00:03:26.180 --> 00:03:34.100
+Sekarang kita buka layar berikutnya, Rincian Agenda 2026/0007.
+
+00:03:35.130 --> 00:03:37.580
+Tautan Buat Balasan.
+
+00:03:37.580 --> 00:03:40.620
+Membuka formulir surat keluar.
+
+00:03:41.590 --> 00:03:44.060
+Tombol Serahkan ke Arsip.
+
+00:03:44.060 --> 00:03:47.460
+Hanya muncul pada keadaan tertentu.
+
+00:03:47.460 --> 00:03:51.460
+Menyerahkan surat yang sudah selesai ke petugas arsip.
+
+00:03:51.460 --> 00:03:55.270
+Datanya ditulis ke tabel incoming letters.
+
+00:03:55.270 --> 00:03:58.330
+Membuka rincian satu surat masuk.
+
+00:04:13.600 --> 00:04:21.370
+Sekarang kita buka layar berikutnya, Rincian Agenda 2026/0005.
+
+00:04:23.960 --> 00:04:26.410
+Tautan Buat Balasan.
+
+00:04:26.410 --> 00:04:29.450
+Membuka formulir surat keluar.
+
+00:04:30.380 --> 00:04:33.820
+Tautan Ubah / Tambah Lampiran.
+
+00:04:33.820 --> 00:04:37.220
+Hanya muncul pada keadaan tertentu.
+
+00:04:37.220 --> 00:04:40.450
+Membuka formulir ubah surat masuk.
+
+00:04:41.360 --> 00:04:44.190
+Formulir Ganti Tujuan.
+
+00:04:44.190 --> 00:04:47.470
+Isiannya: Kepala Bagian.
+
+00:04:47.470 --> 00:04:50.700
+Meneruskan surat ke Kepala Bagian.
+
+00:04:50.700 --> 00:04:57.310
+Datanya ditulis ke tabel incoming letters, letter dispositions, dan roles.
+
+00:04:57.310 --> 00:05:00.540
+Membuka formulir ubah surat masuk.
+
+00:05:08.710 --> 00:05:12.710
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:05:13.940 --> 00:05:19.630
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:05:19.630 --> 00:05:25.010
+Rute menu ini ditulis di folder routes admin, file persuratan.
+
+00:05:25.010 --> 00:05:30.250
+Rute itu menjalankan IncomingLetterController, fungsi index.
+
+00:05:31.750 --> 00:05:35.570
+Menghitung jumlah surat untuk setiap status.
+
+00:05:36.870 --> 00:05:40.970
+Mulai mengambil surat, yang terbaru di atas.
+
+00:05:41.920 --> 00:05:47.210
+Mencari kata kunci di perihal, pengirim, dan nomor surat.
+
+00:05:48.510 --> 00:05:54.290
+Kalau status yang dipilih dikenal, hanya surat berstatus itu yang diambil.
+
+00:05:57.660 --> 00:06:02.700
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:06:02.700 --> 00:06:11.760
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Persuratan.
+
+00:06:11.760 --> 00:06:16.040
+Kalau gagal, controllernya tidak dijalankan.
+
+00:06:17.920 --> 00:06:23.710
+Datanya disimpan di database MySQL, di tabel incoming letters.
+
+00:06:23.710 --> 00:06:26.330
+Surat yang diterima kantor.
+
+00:06:26.330 --> 00:06:30.550
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:06:31.480 --> 00:06:41.300
+Tabel ini menunjuk ke users, organizational units, dan users, dan ditunjuk oleh letter dispositions dan outgoing letters.
+
+00:06:41.300 --> 00:06:46.130
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:06:50.410 --> 00:06:52.150
+Selesai.
+
+00:06:52.150 --> 00:06:56.910
+Penjelasan lengkap setiap tombol ada di halaman belajar Surat Masuk.

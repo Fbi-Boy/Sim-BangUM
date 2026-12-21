@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.890 --> 00:00:05.220
+Menu Jadwal Ruangan, di kelompok Fasilitas.
+
+00:00:05.220 --> 00:00:09.860
+Pemakaian setiap ruangan dari jam ke jam dalam satu hari.
+
+00:00:09.860 --> 00:00:14.130
+Kita membukanya dengan akun Admin Fasilitas.
+
+00:00:19.810 --> 00:00:25.310
+Menu Jadwal Ruangan ada di menu samping, di kelompok Fasilitas.
+
+00:00:26.050 --> 00:00:34.020
+Kartu angka meringkas Total Ruangan, Booking Hari Ini, Sedang Dipakai, dan Menunggu Persetujuan.
+
+00:00:34.020 --> 00:00:38.250
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:39.040 --> 00:00:41.620
+Tautan Tambah Ruangan.
+
+00:00:41.620 --> 00:00:44.820
+Membuka formulir tambah ruangan.
+
+00:00:46.030 --> 00:00:48.600
+Tautan Hari sebelumnya.
+
+00:00:48.600 --> 00:00:51.930
+Membuka jadwal pemakaian ruangan.
+
+00:00:53.830 --> 00:00:56.510
+Tautan Hari berikutnya.
+
+00:00:56.510 --> 00:00:59.820
+Membuka jadwal pemakaian ruangan.
+
+00:01:01.410 --> 00:01:03.960
+Tombol Ruang rapat1.
+
+00:01:03.960 --> 00:01:09.010
+Mengklik nama kategori membuka atau menutup daftar ruangannya.
+
+00:01:09.010 --> 00:01:14.940
+Ini dikerjakan JavaScript di file yang sama, jadi server tidak dihubungi.
+
+00:01:15.840 --> 00:01:18.180
+Tombol Aula1.
+
+00:01:18.180 --> 00:01:23.180
+Mengklik nama kategori membuka atau menutup daftar ruangannya.
+
+00:01:23.180 --> 00:01:29.110
+Ini dikerjakan JavaScript di file yang sama, jadi server tidak dihubungi.
+
+00:01:29.110 --> 00:01:32.320
+Membuka formulir tambah ruangan.
+
+00:01:33.460 --> 00:01:38.580
+Sekarang tekan Tambah Ruangan untuk membuka Formulir Tambah Ruangan.
+
+00:01:42.390 --> 00:01:44.680
+Formulir Simpan.
+
+00:01:44.680 --> 00:01:53.700
+Isiannya: Kode, Nama, Tipe, Kapasitas (orang), Lokasi, dan lainnya.
+
+00:01:53.700 --> 00:01:56.270
+Menyimpan ruangan baru.
+
+00:01:56.270 --> 00:01:59.470
+Datanya ditulis ke tabel rooms.
+
+00:02:06.960 --> 00:02:10.960
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:02:11.630 --> 00:02:17.330
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:02:17.330 --> 00:02:22.910
+Rute menu ini ditulis di folder routes admin, file fasilitas.
+
+00:02:22.910 --> 00:02:27.630
+Rute itu menjalankan RoomController, fungsi schedule.
+
+00:02:31.470 --> 00:02:35.330
+Memastikan tanggal yang diminta berbentuk tanggal.
+
+00:02:36.930 --> 00:02:39.720
+Membaca tanggal yang dipilih.
+
+00:02:39.720 --> 00:02:42.170
+Bawaannya hari ini.
+
+00:02:44.120 --> 00:02:49.420
+Membaca tab: semua, terpakai, atau kosong.
+
+00:02:50.560 --> 00:02:54.840
+Menyusun garis waktu hari itu dan mengambil booking-nya.
+
+00:02:56.710 --> 00:03:01.760
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:03:01.760 --> 00:03:11.040
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Fasilitas.
+
+00:03:11.040 --> 00:03:15.310
+Kalau gagal, controllernya tidak dijalankan.
+
+00:03:16.530 --> 00:03:22.140
+Datanya disimpan di database MySQL, di tabel room bookings.
+
+00:03:22.140 --> 00:03:27.100
+Setiap pemesanan ruangan, dari diajukan sampai selesai.
+
+00:03:27.100 --> 00:03:31.320
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:03:32.390 --> 00:03:40.320
+Tabel ini menunjuk ke users, users, users, dan lainnya, dan ditunjuk oleh events.
+
+00:03:40.320 --> 00:03:45.160
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:03:48.780 --> 00:03:50.520
+Selesai.
+
+00:03:50.520 --> 00:03:55.690
+Penjelasan lengkap setiap tombol ada di halaman belajar Jadwal Ruangan.

@@ -1,0 +1,175 @@
+WEBVTT
+
+00:00:01.220 --> 00:00:05.460
+Menu Peminjaman, di kelompok Inventaris.
+
+00:00:05.460 --> 00:00:10.300
+Menyerahkan aset yang sudah disetujui dan mencatat pengembaliannya.
+
+00:00:10.300 --> 00:00:14.600
+Kita membukanya dengan akun Admin Inventaris.
+
+00:00:19.530 --> 00:00:25.010
+Menu Peminjaman ada di menu samping, di kelompok Inventaris.
+
+00:00:25.870 --> 00:00:33.900
+Kartu angka meringkas Menunggu Persetujuan, Siap Diserahkan, Sedang Dipinjam, dan Terlambat Kembali.
+
+00:00:33.900 --> 00:00:38.110
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:38.880 --> 00:00:41.800
+Tombol Filter menyaring tabel.
+
+00:00:41.800 --> 00:00:51.790
+Pilihannya Menunggu Persetujuan, Siap Diserahkan, Dipinjam, Terlambat, Dikembalikan, Ditolak, dan Dibatalkan.
+
+00:00:53.270 --> 00:00:55.490
+Coba kita pakai.
+
+00:00:55.490 --> 00:00:59.940
+Buka Filter, lalu pilih Menunggu Persetujuan.
+
+00:01:00.780 --> 00:01:05.590
+Tabel sekarang hanya menampilkan data Menunggu Persetujuan.
+
+00:01:05.590 --> 00:01:11.380
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:17.440 --> 00:01:19.360
+Kotak cari.
+
+00:01:19.360 --> 00:01:25.070
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:25.690 --> 00:01:32.590
+Misalnya ketik LOAN-2026-0004, lalu tekan Enter.
+
+00:01:33.480 --> 00:01:36.350
+Hasilnya langsung tersaring.
+
+00:01:45.080 --> 00:01:52.530
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:53.240 --> 00:02:01.000
+Tabel ini berisi kolom No Pinjaman, Aset, Peminjam, Batas Kembali, dan Status.
+
+00:02:01.000 --> 00:02:05.150
+Setiap baris adalah satu data dari database.
+
+00:02:05.830 --> 00:02:08.480
+Tautan Catat Kembali.
+
+00:02:08.480 --> 00:02:11.790
+Membuka rincian satu peminjaman.
+
+00:02:12.490 --> 00:02:14.630
+Tombol Serahkan.
+
+00:02:14.630 --> 00:02:18.030
+Hanya muncul pada keadaan tertentu.
+
+00:02:18.030 --> 00:02:21.280
+Menyerahkan aset kepada peminjam.
+
+00:02:21.280 --> 00:02:25.620
+Datanya ditulis ke tabel asset loans dan assets.
+
+00:02:26.380 --> 00:02:31.920
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:32.680 --> 00:02:40.610
+Sekarang kita buka layar berikutnya, Rincian Peminjaman LOAN-2026-0003.
+
+00:02:41.560 --> 00:02:43.900
+Tombol Serahkan Aset.
+
+00:02:43.900 --> 00:02:47.300
+Hanya muncul pada keadaan tertentu.
+
+00:02:47.300 --> 00:02:50.560
+Menyerahkan aset kepada peminjam.
+
+00:02:50.560 --> 00:02:54.900
+Datanya ditulis ke tabel asset loans dan assets.
+
+00:02:56.030 --> 00:02:58.240
+Tombol Batalkan.
+
+00:02:58.240 --> 00:03:02.140
+Membatalkan peminjaman yang sudah disetujui.
+
+00:03:02.140 --> 00:03:08.390
+Datanya ditulis ke tabel asset loans, approval logs, dan room bookings.
+
+00:03:14.840 --> 00:03:22.550
+Sekarang tekan Catat Kembali untuk membuka Rincian Peminjaman LOAN-2026-0004.
+
+00:03:23.340 --> 00:03:26.270
+Formulir Catat Pengembalian.
+
+00:03:26.270 --> 00:03:30.700
+Isiannya: Kondisi saat kembali dan Catatan.
+
+00:03:30.700 --> 00:03:34.740
+Mencatat aset yang dikembalikan beserta kondisinya.
+
+00:03:34.740 --> 00:03:39.090
+Datanya ditulis ke tabel asset loans dan assets.
+
+00:03:44.390 --> 00:03:48.390
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:49.230 --> 00:03:54.920
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:54.920 --> 00:04:00.710
+Rute menu ini ditulis di folder routes admin, file inventaris.
+
+00:04:00.710 --> 00:04:05.660
+Rute itu menjalankan AssetLoanController, fungsi index.
+
+00:04:06.510 --> 00:04:09.360
+Membaca kata pencarian.
+
+00:04:10.080 --> 00:04:15.590
+Mengambil pinjaman beserta aset, peminjam, dan lampirannya.
+
+00:04:16.360 --> 00:04:19.110
+Menyaring menurut status.
+
+00:04:19.110 --> 00:04:25.120
+withStatus juga mengenali terlambat, yaitu pinjaman yang lewat batas kembali.
+
+00:04:25.960 --> 00:04:32.320
+Kata pencarian dicocokkan dengan nomor pinjaman, aset, dan nama peminjam.
+
+00:04:33.390 --> 00:04:38.430
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:38.430 --> 00:04:47.800
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Inventaris.
+
+00:04:47.800 --> 00:04:52.080
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:52.980 --> 00:04:58.630
+Datanya disimpan di database MySQL, di tabel asset loans.
+
+00:04:58.630 --> 00:05:01.240
+Setiap peminjaman aset.
+
+00:05:01.240 --> 00:05:05.460
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:05:06.380 --> 00:05:10.120
+Tabel ini menunjuk ke users dan assets.
+
+00:05:10.120 --> 00:05:14.970
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:17.730 --> 00:05:19.470
+Selesai.
+
+00:05:19.470 --> 00:05:24.470
+Penjelasan lengkap setiap tombol ada di halaman belajar Peminjaman.

@@ -1,0 +1,169 @@
+WEBVTT
+
+00:00:02.580 --> 00:00:06.810
+Menu Laporan Pemeriksaan, di kelompok Laporan.
+
+00:00:06.810 --> 00:00:10.040
+Laporan untuk diperiksa auditor.
+
+00:00:10.040 --> 00:00:12.540
+Hanya bisa dibaca.
+
+00:00:12.540 --> 00:00:17.870
+Kita membukanya sebagai BPK Auditor, dengan role Auditor.
+
+00:00:30.040 --> 00:00:35.430
+Menu Laporan Pemeriksaan ada di menu samping, di kelompok Laporan.
+
+00:00:37.060 --> 00:00:40.800
+Tautan PersuratanSurat masuk dan keluar.
+
+00:00:40.800 --> 00:00:43.140
+Membuka laporan surat.
+
+00:00:45.480 --> 00:00:49.350
+Tautan Peminjaman AsetRiwayat peminjaman.
+
+00:00:49.350 --> 00:00:52.450
+Membuka laporan peminjaman aset.
+
+00:00:53.980 --> 00:00:57.870
+Tautan Permintaan ATKRiwayat permintaan.
+
+00:00:57.870 --> 00:01:01.210
+Membuka laporan permintaan ATK.
+
+00:01:05.700 --> 00:01:09.190
+Tautan KendaraanPermohonan kendaraan.
+
+00:01:09.190 --> 00:01:12.590
+Membuka laporan permohonan kendaraan.
+
+00:01:13.760 --> 00:01:17.120
+Tautan Booking RuanganRiwayat booking.
+
+00:01:17.120 --> 00:01:20.180
+Membuka laporan booking ruangan.
+
+00:01:21.220 --> 00:01:25.030
+Tautan Perjalanan DinasRiwayat perjalanan.
+
+00:01:25.030 --> 00:01:28.270
+Membuka laporan perjalanan dinas.
+
+00:01:28.270 --> 00:01:30.620
+Membuka laporan surat.
+
+00:01:31.630 --> 00:01:37.550
+Sekarang tekan PersuratanSurat masuk dan keluar untuk membuka Laporan Persuratan.
+
+00:01:47.970 --> 00:01:50.160
+Tautan Kembali.
+
+00:01:50.160 --> 00:01:55.820
+Menampilkan tampilan reports index, yaitu halaman pilihan laporan.
+
+00:01:56.970 --> 00:02:01.160
+Kartu angka meringkas Surat Masuk dan Surat Keluar.
+
+00:02:01.160 --> 00:02:05.440
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:02:06.910 --> 00:02:09.830
+Tombol Filter menyaring tabel.
+
+00:02:09.830 --> 00:02:18.870
+Pilihannya Baru Dicatat, Menunggu Disposisi Kabag, Sedang Ditindaklanjuti, Selesai, dan Diserahkan ke Arsip.
+
+00:02:19.920 --> 00:02:22.150
+Coba kita pakai.
+
+00:02:22.150 --> 00:02:26.030
+Buka Filter, lalu pilih Baru Dicatat.
+
+00:02:26.980 --> 00:02:31.140
+Tabel sekarang hanya menampilkan data Baru Dicatat.
+
+00:02:31.140 --> 00:02:36.920
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:02:44.840 --> 00:02:46.760
+Kotak cari.
+
+00:02:46.760 --> 00:02:52.470
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:02:53.180 --> 00:02:57.480
+Misalnya ketik Laporan, lalu tekan Enter.
+
+00:02:58.460 --> 00:03:01.330
+Hasilnya langsung tersaring.
+
+00:03:07.430 --> 00:03:11.250
+Cetak mencetak semua baris sesuai filter.
+
+00:03:12.860 --> 00:03:15.640
+Tautan Unduh CSV.
+
+00:03:15.640 --> 00:03:19.050
+Hanya muncul pada keadaan tertentu.
+
+00:03:19.050 --> 00:03:22.050
+Membuat file CSV laporan.
+
+00:03:22.050 --> 00:03:25.540
+dari alamat menentukan laporan yang mana.
+
+00:03:26.780 --> 00:03:32.960
+Tabel ini berisi kolom Agenda, Surat, Tanggal, dan Status.
+
+00:03:32.960 --> 00:03:37.110
+Setiap baris adalah satu data dari database.
+
+00:03:38.120 --> 00:03:43.660
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:03:57.030 --> 00:04:01.030
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:04:03.440 --> 00:04:09.140
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:04:09.140 --> 00:04:14.180
+Rute menu ini ditulis di folder routes, file auditor.
+
+00:04:14.180 --> 00:04:19.340
+Rute itu menjalankan ReportViewerController, fungsi index.
+
+00:04:20.610 --> 00:04:26.320
+Menampilkan tampilan reports index, yaitu halaman pilihan laporan.
+
+00:04:27.890 --> 00:04:32.930
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:32.930 --> 00:04:41.620
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Auditor dan Super Admin.
+
+00:04:41.620 --> 00:04:45.900
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:47.660 --> 00:04:53.450
+Datanya disimpan di database MySQL, di tabel incoming letters.
+
+00:04:53.450 --> 00:04:56.070
+Surat yang diterima kantor.
+
+00:04:56.070 --> 00:05:00.290
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:05:01.900 --> 00:05:11.720
+Tabel ini menunjuk ke users, organizational units, dan users, dan ditunjuk oleh letter dispositions dan outgoing letters.
+
+00:05:11.720 --> 00:05:16.550
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:24.070 --> 00:05:25.810
+Selesai.
+
+00:05:25.810 --> 00:05:31.280
+Penjelasan lengkap setiap tombol ada di halaman belajar Laporan Pemeriksaan.

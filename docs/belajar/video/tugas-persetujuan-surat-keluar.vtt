@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.740 --> 00:00:06.110
+Menu Persetujuan Surat Keluar, di kelompok Tugas & Persetujuan.
+
+00:00:06.110 --> 00:00:11.010
+Surat keluar yang perlu diperiksa sebelum diberi nomor dan dikirim.
+
+00:00:11.010 --> 00:00:17.220
+Kita membukanya sebagai Drs. Ahmad Suryadi, dengan role Kepala Bagian.
+
+00:00:24.820 --> 00:00:31.340
+Menu Persetujuan Surat Keluar ada di menu samping, di kelompok Tugas & Persetujuan.
+
+00:00:32.050 --> 00:00:40.460
+Kartu angka meringkas Total Diajukan, Menunggu Persetujuan, Dikembalikan, dan Disetujui / Terkirim.
+
+00:00:40.460 --> 00:00:44.700
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:45.360 --> 00:00:48.290
+Tombol Filter menyaring tabel.
+
+00:00:48.290 --> 00:00:51.500
+Pilihannya Menunggu persetujuan.
+
+00:00:52.250 --> 00:00:54.180
+Kotak cari.
+
+00:00:54.180 --> 00:00:59.880
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:00.660 --> 00:01:04.960
+Misalnya ketik Undangan, lalu tekan Enter.
+
+00:01:07.210 --> 00:01:10.090
+Hasilnya langsung tersaring.
+
+00:01:12.970 --> 00:01:20.420
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:21.030 --> 00:01:28.110
+Tabel ini berisi kolom Agenda, Perihal & Tujuan, Diajukan, dan Status.
+
+00:01:28.110 --> 00:01:32.260
+Setiap baris adalah satu data dari database.
+
+00:01:32.980 --> 00:01:35.080
+Tautan Periksa.
+
+00:01:35.080 --> 00:01:38.450
+Pejabat membuka rincian surat keluar.
+
+00:01:39.300 --> 00:01:44.840
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:01:45.750 --> 00:01:53.090
+Sekarang tekan Periksa untuk membuka Rincian Surat Keluar 2026/0004.
+
+00:01:53.990 --> 00:01:56.430
+Formulir Setujui.
+
+00:01:56.430 --> 00:01:59.210
+Isiannya: Catatan.
+
+00:01:59.210 --> 00:02:03.870
+Menyetujui surat atau mengembalikannya untuk diperbaiki.
+
+00:02:03.870 --> 00:02:07.650
+Datanya ditulis ke tabel outgoing letters.
+
+00:02:13.010 --> 00:02:17.020
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:02:17.820 --> 00:02:23.510
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:02:23.510 --> 00:02:28.310
+Rute menu ini ditulis di folder routes, file pejabat.
+
+00:02:28.310 --> 00:02:34.000
+Rute itu menjalankan OutgoingLetterApprovalController, fungsi index.
+
+00:02:35.250 --> 00:02:38.000
+Membaca pilihan saringan.
+
+00:02:38.000 --> 00:02:41.780
+Bawaannya hanya surat yang menunggu keputusan.
+
+00:02:42.570 --> 00:02:46.510
+Mengambil surat beserta pembuat dan pemeriksanya.
+
+00:02:46.510 --> 00:02:52.220
+Kalau dipilih semua, draft tetap tidak ditampilkan karena belum diajukan.
+
+00:02:52.900 --> 00:02:58.380
+Menerapkan kata pencarian ke perihal, tujuan, dan nomor surat.
+
+00:02:59.110 --> 00:03:04.060
+Mengurutkan dari yang terakhir diajukan dan membaginya per halaman.
+
+00:03:05.470 --> 00:03:10.510
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:03:10.510 --> 00:03:19.460
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Kepala Bagian.
+
+00:03:19.460 --> 00:03:23.730
+Kalau gagal, controllernya tidak dijalankan.
+
+00:03:24.530 --> 00:03:30.310
+Datanya disimpan di database MySQL, di tabel outgoing letters.
+
+00:03:30.310 --> 00:03:33.590
+Surat yang dibuat dan dikirim kantor.
+
+00:03:33.590 --> 00:03:37.810
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:03:38.660 --> 00:03:45.780
+Tabel ini menunjuk ke users, incoming letters, organizational units, dan users.
+
+00:03:45.780 --> 00:03:50.610
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:03:52.790 --> 00:03:54.530
+Selesai.
+
+00:03:54.530 --> 00:04:00.190
+Penjelasan lengkap setiap tombol ada di halaman belajar Persetujuan Surat Keluar.

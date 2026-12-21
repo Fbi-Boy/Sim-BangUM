@@ -1,0 +1,148 @@
+WEBVTT
+
+00:00:00.610 --> 00:00:05.310
+Menu Permintaan ATK, di kelompok Inventaris.
+
+00:00:05.310 --> 00:00:09.600
+Mengeluarkan stok untuk permintaan yang sudah disetujui.
+
+00:00:09.600 --> 00:00:13.890
+Kita membukanya dengan akun Admin Inventaris.
+
+00:00:17.410 --> 00:00:23.260
+Menu Permintaan ATK ada di menu samping, di kelompok Inventaris.
+
+00:00:24.010 --> 00:00:26.680
+Tautan Item ATK.
+
+00:00:26.680 --> 00:00:29.740
+Membuka menu Item ATK.
+
+00:00:30.570 --> 00:00:37.400
+Kartu angka meringkas Total Permintaan, Menunggu Persetujuan, dan Siap Dikeluarkan.
+
+00:00:37.400 --> 00:00:41.630
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:42.320 --> 00:00:45.240
+Tombol Filter menyaring tabel.
+
+00:00:45.240 --> 00:00:53.230
+Pilihannya Menunggu Persetujuan, Siap Dikeluarkan, Dikeluarkan, Ditolak, dan Dibatalkan.
+
+00:00:54.070 --> 00:00:56.290
+Coba kita pakai.
+
+00:00:56.290 --> 00:01:00.740
+Buka Filter, lalu pilih Menunggu Persetujuan.
+
+00:01:01.460 --> 00:01:06.260
+Tabel sekarang hanya menampilkan data Menunggu Persetujuan.
+
+00:01:06.260 --> 00:01:12.050
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:17.500 --> 00:01:19.420
+Kotak cari.
+
+00:01:19.420 --> 00:01:25.130
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:25.880 --> 00:01:33.410
+Misalnya ketik ATK-2026-0003, lalu tekan Enter.
+
+00:01:34.120 --> 00:01:36.990
+Hasilnya langsung tersaring.
+
+00:01:42.260 --> 00:01:49.710
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:50.330 --> 00:01:53.290
+Tabel ini berisi kolom No.
+
+00:01:53.290 --> 00:02:00.340
+Permintaan, Pemohon, Keperluan, Item, Status, dan Aksi.
+
+00:02:00.340 --> 00:02:04.490
+Setiap baris adalah satu data dari database.
+
+00:02:05.270 --> 00:02:07.540
+Tombol Keluarkan Stok.
+
+00:02:07.540 --> 00:02:10.930
+Hanya muncul pada keadaan tertentu.
+
+00:02:10.930 --> 00:02:14.490
+Tombol ini membuka jendela konfirmasi.
+
+00:02:14.490 --> 00:02:21.100
+data-items membawa daftar barang, jadi jendelanya tidak perlu bertanya ke server lagi.
+
+00:02:21.780 --> 00:02:23.970
+Tombol Batalkan.
+
+00:02:23.970 --> 00:02:27.390
+Hanya muncul pada keadaan tertentu.
+
+00:02:27.390 --> 00:02:31.290
+Tombol ini membuka jendela yang meminta alasan.
+
+00:02:31.290 --> 00:02:37.290
+data-mode bernilai reject, jadi isi jendelanya berbeda dari Keluarkan Stok.
+
+00:02:38.310 --> 00:02:43.850
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:44.840 --> 00:02:48.840
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:02:49.550 --> 00:02:55.250
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:02:55.250 --> 00:03:01.020
+Rute menu ini ditulis di folder routes admin, file inventaris.
+
+00:03:01.020 --> 00:03:06.140
+Rute itu menjalankan StockRequestController, fungsi index.
+
+00:03:06.860 --> 00:03:09.700
+Membaca kata pencarian.
+
+00:03:10.380 --> 00:03:16.500
+Mengambil permintaan beserta pemohon, barang yang diminta, dan lampirannya.
+
+00:03:17.770 --> 00:03:23.690
+Kalau status yang dipilih dikenal, hanya permintaan berstatus itu yang diambil.
+
+00:03:25.000 --> 00:03:31.930
+Kata pencarian dicocokkan dengan nomor, keperluan, pemohon, dan nama barang.
+
+00:03:33.430 --> 00:03:38.480
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:03:38.480 --> 00:03:47.840
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Inventaris.
+
+00:03:47.840 --> 00:03:52.120
+Kalau gagal, controllernya tidak dijalankan.
+
+00:03:53.810 --> 00:03:59.490
+Datanya disimpan di database MySQL, di tabel stock requests.
+
+00:03:59.490 --> 00:04:03.360
+Permintaan barang habis pakai dari pegawai.
+
+00:04:03.360 --> 00:04:07.610
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:04:10.010 --> 00:04:17.670
+Tabel ini menunjuk ke users dan users, dan ditunjuk oleh stock request items dan stock transactions.
+
+00:04:17.670 --> 00:04:22.540
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:04:28.590 --> 00:04:30.330
+Selesai.
+
+00:04:30.330 --> 00:04:35.760
+Penjelasan lengkap setiap tombol ada di halaman belajar Permintaan ATK.

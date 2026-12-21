@@ -1,0 +1,214 @@
+WEBVTT
+
+00:00:01.390 --> 00:00:05.160
+Menu Kendaraan, di kelompok Kendaraan.
+
+00:00:05.160 --> 00:00:10.140
+Data mobil dinas, jadwal servis, dan pajaknya.
+
+00:00:10.140 --> 00:00:14.150
+Kita membukanya dengan akun Admin Kendaraan.
+
+00:00:22.410 --> 00:00:27.410
+Menu Kendaraan ada di menu samping, di kelompok Kendaraan.
+
+00:00:28.220 --> 00:00:36.340
+Kartu angka meringkas Total kendaraan, Tersedia, Sedang digunakan, dan Pajak / servis perlu dicek.
+
+00:00:36.340 --> 00:00:40.560
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:42.570 --> 00:00:45.500
+Tombol Filter menyaring tabel.
+
+00:00:45.500 --> 00:00:53.590
+Pilihannya Tersedia, Sedang Dipakai, Perawatan, Tidak Dipakai Lagi, dan Perlu Perhatian.
+
+00:00:54.790 --> 00:00:57.010
+Coba kita pakai.
+
+00:00:57.010 --> 00:01:00.750
+Buka Filter, lalu pilih Tersedia.
+
+00:01:01.970 --> 00:01:05.940
+Tabel sekarang hanya menampilkan data Tersedia.
+
+00:01:05.940 --> 00:01:11.710
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:17.190 --> 00:01:19.110
+Kotak cari.
+
+00:01:19.110 --> 00:01:24.820
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:25.990 --> 00:01:30.660
+Misalnya ketik Mitsubishi, lalu tekan Enter.
+
+00:01:32.480 --> 00:01:35.360
+Hasilnya langsung tersaring.
+
+00:01:41.390 --> 00:01:48.840
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:50.270 --> 00:01:53.040
+Tautan Tambah Kendaraan.
+
+00:01:53.040 --> 00:01:56.440
+Membuka formulir tambah kendaraan.
+
+00:02:02.950 --> 00:02:05.470
+Tombol Tampilan kartu.
+
+00:02:05.470 --> 00:02:09.750
+Mengganti susunan daftar menjadi kartu atau tabel.
+
+00:02:09.750 --> 00:02:17.750
+Dikerjakan JavaScript di file yang sama, baris 321 sampai 334.
+
+00:02:17.750 --> 00:02:24.510
+Pilihannya disimpan di browser dengan nama simbu vehicles view, jadi server tidak dihubungi.
+
+00:02:25.810 --> 00:02:28.280
+Tombol Tampilan tabel.
+
+00:02:28.280 --> 00:02:32.580
+Mengganti susunan daftar menjadi kartu atau tabel.
+
+00:02:32.580 --> 00:02:40.610
+Dikerjakan JavaScript di file yang sama, baris 321 sampai 334.
+
+00:02:40.610 --> 00:02:47.370
+Pilihannya disimpan di browser dengan nama simbu vehicles view, jadi server tidak dihubungi.
+
+00:02:48.250 --> 00:02:50.250
+Tautan Buka.
+
+00:02:50.250 --> 00:02:53.660
+Hanya muncul pada keadaan tertentu.
+
+00:02:53.660 --> 00:02:56.900
+Membuka rincian satu kendaraan.
+
+00:02:57.980 --> 00:03:03.520
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:03:04.710 --> 00:03:10.090
+Sekarang tekan Tambah Kendaraan untuk membuka Formulir Tambah Kendaraan.
+
+00:03:10.910 --> 00:03:13.200
+Formulir Simpan.
+
+00:03:13.200 --> 00:03:21.880
+Isiannya: Golongan, Nomor polisi, Tahun pembuatan, Merek, Model, dan lainnya.
+
+00:03:21.880 --> 00:03:24.550
+Menyimpan kendaraan baru.
+
+00:03:24.550 --> 00:03:28.020
+Datanya ditulis ke tabel vehicles.
+
+00:03:28.020 --> 00:03:31.270
+Membuka rincian satu kendaraan.
+
+00:03:37.650 --> 00:03:44.850
+Sekarang tekan Buka untuk membuka Rincian B 5678 ABC.
+
+00:03:50.320 --> 00:03:53.250
+Tautan Kartu Pemeliharaan.
+
+00:03:53.250 --> 00:03:57.430
+Membuka kartu kendaraan satu tahun untuk dicetak.
+
+00:03:59.230 --> 00:04:01.630
+Tautan Ubah Data.
+
+00:04:01.630 --> 00:04:04.970
+Membuka formulir ubah kendaraan.
+
+00:04:07.020 --> 00:04:09.870
+Formulir Simpan Catatan.
+
+00:04:09.870 --> 00:04:21.460
+Isiannya: Jenis, Tanggal pada bukti, Jenis BBM, Jumlah (liter / kWh), Total biaya (Rp), dan lainnya.
+
+00:04:21.460 --> 00:04:26.350
+Admin mencatat biaya kendaraan dari halaman rincian kendaraan.
+
+00:04:26.350 --> 00:04:34.490
+Datanya ditulis ke tabel vehicles, vehicle expenses, vehicle assignments, dan documents.
+
+00:04:35.320 --> 00:04:42.460
+Tabel ini berisi kolom Jadwal, Tujuan, Pengemudi, Jarak, dan Status.
+
+00:04:42.460 --> 00:04:46.600
+Setiap baris adalah satu data dari database.
+
+00:04:47.370 --> 00:04:49.570
+Formulir Unggah.
+
+00:04:49.570 --> 00:04:52.920
+Isiannya: Jenis dokumen.
+
+00:04:52.920 --> 00:04:57.500
+Menyimpan dokumen kendaraan, misalnya STNK.
+
+00:04:57.500 --> 00:05:01.920
+Datanya ditulis ke tabel vehicles dan documents.
+
+00:05:01.920 --> 00:05:05.260
+Membuka formulir ubah kendaraan.
+
+00:05:15.240 --> 00:05:19.250
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:05:20.580 --> 00:05:26.240
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:05:26.240 --> 00:05:31.610
+Rute menu ini ditulis di folder routes admin, file kendaraan.
+
+00:05:31.610 --> 00:05:36.550
+Rute itu menjalankan VehicleController, fungsi index.
+
+00:05:38.100 --> 00:05:40.950
+Membaca kata pencarian.
+
+00:05:42.220 --> 00:05:46.660
+Mengambil kendaraan, disaring menurut status.
+
+00:05:47.570 --> 00:05:53.280
+Kata pencarian dicocokkan dengan nomor polisi, merek, dan tipe.
+
+00:05:54.780 --> 00:05:59.180
+Mengurutkan dari yang terbaru dan membaginya per halaman.
+
+00:06:00.400 --> 00:06:05.450
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:06:05.450 --> 00:06:14.480
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Kendaraan.
+
+00:06:14.480 --> 00:06:18.760
+Kalau gagal, controllernya tidak dijalankan.
+
+00:06:20.980 --> 00:06:26.400
+Datanya disimpan di database MySQL, di tabel vehicles.
+
+00:06:26.400 --> 00:06:29.110
+Daftar kendaraan dinas.
+
+00:06:29.110 --> 00:06:33.330
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:06:34.880 --> 00:06:44.300
+Tabel ini tidak menunjuk tabel lain, dan ditunjuk oleh vehicle assignments, vehicle expenses, dan vehicle requests.
+
+00:06:44.300 --> 00:06:49.150
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:06:53.150 --> 00:06:54.890
+Selesai.
+
+00:06:54.890 --> 00:06:59.850
+Penjelasan lengkap setiap tombol ada di halaman belajar Kendaraan.

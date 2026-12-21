@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.820 --> 00:00:05.150
+Menu Laporan Kendaraan, di kelompok Kendaraan.
+
+00:00:05.150 --> 00:00:09.680
+Biaya pemeliharaan kendaraan per semester dan per tahun.
+
+00:00:09.680 --> 00:00:13.690
+Kita membukanya dengan akun Admin Kendaraan.
+
+00:00:21.980 --> 00:00:27.440
+Menu Laporan Kendaraan ada di menu samping, di kelompok Kendaraan.
+
+00:00:28.850 --> 00:00:37.780
+Kartu angka meringkas Jumlah Kendaraan, Servis dan Perbaikan, BBM, dan Pajak, Tol, Lainnya.
+
+00:00:37.780 --> 00:00:42.010
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:44.200 --> 00:00:48.840
+Tombol Filter membuka isian tambahan untuk menyaring tabel.
+
+00:00:49.970 --> 00:00:56.510
+Unduh menyimpan semua baris sesuai filter menjadi file CSV yang bisa dibuka di Excel.
+
+00:00:58.440 --> 00:01:00.260
+Tombol Cetak.
+
+00:01:00.260 --> 00:01:05.370
+Tombol ini hanya menjalankan, perintah cetak milik browser.
+
+00:01:05.370 --> 00:01:08.520
+Tidak ada data yang dikirim ke server.
+
+00:01:11.060 --> 00:01:23.590
+Tabel ini berisi kolom Kendaraan, Servis & Perbaikan, BBM, Pajak, Tol, Lainnya, Pemeliharaan 2026, dan Pagu Setahun.
+
+00:01:23.590 --> 00:01:27.750
+Setiap baris adalah satu data dari database.
+
+00:01:30.340 --> 00:01:38.300
+Sekarang kita buka layar berikutnya, Kartu Pemeliharaan B 1234 XYZ.
+
+00:01:42.540 --> 00:01:44.370
+Tombol Cetak.
+
+00:01:44.370 --> 00:01:49.470
+Tombol ini hanya menjalankan, perintah cetak milik browser.
+
+00:01:49.470 --> 00:01:52.620
+Tidak ada data yang dikirim ke server.
+
+00:01:54.810 --> 00:02:04.820
+Tabel ini berisi kolom Tanggal, Pekerjaan, Barang / Bahan, Pelaksana, Nomor Nota, Km, dan Biaya.
+
+00:02:04.820 --> 00:02:08.980
+Setiap baris adalah satu data dari database.
+
+00:02:11.330 --> 00:02:20.610
+Tabel ini berisi kolom Tanggal, Jenis, SPBU, Nomor Struk, Km, Liter, dan Biaya.
+
+00:02:20.610 --> 00:02:24.770
+Setiap baris adalah satu data dari database.
+
+00:02:25.820 --> 00:02:29.820
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:02:30.550 --> 00:02:36.230
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:02:36.230 --> 00:02:41.600
+Rute menu ini ditulis di folder routes admin, file kendaraan.
+
+00:02:41.600 --> 00:02:46.830
+Rute itu menjalankan VehicleExpenseController, fungsi report.
+
+00:02:47.710 --> 00:02:52.480
+Membaca tahun dan menjaganya di antara 2000 dan tahun ini.
+
+00:02:55.630 --> 00:02:57.910
+Membaca semester.
+
+00:02:57.910 --> 00:03:01.320
+Bawaannya semester yang sedang berjalan.
+
+00:03:02.820 --> 00:03:06.740
+Menghitung tanggal awal dan akhir semester itu.
+
+00:03:07.780 --> 00:03:15.760
+Menyiapkan cara menjumlahkan: hanya biaya yang sudah diperiksa, sesuai jenis, dan di rentang itu.
+
+00:03:18.870 --> 00:03:23.920
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:03:23.920 --> 00:03:32.950
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Kendaraan.
+
+00:03:32.950 --> 00:03:37.220
+Kalau gagal, controllernya tidak dijalankan.
+
+00:03:39.800 --> 00:03:45.850
+Datanya disimpan di database MySQL, di tabel vehicle expenses.
+
+00:03:45.850 --> 00:03:51.700
+Biaya kendaraan, misalnya BBM, tol, dan servis.
+
+00:03:51.700 --> 00:03:55.910
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:03:56.750 --> 00:04:02.550
+Tabel ini menunjuk ke users, users, users, dan lainnya.
+
+00:04:02.550 --> 00:04:07.380
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:04:10.330 --> 00:04:12.070
+Selesai.
+
+00:04:12.070 --> 00:04:17.460
+Penjelasan lengkap setiap tombol ada di halaman belajar Laporan Kendaraan.

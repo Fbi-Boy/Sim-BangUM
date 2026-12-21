@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.320 --> 00:00:04.110
+Menu Klasifikasi, di kelompok Arsip.
+
+00:00:04.110 --> 00:00:07.870
+Kode klasifikasi dan lama penyimpanannya.
+
+00:00:07.870 --> 00:00:11.590
+Kita membukanya dengan akun Petugas Arsip.
+
+00:00:14.980 --> 00:00:19.980
+Menu Klasifikasi ada di menu samping, di kelompok Arsip.
+
+00:00:20.940 --> 00:00:23.370
+Tautan Daftar Arsip.
+
+00:00:23.370 --> 00:00:26.180
+Membuka menu Daftar Arsip.
+
+00:00:26.930 --> 00:00:35.800
+Kartu angka meringkas Total Klasifikasi, Klasifikasi Aktif, Nonaktif, dan Nasib Akhir Belum Ditetapkan.
+
+00:00:35.800 --> 00:00:40.030
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:40.930 --> 00:00:43.210
+Formulir Simpan.
+
+00:00:43.210 --> 00:00:51.360
+Isiannya: Kode, Nama klasifikasi, Retensi (bulan), dan Nasib akhir.
+
+00:00:51.360 --> 00:00:54.180
+Menambah klasifikasi arsip.
+
+00:00:54.180 --> 00:00:58.760
+Datanya ditulis ke tabel archive classifications.
+
+00:00:59.430 --> 00:01:02.350
+Tombol Filter menyaring tabel.
+
+00:01:02.350 --> 00:01:05.650
+Pilihannya Aktif dan Nonaktif.
+
+00:01:06.400 --> 00:01:08.620
+Coba kita pakai.
+
+00:01:08.620 --> 00:01:12.300
+Buka Filter, lalu pilih Aktif.
+
+00:01:13.310 --> 00:01:17.250
+Tabel sekarang hanya menampilkan data Aktif.
+
+00:01:17.250 --> 00:01:23.020
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:26.240 --> 00:01:28.160
+Kotak cari.
+
+00:01:28.160 --> 00:01:33.870
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:34.600 --> 00:01:39.010
+Misalnya ketik Kearsipan, lalu tekan Enter.
+
+00:01:39.730 --> 00:01:42.600
+Hasilnya langsung tersaring.
+
+00:01:45.430 --> 00:01:52.880
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:53.680 --> 00:02:03.210
+Tabel ini berisi kolom Kode, Nama, Retensi (bulan), Nasib Akhir, Jumlah Arsip, dan Status.
+
+00:02:03.210 --> 00:02:07.370
+Setiap baris adalah satu data dari database.
+
+00:02:08.070 --> 00:02:10.060
+Tautan Ubah.
+
+00:02:10.060 --> 00:02:12.860
+Membaca kata pencarian.
+
+00:02:13.530 --> 00:02:19.070
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:19.730 --> 00:02:23.730
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:02:24.450 --> 00:02:30.130
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:02:30.130 --> 00:02:35.210
+Rute menu ini ditulis di folder routes admin, file arsip.
+
+00:02:35.210 --> 00:02:40.980
+Rute itu menjalankan ArchiveClassificationController, fungsi index.
+
+00:02:41.660 --> 00:02:44.500
+Membaca kata pencarian.
+
+00:02:45.270 --> 00:02:50.220
+Mengambil klasifikasi sekaligus jumlah arsip yang memakainya.
+
+00:02:51.030 --> 00:02:55.130
+Kata pencarian dicocokkan dengan kode dan nama.
+
+00:02:55.750 --> 00:02:59.400
+Menyaring yang aktif atau tidak aktif.
+
+00:03:00.280 --> 00:03:05.330
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:03:05.330 --> 00:03:14.110
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Petugas Arsip.
+
+00:03:14.110 --> 00:03:18.390
+Kalau gagal, controllernya tidak dijalankan.
+
+00:03:19.210 --> 00:03:25.770
+Datanya disimpan di database MySQL, di tabel archive classifications.
+
+00:03:25.770 --> 00:03:29.350
+Jenis arsip beserta lama penyimpanannya.
+
+00:03:29.350 --> 00:03:33.590
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:03:34.470 --> 00:03:40.360
+Tabel ini tidak menunjuk tabel lain, dan ditunjuk oleh archive records.
+
+00:03:40.360 --> 00:03:45.200
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:03:47.180 --> 00:03:48.920
+Selesai.
+
+00:03:48.920 --> 00:03:54.110
+Penjelasan lengkap setiap tombol ada di halaman belajar Klasifikasi.

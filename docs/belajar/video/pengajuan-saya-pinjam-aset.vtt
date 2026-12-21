@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:01.990 --> 00:00:06.180
+Menu Pinjam Aset, di kelompok Pengajuan Saya.
+
+00:00:06.180 --> 00:00:10.160
+Mengajukan pinjaman barang dan melihat statusnya.
+
+00:00:10.160 --> 00:00:15.290
+Kita membukanya sebagai Budi Santoso, dengan role Pegawai.
+
+00:00:23.940 --> 00:00:29.360
+Menu Pinjam Aset ada di menu samping, di kelompok Pengajuan Saya.
+
+00:00:30.080 --> 00:00:38.110
+Kartu angka meringkas Total Pengajuan, Menunggu Persetujuan, Sedang Dipinjam, dan Terlambat Kembali.
+
+00:00:38.110 --> 00:00:42.340
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:43.430 --> 00:00:46.340
+Tombol Filter menyaring tabel.
+
+00:00:46.340 --> 00:00:55.740
+Pilihannya Diajukan, Disetujui, Dipinjam, Terlambat, Dikembalikan, Ditolak, dan Dibatalkan.
+
+00:00:57.220 --> 00:00:59.440
+Coba kita pakai.
+
+00:00:59.440 --> 00:01:03.200
+Buka Filter, lalu pilih Diajukan.
+
+00:01:04.440 --> 00:01:08.520
+Tabel sekarang hanya menampilkan data Diajukan.
+
+00:01:08.520 --> 00:01:14.290
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:18.430 --> 00:01:20.350
+Kotak cari.
+
+00:01:20.350 --> 00:01:26.060
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:27.390 --> 00:01:34.290
+Misalnya ketik LOAN-2026-0004, lalu tekan Enter.
+
+00:01:35.570 --> 00:01:38.450
+Hasilnya langsung tersaring.
+
+00:01:47.780 --> 00:01:55.230
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:56.780 --> 00:01:59.690
+Tautan Ajukan Pinjaman.
+
+00:01:59.690 --> 00:02:02.690
+Membuka formulir pinjam aset.
+
+00:02:03.860 --> 00:02:10.570
+Tabel ini berisi kolom No Pinjaman, Aset, Tgl Mulai, dan Status.
+
+00:02:10.570 --> 00:02:14.720
+Setiap baris adalah satu data dari database.
+
+00:02:16.620 --> 00:02:22.160
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:23.540 --> 00:02:29.520
+Sekarang tekan Ajukan Pinjaman untuk membuka Formulir Pengajuan Peminjaman Aset.
+
+00:02:30.710 --> 00:02:33.840
+Formulir Ajukan Peminjaman.
+
+00:02:33.840 --> 00:02:42.270
+Isiannya: Aset yang dipinjam, Keperluan peminjaman, Mulai peminjaman, dan Rencana pengembalian.
+
+00:02:42.270 --> 00:02:45.790
+Mengirim permohonan pinjam aset ke pejabat.
+
+00:02:45.790 --> 00:02:51.670
+Datanya ditulis ke tabel assets, asset loans, dan documents.
+
+00:02:59.470 --> 00:03:03.470
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:05.160 --> 00:03:10.860
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:10.860 --> 00:03:15.820
+Rute menu ini ditulis di folder routes, file pegawai.
+
+00:03:15.820 --> 00:03:21.120
+Rute itu menjalankan AssetLoanRequestController, fungsi index.
+
+00:03:22.870 --> 00:03:27.790
+Membatasi data: hanya pinjaman milik orang yang sedang masuk.
+
+00:03:29.160 --> 00:03:35.170
+Mengambil pinjaman beserta aset dan lampirannya, disaring menurut status.
+
+00:03:36.990 --> 00:03:43.780
+Menerapkan kata pencarian, mengurutkan dari yang terbaru, dan membaginya per halaman.
+
+00:03:44.970 --> 00:03:48.990
+Menghitung jumlah pinjaman untuk setiap status.
+
+00:03:51.060 --> 00:03:56.100
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:03:56.100 --> 00:04:02.320
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh.
+
+00:04:02.320 --> 00:04:10.410
+Ada 9 role yang boleh membuka menu ini, termasuk Bendahara, Pegawai, dan Admin Persuratan.
+
+00:04:10.410 --> 00:04:14.690
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:16.380 --> 00:04:22.040
+Datanya disimpan di database MySQL, di tabel asset loans.
+
+00:04:22.040 --> 00:04:24.650
+Setiap peminjaman aset.
+
+00:04:24.650 --> 00:04:28.860
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:04:30.210 --> 00:04:33.950
+Tabel ini menunjuk ke users dan assets.
+
+00:04:33.950 --> 00:04:38.800
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:04:41.820 --> 00:04:43.560
+Selesai.
+
+00:04:43.560 --> 00:04:48.540
+Penjelasan lengkap setiap tombol ada di halaman belajar Pinjam Aset.

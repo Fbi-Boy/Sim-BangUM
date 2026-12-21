@@ -1,0 +1,172 @@
+WEBVTT
+
+00:00:01.280 --> 00:00:05.550
+Menu Pengajuan Uang, di kelompok Pengajuan Saya.
+
+00:00:05.550 --> 00:00:11.480
+Meminta uang muka atau penggantian, lalu mengirim pertanggungjawabannya.
+
+00:00:11.480 --> 00:00:16.630
+Kita membukanya sebagai Budi Santoso, dengan role Pegawai.
+
+00:00:23.990 --> 00:00:29.530
+Menu Pengajuan Uang ada di menu samping, di kelompok Pengajuan Saya.
+
+00:00:31.310 --> 00:00:39.130
+Kartu angka meringkas Total Pengajuan, Menunggu Persetujuan, Belum Ada LPJ, dan Selesai.
+
+00:00:39.130 --> 00:00:43.360
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:44.360 --> 00:00:47.280
+Tombol Filter menyaring tabel.
+
+00:00:47.280 --> 00:00:58.450
+Pilihannya Menunggu Persetujuan, Menunggu Pembayaran, Belum Ada LPJ, LPJ Diperiksa, Selesai, Ditolak, dan Dibatalkan.
+
+00:00:59.720 --> 00:01:01.940
+Coba kita pakai.
+
+00:01:01.940 --> 00:01:06.380
+Buka Filter, lalu pilih Menunggu Persetujuan.
+
+00:01:07.400 --> 00:01:12.200
+Tabel sekarang hanya menampilkan data Menunggu Persetujuan.
+
+00:01:12.200 --> 00:01:18.000
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:22.680 --> 00:01:24.600
+Kotak cari.
+
+00:01:24.600 --> 00:01:30.310
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:31.550 --> 00:01:39.050
+Misalnya ketik TRF-2026-0451, lalu tekan Enter.
+
+00:01:40.370 --> 00:01:43.240
+Hasilnya langsung tersaring.
+
+00:01:49.400 --> 00:01:56.850
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:57.680 --> 00:02:00.440
+Formulir Kirim Pengajuan.
+
+00:02:00.440 --> 00:02:09.450
+Isiannya: Jenis, Keperluan, Dasar pengajuan, Jumlah (Rp), dan Dibutuhkan tanggal.
+
+00:02:09.450 --> 00:02:12.420
+Mengirim pengajuan uang ke pejabat.
+
+00:02:12.420 --> 00:02:17.080
+Datanya ditulis ke tabel cash requests dan documents.
+
+00:02:19.820 --> 00:02:25.210
+Tabel ini berisi kolom Pengajuan, Jumlah, dan Status.
+
+00:02:25.210 --> 00:02:29.360
+Setiap baris adalah satu data dari database.
+
+00:02:30.790 --> 00:02:33.510
+Formulir Kirim LPJ.
+
+00:02:33.510 --> 00:02:38.940
+Isiannya: Jumlah terpakai (Rp) dan Keterangan.
+
+00:02:38.940 --> 00:02:42.940
+Mengirim pertanggungjawaban uang yang sudah dipakai.
+
+00:02:42.940 --> 00:02:47.590
+Datanya ditulis ke tabel cash requests dan documents.
+
+00:02:48.830 --> 00:02:54.370
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:55.430 --> 00:03:01.820
+Sekarang kita buka layar berikutnya, Rincian Jakarta, DKI Jakarta.
+
+00:03:02.680 --> 00:03:05.640
+Tautan Cetak Surat Tugas.
+
+00:03:05.640 --> 00:03:09.040
+Hanya muncul pada keadaan tertentu.
+
+00:03:09.040 --> 00:03:12.850
+Membuka surat tugas perjalanan untuk dicetak.
+
+00:03:16.360 --> 00:03:24.880
+Tabel ini berisi kolom Peserta, Uang harian, Transport, Penginapan, dan Jumlah (Rp).
+
+00:03:24.880 --> 00:03:29.020
+Setiap baris adalah satu data dari database.
+
+00:03:30.850 --> 00:03:32.900
+Tautan Unduh.
+
+00:03:32.900 --> 00:03:36.320
+Hanya muncul pada keadaan tertentu.
+
+00:03:36.320 --> 00:03:39.260
+Mengunduh lampiran pengajuan.
+
+00:03:45.900 --> 00:03:49.900
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:51.020 --> 00:03:56.720
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:56.720 --> 00:04:01.680
+Rute menu ini ditulis di folder routes, file pegawai.
+
+00:04:01.680 --> 00:04:06.750
+Rute itu menjalankan CashRequestController, fungsi index.
+
+00:04:07.640 --> 00:04:12.880
+Membatasi data: hanya pengajuan uang milik orang yang sedang masuk.
+
+00:04:14.060 --> 00:04:18.200
+Membaca pilihan status dari alamat halaman.
+
+00:04:18.920 --> 00:04:25.270
+Mengambil pengajuan beserta lampiran, penyetuju, dan perjalanan dinasnya.
+
+00:04:25.270 --> 00:04:28.660
+Status yang tidak dikenal diabaikan.
+
+00:04:29.780 --> 00:04:38.030
+Menerapkan kata pencarian ke nomor, keperluan, dan dasar pengajuan, lalu membaginya per halaman.
+
+00:04:39.220 --> 00:04:44.270
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:44.270 --> 00:04:50.480
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh.
+
+00:04:50.480 --> 00:04:58.290
+Ada 11 role yang boleh membuka menu ini, termasuk Kasubbag, Pegawai, dan Admin Persuratan.
+
+00:04:58.290 --> 00:05:02.570
+Kalau gagal, controllernya tidak dijalankan.
+
+00:05:05.650 --> 00:05:11.340
+Datanya disimpan di database MySQL, di tabel cash requests.
+
+00:05:11.340 --> 00:05:16.590
+Pengajuan uang, pembayaran, dan pertanggungjawabannya.
+
+00:05:16.590 --> 00:05:20.840
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:05:22.640 --> 00:05:29.550
+Tabel ini menunjuk ke official travel requests, users, users, dan lainnya.
+
+00:05:29.550 --> 00:05:34.380
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:39.420 --> 00:05:41.160
+Selesai.
+
+00:05:41.160 --> 00:05:46.350
+Penjelasan lengkap setiap tombol ada di halaman belajar Pengajuan Uang.

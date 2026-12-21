@@ -117,7 +117,7 @@
     bukaLipatan();
 
     // ---------- Bilah isi halaman menandai bagian yang sedang dibaca ----------
-    var bilah = semua('.bilah a').map(function (a) { return [a, document.getElementById((a.getAttribute('href') || '').slice(1))]; }).filter(function (x) { return x[1]; });
+    var bilah = semua('.bilah a[href^="#"]').map(function (a) { return [a, document.getElementById((a.getAttribute('href') || '').slice(1))]; }).filter(function (x) { return x[1]; });
     function sorot() {
         var kini = null;
         bilah.forEach(function (x) { if (x[1].getBoundingClientRect().top < 140) kini = x[0]; });
@@ -166,4 +166,15 @@
     tombolRole.forEach(function (b) { b.addEventListener('click', function () { role = b.dataset.role; tombolRole.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); saring(); }); });
     addEventListener('pageshow', kemajuan);
     saring(); kemajuan();
+})();
+
+// Video tutorial: teks narasi dibuat dari data di halaman, karena berkas .vtt tidak bisa dimuat lewat file://
+(function () {
+    document.querySelectorAll('video[data-teks]').forEach(function (v) {
+        try {
+            var t = v.addTextTrack('captions', 'Indonesia', 'id');
+            JSON.parse(v.dataset.teks).forEach(function (c) { t.addCue(new VTTCue(c[0], c[1], c[2])); });
+            t.mode = 'showing';
+        } catch (e) { /* browser tanpa VTTCue: video tetap jalan tanpa teks */ }
+    });
 })();

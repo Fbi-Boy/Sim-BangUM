@@ -1,0 +1,115 @@
+WEBVTT
+
+00:00:00.220 --> 00:00:05.330
+Di video ini kita pakai menu Aset sebagai Admin Inventaris.
+
+00:00:05.330 --> 00:00:12.080
+Kita akan menyaring, mencari, membuka rincian, dan menambah aset baru.
+
+00:00:14.600 --> 00:00:16.840
+Ini daftar aset.
+
+00:00:16.840 --> 00:00:24.210
+Setiap baris berisi kode, nama, kategori, kondisi, dan status aset.
+
+00:00:24.860 --> 00:00:28.310
+Tekan Filter untuk memilih status.
+
+00:00:28.310 --> 00:00:32.920
+Angka di sebelahnya adalah jumlah aset dengan status itu.
+
+00:00:33.560 --> 00:00:35.760
+Pilih Dipinjam.
+
+00:00:35.760 --> 00:00:39.670
+Sekarang hanya aset yang sedang dipinjam yang tampil.
+
+00:00:40.290 --> 00:00:47.020
+Di balik layar, alamat halaman ini sekarang berakhiran tanda tanya status sama dengan loaned.
+
+00:00:47.020 --> 00:00:50.890
+Controller membaca bagian itu untuk menyaring.
+
+00:00:53.500 --> 00:00:55.850
+Kembali ke semua aset.
+
+00:00:55.850 --> 00:01:00.670
+Sekarang ketik laptop di kotak cari, lalu tekan Enter.
+
+00:01:01.290 --> 00:01:03.420
+Tinggal dua laptop.
+
+00:01:03.420 --> 00:01:09.950
+Kata yang dicari dicocokkan dengan kode, nama, merek, dan kategori.
+
+00:01:10.590 --> 00:01:14.440
+Tekan Detail untuk membuka rincian satu aset.
+
+00:01:15.030 --> 00:01:22.020
+Halaman rincian menampilkan data aset beserta riwayatnya, termasuk siapa yang pernah meminjam.
+
+00:01:24.210 --> 00:01:27.020
+Sekarang tambah aset baru.
+
+00:01:27.020 --> 00:01:29.190
+Tekan Tambah Aset.
+
+00:01:29.820 --> 00:01:33.620
+Isi kode aset LPT-003.
+
+00:01:33.620 --> 00:01:37.440
+Kode ini tidak boleh sama dengan aset lain.
+
+00:01:38.080 --> 00:01:43.310
+Isi nama, pilih kategori Laptop, dan tulis mereknya.
+
+00:01:43.900 --> 00:01:45.940
+Kondisinya baik.
+
+00:01:45.940 --> 00:01:48.380
+Lalu tekan Simpan.
+
+00:01:49.000 --> 00:01:54.330
+Aset tersimpan, dan kita langsung dibawa ke halaman rinciannya.
+
+00:01:54.330 --> 00:01:57.490
+Statusnya otomatis tersedia.
+
+00:01:58.140 --> 00:02:00.420
+Sekarang kodenya.
+
+00:02:00.420 --> 00:02:03.220
+Buka halaman belajar Aset.
+
+00:02:03.850 --> 00:02:08.630
+Daftar aset disusun oleh fungsi index di AssetController.
+
+00:02:08.630 --> 00:02:14.310
+Kalau status yang dipilih dikenal, hanya aset berstatus itu yang diambil.
+
+00:02:14.310 --> 00:02:18.330
+Inilah yang bekerja saat kita memilih Dipinjam.
+
+00:02:18.970 --> 00:02:25.840
+Kata pencarian dicocokkan dengan kode, nama, merek, dan nama kategori.
+
+00:02:26.430 --> 00:02:32.420
+Angka di menu Filter dihitung di sini, satu angka untuk setiap status.
+
+00:02:33.010 --> 00:02:41.770
+Saat Simpan ditekan, fungsi store memeriksa isian, lalu membuat satu baris di tabel assets dengan status tersedia.
+
+00:02:42.350 --> 00:02:46.260
+Pemeriksaan isiannya ada di fungsi validated.
+
+00:02:46.260 --> 00:02:52.940
+Kode aset harus unik, jadi LPT-001 tidak bisa dipakai dua kali.
+
+00:02:53.570 --> 00:03:00.520
+Setelah tersimpan, pengguna dibawa ke halaman rincian aset dengan pesan Aset ditambahkan.
+
+00:03:01.930 --> 00:03:03.670
+Selesai.
+
+00:03:03.670 --> 00:03:08.030
+Penjelasan tombol yang lain ada di halaman belajar Aset.

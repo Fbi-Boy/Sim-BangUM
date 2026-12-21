@@ -1,0 +1,118 @@
+WEBVTT
+
+00:00:01.520 --> 00:00:06.800
+Menu Riwayat Disposisi, di kelompok Tugas & Persetujuan.
+
+00:00:06.800 --> 00:00:11.440
+Disposisi yang hasilnya sudah dikirim atau sudah selesai.
+
+00:00:11.440 --> 00:00:16.610
+Kita membukanya sebagai Budi Santoso, dengan role Pegawai.
+
+00:00:26.560 --> 00:00:32.920
+Menu Riwayat Disposisi ada di menu samping, di kelompok Tugas & Persetujuan.
+
+00:00:33.920 --> 00:00:41.190
+Kartu angka meringkas Total Disposisi, Prioritas Tinggi, Lewat Tenggat, dan Selesai.
+
+00:00:41.190 --> 00:00:45.420
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:46.440 --> 00:00:49.360
+Tombol Filter menyaring tabel.
+
+00:00:49.360 --> 00:00:55.510
+Pilihannya Menunggu Review, Selesai, Dibatalkan, dan Selesai.
+
+00:00:56.340 --> 00:00:58.570
+Coba kita pakai.
+
+00:00:58.570 --> 00:01:02.590
+Buka Filter, lalu pilih Menunggu Review.
+
+00:01:03.420 --> 00:01:07.720
+Tabel sekarang hanya menampilkan data Menunggu Review.
+
+00:01:07.720 --> 00:01:13.480
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:24.720 --> 00:01:26.640
+Kotak cari.
+
+00:01:26.640 --> 00:01:32.350
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:33.370 --> 00:01:37.670
+Misalnya ketik Undangan, lalu tekan Enter.
+
+00:01:47.820 --> 00:01:50.690
+Hasilnya langsung tersaring.
+
+00:01:55.870 --> 00:02:03.320
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:02:04.020 --> 00:02:11.960
+Tabel ini berisi kolom Surat & Instruksi, Pengirim, Prioritas, Tenggat, dan Status.
+
+00:02:11.960 --> 00:02:16.110
+Setiap baris adalah satu data dari database.
+
+00:02:17.000 --> 00:02:18.990
+Tautan Buka.
+
+00:02:18.990 --> 00:02:22.330
+Membuka rincian satu disposisi.
+
+00:02:23.160 --> 00:02:28.700
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:29.820 --> 00:02:33.830
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:02:34.680 --> 00:02:40.360
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:02:40.360 --> 00:02:45.310
+Rute menu ini ditulis di folder routes, file pegawai.
+
+00:02:45.310 --> 00:02:50.740
+Rute itu menjalankan MyDispositionController, fungsi history.
+
+00:02:51.670 --> 00:02:56.090
+Memakai fungsi list yang sama dengan Disposisi Saya.
+
+00:02:56.090 --> 00:03:02.210
+Bedanya, yang diambil hanya disposisi yang sudah dikirim atau sudah selesai.
+
+00:03:03.830 --> 00:03:08.870
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:03:08.870 --> 00:03:15.090
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh.
+
+00:03:15.090 --> 00:03:23.040
+Ada 13 role yang boleh membuka menu ini, termasuk Super Admin, Kepala Bagian, dan Kasubbag.
+
+00:03:23.040 --> 00:03:27.320
+Kalau gagal, controllernya tidak dijalankan.
+
+00:03:28.120 --> 00:03:34.170
+Datanya disimpan di database MySQL, di tabel letter dispositions.
+
+00:03:34.170 --> 00:03:38.650
+Perintah menindaklanjuti surat dari atasan ke bawahan.
+
+00:03:38.650 --> 00:03:42.920
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:03:43.720 --> 00:03:55.730
+Tabel ini menunjuk ke users, letter dispositions, incoming letters, dan lainnya, dan ditunjuk oleh letter disposition updates dan letter dispositions.
+
+00:03:55.730 --> 00:04:00.580
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:04:05.070 --> 00:04:06.820
+Selesai.
+
+00:04:06.820 --> 00:04:12.410
+Penjelasan lengkap setiap tombol ada di halaman belajar Riwayat Disposisi.

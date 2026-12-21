@@ -1,0 +1,154 @@
+WEBVTT
+
+00:00:00.840 --> 00:00:04.820
+Menu Pembayaran Uang, di kelompok Keuangan.
+
+00:00:04.820 --> 00:00:10.160
+Membayar pengajuan uang yang disetujui dan memeriksa pertanggungjawabannya.
+
+00:00:10.160 --> 00:00:16.090
+Kita membukanya sebagai Retno Wulansari, dengan role Bendahara Pengeluaran.
+
+00:00:28.650 --> 00:00:33.860
+Menu Pembayaran Uang ada di menu samping, di kelompok Keuangan.
+
+00:00:34.670 --> 00:00:42.530
+Kartu angka meringkas Total Pengajuan, Menunggu Pembayaran, LPJ Perlu Diperiksa, dan Selesai.
+
+00:00:42.530 --> 00:00:46.750
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:48.360 --> 00:00:51.270
+Tombol Filter menyaring tabel.
+
+00:00:51.270 --> 00:00:58.590
+Pilihannya Perlu Dibayar, LPJ Perlu Diperiksa, Belum Ada LPJ, dan Selesai.
+
+00:01:00.410 --> 00:01:02.620
+Coba kita pakai.
+
+00:01:02.620 --> 00:01:06.540
+Buka Filter, lalu pilih Perlu Dibayar.
+
+00:01:07.870 --> 00:01:12.140
+Tabel sekarang hanya menampilkan data Perlu Dibayar.
+
+00:01:12.140 --> 00:01:17.910
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:29.750 --> 00:01:31.680
+Kotak cari.
+
+00:01:31.680 --> 00:01:37.380
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:38.580 --> 00:01:46.080
+Misalnya ketik TRF-2026-0451, lalu tekan Enter.
+
+00:01:48.260 --> 00:01:51.130
+Hasilnya langsung tersaring.
+
+00:01:58.610 --> 00:02:06.060
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:02:07.740 --> 00:02:14.080
+Tabel ini berisi kolom Pengaju, Keperluan, Jumlah, dan Status.
+
+00:02:14.080 --> 00:02:18.230
+Setiap baris adalah satu data dari database.
+
+00:02:19.710 --> 00:02:22.470
+Formulir Terima LPJ.
+
+00:02:22.470 --> 00:02:26.080
+Isiannya: Nomor bukti selisih.
+
+00:02:26.080 --> 00:02:30.220
+Menerima atau mengembalikan pertanggungjawaban uang.
+
+00:02:30.220 --> 00:02:35.700
+Datanya ditulis ke tabel cash requests dan official travel requests.
+
+00:02:37.900 --> 00:02:40.160
+Tombol Kembalikan.
+
+00:02:40.160 --> 00:02:43.570
+Hanya muncul pada keadaan tertentu.
+
+00:02:43.570 --> 00:02:47.720
+Menerima atau mengembalikan pertanggungjawaban uang.
+
+00:02:47.720 --> 00:02:53.200
+Datanya ditulis ke tabel cash requests dan official travel requests.
+
+00:02:54.680 --> 00:02:57.420
+Formulir Sudah Dibayar.
+
+00:02:57.420 --> 00:03:01.870
+Isiannya: Tanggal bayar dan Nomor bukti transfer.
+
+00:03:01.870 --> 00:03:05.130
+Mencatat uang yang sudah dibayarkan.
+
+00:03:05.130 --> 00:03:08.920
+Datanya ditulis ke tabel cash requests.
+
+00:03:11.260 --> 00:03:16.800
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:03:17.880 --> 00:03:21.890
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:23.960 --> 00:03:29.650
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:29.650 --> 00:03:34.960
+Rute menu ini ditulis di folder routes admin, file keuangan.
+
+00:03:34.960 --> 00:03:40.040
+Rute itu menjalankan CashRequestController, fungsi index.
+
+00:03:42.200 --> 00:03:46.340
+Membaca pilihan status dan kata pencarian.
+
+00:03:47.790 --> 00:03:51.280
+Menghitung jumlah pengajuan per status.
+
+00:03:51.280 --> 00:03:57.800
+Bendahara hanya melihat status yang tercantum di LABELS, yaitu yang sudah disetujui.
+
+00:03:59.270 --> 00:04:03.080
+Menampilkan tampilan cash-requests index.
+
+00:04:03.930 --> 00:04:07.650
+Status yang belum punya pengajuan diisi nol.
+
+00:04:09.670 --> 00:04:14.720
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:14.720 --> 00:04:23.320
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Bendahara.
+
+00:04:23.320 --> 00:04:27.600
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:30.130 --> 00:04:35.810
+Datanya disimpan di database MySQL, di tabel cash requests.
+
+00:04:35.810 --> 00:04:41.060
+Pengajuan uang, pembayaran, dan pertanggungjawabannya.
+
+00:04:41.060 --> 00:04:45.320
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:04:46.580 --> 00:04:53.490
+Tabel ini menunjuk ke official travel requests, users, users, dan lainnya.
+
+00:04:53.490 --> 00:04:58.320
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:01.950 --> 00:05:03.690
+Selesai.
+
+00:05:03.690 --> 00:05:08.860
+Penjelasan lengkap setiap tombol ada di halaman belajar Pembayaran Uang.

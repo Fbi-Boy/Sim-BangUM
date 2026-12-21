@@ -1,0 +1,172 @@
+WEBVTT
+
+00:00:01.600 --> 00:00:06.170
+Menu Item ATK, di kelompok Inventaris.
+
+00:00:06.170 --> 00:00:09.900
+Daftar alat tulis kantor beserta stoknya.
+
+00:00:09.900 --> 00:00:14.190
+Kita membukanya dengan akun Admin Inventaris.
+
+00:00:22.290 --> 00:00:27.990
+Menu Item ATK ada di menu samping, di kelompok Inventaris.
+
+00:00:28.810 --> 00:00:35.810
+Kartu angka meringkas Total Item, Stok Aman, Stok Rendah, dan Stok Habis.
+
+00:00:35.810 --> 00:00:40.040
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:42.190 --> 00:00:45.100
+Tombol Filter menyaring tabel.
+
+00:00:45.100 --> 00:00:50.810
+Pilihannya Aman, Stok Rendah, Habis, dan Nonaktif.
+
+00:00:51.670 --> 00:00:53.880
+Coba kita pakai.
+
+00:00:53.880 --> 00:00:57.410
+Buka Filter, lalu pilih Aman.
+
+00:00:59.020 --> 00:01:02.740
+Tabel sekarang hanya menampilkan data Aman.
+
+00:01:02.740 --> 00:01:08.500
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:26.940 --> 00:01:28.860
+Kotak cari.
+
+00:01:28.860 --> 00:01:34.570
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:35.440 --> 00:01:39.910
+Misalnya ketik MAP-1, lalu tekan Enter.
+
+00:01:43.110 --> 00:01:45.980
+Hasilnya langsung tersaring.
+
+00:01:50.900 --> 00:01:58.350
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:01:59.090 --> 00:02:01.590
+Tautan Tambah Item.
+
+00:02:01.590 --> 00:02:05.290
+Membuka formulir tambah item ATK.
+
+00:02:06.250 --> 00:02:14.580
+Tabel ini berisi kolom SKU, Nama, Kategori, Stok, Minimum, dan Status.
+
+00:02:14.580 --> 00:02:18.740
+Setiap baris adalah satu data dari database.
+
+00:02:19.670 --> 00:02:21.920
+Tautan Kartu Stok.
+
+00:02:21.920 --> 00:02:25.430
+Membuka rincian satu item ATK.
+
+00:02:26.270 --> 00:02:31.810
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:32.860 --> 00:02:38.370
+Sekarang tekan Tambah Item untuk membuka Formulir Tambah Item ATK.
+
+00:02:42.370 --> 00:02:44.670
+Formulir Simpan.
+
+00:02:44.670 --> 00:02:53.870
+Isiannya: SKU, Nama item, Kategori, Satuan, Stok awal, dan Stok minimum.
+
+00:02:53.870 --> 00:02:56.880
+Menyimpan item ATK baru.
+
+00:02:56.880 --> 00:03:03.590
+Datanya ditulis ke tabel supply items, stock transactions, dan stock requests.
+
+00:03:03.590 --> 00:03:07.110
+Membuka rincian satu item ATK.
+
+00:03:17.680 --> 00:03:22.260
+Sekarang tekan Kartu Stok untuk membuka Rincian Map Plastik.
+
+00:03:24.200 --> 00:03:26.700
+Tautan Ubah Item.
+
+00:03:26.700 --> 00:03:29.810
+Membuka formulir ubah item.
+
+00:03:31.370 --> 00:03:33.820
+Formulir Simpan Stok.
+
+00:03:33.820 --> 00:03:40.130
+Isiannya: Jenis, Jumlah (pcs), dan Keterangan.
+
+00:03:40.130 --> 00:03:44.150
+Mengubah jumlah stok dari halaman rincian item.
+
+00:03:44.150 --> 00:03:50.850
+Datanya ditulis ke tabel supply items, stock transactions, dan stock requests.
+
+00:03:51.780 --> 00:03:58.830
+Tabel ini berisi kolom Waktu, Jenis, Jumlah, Sisa, dan Keterangan.
+
+00:03:58.830 --> 00:04:02.980
+Setiap baris adalah satu data dari database.
+
+00:04:13.480 --> 00:04:17.480
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:04:18.310 --> 00:04:24.000
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:04:24.000 --> 00:04:29.770
+Rute menu ini ditulis di folder routes admin, file inventaris.
+
+00:04:29.770 --> 00:04:34.920
+Rute itu menjalankan SupplyItemController, fungsi index.
+
+00:04:35.780 --> 00:04:38.620
+Membaca kata pencarian.
+
+00:04:39.450 --> 00:04:42.840
+Mengambil barang beserta kategorinya.
+
+00:04:43.890 --> 00:04:51.170
+Menyaring menurut keadaan stok: aman, rendah, habis, atau nonaktif.
+
+00:04:52.010 --> 00:04:58.040
+Kata pencarian dicocokkan dengan kode barang, nama, dan kategori.
+
+00:04:59.170 --> 00:05:04.220
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:05:04.220 --> 00:05:13.580
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Inventaris.
+
+00:05:13.580 --> 00:05:17.860
+Kalau gagal, controllernya tidak dijalankan.
+
+00:05:18.740 --> 00:05:24.390
+Datanya disimpan di database MySQL, di tabel supply items.
+
+00:05:24.390 --> 00:05:28.520
+Barang habis pakai beserta jumlah stoknya saat ini.
+
+00:05:28.520 --> 00:05:32.740
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:05:33.940 --> 00:05:41.770
+Tabel ini menunjuk ke supply categories, dan ditunjuk oleh stock request items dan stock transactions.
+
+00:05:41.770 --> 00:05:46.620
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:49.680 --> 00:05:51.420
+Selesai.
+
+00:05:51.420 --> 00:05:56.650
+Penjelasan lengkap setiap tombol ada di halaman belajar Item ATK.

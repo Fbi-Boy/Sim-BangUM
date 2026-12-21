@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00:00.250 --> 00:00:12.500
+Setiap kali menu atau tombol diklik, Laravel menjalankan kode dengan urutan yang selalu sama: rute, penjaga, controller, model, lalu tampilan.
+
+00:00:12.500 --> 00:00:17.600
+Kita ikuti satu contoh, menu Booking Ruangan milik pegawai.
+
+00:00:20.070 --> 00:00:24.310
+Budi menekan menu Booking Ruangan di menu samping.
+
+00:00:24.890 --> 00:00:30.140
+Browser meminta alamat pegawai, room bookings, ke server.
+
+00:00:30.140 --> 00:00:32.800
+Halaman ini yang kembali.
+
+00:00:32.800 --> 00:00:37.050
+Sekarang kita lihat apa yang terjadi di antaranya.
+
+00:00:37.690 --> 00:00:42.220
+Setiap halaman belajar menu punya Alur belajar program.
+
+00:00:42.220 --> 00:00:46.640
+Urutan filenya sama dengan urutan kerja aplikasi.
+
+00:00:46.640 --> 00:00:49.530
+Kita ikuti satu per satu.
+
+00:00:50.160 --> 00:00:53.620
+Langkah pertama: menu samping.
+
+00:00:53.620 --> 00:01:00.270
+Di file sidebar, menu ini menyebut nama rutenya, pegawai room bookings index.
+
+00:01:00.890 --> 00:01:03.760
+Langkah kedua: rute.
+
+00:01:03.760 --> 00:01:06.780
+Rute adalah daftar alamat.
+
+00:01:06.780 --> 00:01:12.350
+Setiap alamat ditulis bersama controller dan fungsi yang menjalankannya.
+
+00:01:12.990 --> 00:01:15.010
+Ini rutenya.
+
+00:01:15.010 --> 00:01:21.750
+Alamat pegawai room bookings dijalankan oleh RoomBookingRequestController, fungsi index.
+
+00:01:21.750 --> 00:01:25.630
+Rute ini ditulis di file routes pegawai.
+
+00:01:26.280 --> 00:01:30.990
+Langkah ketiga: penjaga, atau middleware.
+
+00:01:30.990 --> 00:01:39.930
+Sebelum controller berjalan, Laravel memeriksa: sudah login, akunnya aktif, dan boleh membuka menu ini.
+
+00:01:40.570 --> 00:01:43.180
+Contohnya penjaga ini.
+
+00:01:43.180 --> 00:01:49.800
+Kalau akunnya dinonaktifkan, orang itu langsung dikeluarkan dan kembali ke halaman login.
+
+00:01:50.460 --> 00:01:55.000
+Kalau semua aman, permintaan diteruskan ke tujuan.
+
+00:01:55.000 --> 00:02:00.290
+Kalau satu saja gagal, controllernya tidak pernah dijalankan.
+
+00:02:00.960 --> 00:02:04.100
+Langkah keempat: controller.
+
+00:02:04.100 --> 00:02:07.960
+Inilah fungsi index yang dijalankan rute tadi.
+
+00:02:08.600 --> 00:02:15.200
+Pertama, datanya dibatasi: hanya booking yang diajukan oleh orang yang sedang masuk.
+
+00:02:15.200 --> 00:02:19.240
+Budi tidak bisa melihat booking milik orang lain.
+
+00:02:19.880 --> 00:02:26.600
+Lalu booking diambil beserta ruangannya, disaring menurut status dan kata pencarian.
+
+00:02:27.240 --> 00:02:32.520
+Terakhir, controller memanggil tampilan dan mengirim datanya ke sana.
+
+00:02:33.120 --> 00:02:36.010
+Langkah kelima: model.
+
+00:02:36.010 --> 00:02:39.990
+Controller tidak menulis perintah database sendiri.
+
+00:02:39.990 --> 00:02:45.390
+Ia memakai model RoomBooking, yang mewakili tabel room bookings.
+
+00:02:46.140 --> 00:02:49.410
+Langkah keenam: tampilan Blade.
+
+00:02:49.410 --> 00:02:53.340
+Blade adalah HTML dengan sedikit perintah.
+
+00:02:53.340 --> 00:03:00.580
+Foreach mengulang satu baris tabel untuk setiap booking, dan kurung kurawal ganda mencetak isinya.
+
+00:03:01.520 --> 00:03:06.140
+Hasilnya dikirim ke browser sebagai halaman HTML.
+
+00:03:06.140 --> 00:03:09.220
+Itulah tabel yang kita lihat tadi.
+
+00:03:10.110 --> 00:03:14.380
+Untuk tombol yang mengirim data, urutannya sama.
+
+00:03:14.380 --> 00:03:21.960
+Bedanya, formulir dikirim dengan metode POST, dan fungsinya bukan index melainkan store.
+
+00:03:22.700 --> 00:03:27.510
+Formulir ini dikirim ke alamat yang sama dengan metode POST.
+
+00:03:27.510 --> 00:03:30.630
+Rutenya menjalankan fungsi store.
+
+00:03:31.610 --> 00:03:35.360
+Di fungsi store, isian diperiksa dulu.
+
+00:03:35.360 --> 00:03:40.860
+Ruangan wajib dipilih, dan nomornya harus ada di tabel rooms.
+
+00:03:41.510 --> 00:03:48.860
+Kalau ada yang salah, Laravel kembali ke formulir dengan pesan galat, dan tidak ada yang disimpan.
+
+00:03:49.470 --> 00:03:55.870
+Kalau semua lolos, model RoomBooking menyimpan satu baris baru dengan status submitted.
+
+00:03:56.460 --> 00:04:01.330
+Lalu browser diarahkan kembali ke daftar dengan pesan berhasil.
+
+00:04:01.330 --> 00:04:11.360
+Halaman daftar itu kembali melewati urutan yang sama: rute, penjaga, controller index, model, tampilan.
+
+00:04:15.270 --> 00:04:23.630
+Ringkasnya: alamat, rute, penjaga, controller, model, lalu tampilan.
+
+00:04:23.630 --> 00:04:27.730
+Pakai urutan ini untuk membaca menu mana pun.
+
+00:04:27.730 --> 00:04:34.030
+Halaman belajar setiap menu sudah menyusunnya untukmu di bagian Alur belajar program.

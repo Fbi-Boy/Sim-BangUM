@@ -1,0 +1,145 @@
+WEBVTT
+
+00:00:01.190 --> 00:00:04.900
+Menu Kegiatan, di kelompok Protokol.
+
+00:00:04.900 --> 00:00:11.910
+Mengajukan kegiatan, menyusun acara, membagi tugas, lalu melaporkannya.
+
+00:00:11.910 --> 00:00:15.850
+Kita membukanya dengan akun Admin Protokol.
+
+00:00:25.610 --> 00:00:30.550
+Menu Kegiatan ada di menu samping, di kelompok Protokol.
+
+00:00:31.820 --> 00:00:39.460
+Kartu angka meringkas Total Kegiatan, Perlu Laporan, Menunggu Persetujuan, dan Persiapan.
+
+00:00:39.460 --> 00:00:43.690
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:45.380 --> 00:00:48.290
+Tombol Filter menyaring tabel.
+
+00:00:48.290 --> 00:00:57.240
+Pilihannya Perlu Laporan, Menunggu Persetujuan, Persiapan, Selesai, Ditolak, dan Dibatalkan.
+
+00:00:59.380 --> 00:01:01.600
+Coba kita pakai.
+
+00:01:01.600 --> 00:01:05.460
+Buka Filter, lalu pilih Perlu Laporan.
+
+00:01:07.030 --> 00:01:11.210
+Tabel sekarang hanya menampilkan data Perlu Laporan.
+
+00:01:11.210 --> 00:01:16.980
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:25.080 --> 00:01:27.000
+Kotak cari.
+
+00:01:27.000 --> 00:01:32.710
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:34.550 --> 00:01:38.880
+Misalnya ketik Kunjungan, lalu tekan Enter.
+
+00:01:44.880 --> 00:01:47.750
+Hasilnya langsung tersaring.
+
+00:01:55.920 --> 00:02:03.370
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:02:04.770 --> 00:02:07.310
+Tautan Kegiatan Baru.
+
+00:02:07.310 --> 00:02:10.460
+Membuka formulir kegiatan baru.
+
+00:02:12.350 --> 00:02:20.700
+Tabel ini berisi kolom Kegiatan, Jadwal, Tempat, Petugas, Status, dan Aksi.
+
+00:02:20.700 --> 00:02:24.860
+Setiap baris adalah satu data dari database.
+
+00:02:25.790 --> 00:02:28.330
+Tautan Isi Laporan.
+
+00:02:28.330 --> 00:02:31.520
+Membuka rincian satu kegiatan.
+
+00:02:33.170 --> 00:02:38.710
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:39.850 --> 00:02:45.050
+Sekarang tekan Kegiatan Baru untuk membuka Formulir Kegiatan Baru.
+
+00:02:53.300 --> 00:02:55.750
+Formulir Ajukan.
+
+00:02:55.750 --> 00:03:05.470
+Isiannya: Nama kegiatan, Jenis, Pejabat yang memimpin atau hadir, Mulai, Selesai, dan lainnya.
+
+00:03:05.470 --> 00:03:09.000
+Membuat kegiatan baru dan mengajukannya.
+
+00:03:09.000 --> 00:03:15.710
+Datanya ditulis ke tabel events, documents, rooms, dan room bookings.
+
+00:03:15.710 --> 00:03:18.900
+Membuka rincian satu kegiatan.
+
+00:03:32.220 --> 00:03:36.230
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:37.430 --> 00:03:43.130
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:43.130 --> 00:03:48.450
+Rute menu ini ditulis di folder routes admin, file protokol.
+
+00:03:48.450 --> 00:03:53.200
+Rute itu menjalankan EventController, fungsi index.
+
+00:03:53.940 --> 00:03:56.790
+Membaca kata pencarian.
+
+00:03:59.830 --> 00:04:06.800
+Mengambil kegiatan beserta ruangannya, sekaligus jumlah tugas dan jumlah yang sudah selesai.
+
+00:04:07.960 --> 00:04:10.740
+Menyaring menurut status.
+
+00:04:12.390 --> 00:04:19.470
+Kata pencarian dicocokkan dengan nomor, nama, tempat, dan pemimpin acara.
+
+00:04:21.150 --> 00:04:26.190
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:26.190 --> 00:04:35.240
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin dan Admin Protokol.
+
+00:04:35.240 --> 00:04:39.520
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:41.380 --> 00:04:46.670
+Datanya disimpan di database MySQL, di tabel events.
+
+00:04:46.670 --> 00:04:49.730
+Kegiatan atau acara resmi.
+
+00:04:49.730 --> 00:04:53.950
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:04:54.930 --> 00:05:05.950
+Tabel ini menunjuk ke users, room bookings, rooms, dan users, dan ditunjuk oleh event agendas, event guests, dan event tasks.
+
+00:05:05.950 --> 00:05:10.780
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:14.680 --> 00:05:16.420
+Selesai.
+
+00:05:16.420 --> 00:05:21.230
+Penjelasan lengkap setiap tombol ada di halaman belajar Kegiatan.

@@ -1,0 +1,145 @@
+WEBVTT
+
+00:00:00.590 --> 00:00:06.140
+Menu Surat Menunggu Disposisi, di kelompok Tugas & Persetujuan.
+
+00:00:06.140 --> 00:00:11.600
+Surat masuk yang sudah diteruskan admin dan perlu dibagikan ke bawahan.
+
+00:00:11.600 --> 00:00:17.810
+Kita membukanya sebagai Drs. Ahmad Suryadi, dengan role Kepala Bagian.
+
+00:00:25.970 --> 00:00:32.670
+Menu Surat Menunggu Disposisi ada di menu samping, di kelompok Tugas & Persetujuan.
+
+00:00:33.600 --> 00:00:42.710
+Kartu angka meringkas Menunggu Disposisi, Diteruskan Hari Ini, Segera / Sangat Segera, dan Lebih dari 3 Hari.
+
+00:00:42.710 --> 00:00:46.940
+Angkanya dihitung ulang setiap kali halaman dibuka.
+
+00:00:47.800 --> 00:00:50.730
+Tombol Filter menyaring tabel.
+
+00:00:50.730 --> 00:00:55.460
+Pilihannya Biasa, Segera, dan Sangat Segera.
+
+00:00:56.270 --> 00:00:58.480
+Coba kita pakai.
+
+00:00:58.480 --> 00:01:02.100
+Buka Filter, lalu pilih Biasa.
+
+00:01:02.860 --> 00:01:06.710
+Tabel sekarang hanya menampilkan data Biasa.
+
+00:01:06.710 --> 00:01:12.480
+Pilihan itu ikut tertulis di alamat halaman, lalu dibaca controller.
+
+00:01:32.980 --> 00:01:34.900
+Kotak cari.
+
+00:01:34.900 --> 00:01:40.610
+Kata yang diketik dicari di seluruh data, bukan hanya yang tampil di layar.
+
+00:01:41.630 --> 00:01:46.080
+Misalnya ketik Permohonan, lalu tekan Enter.
+
+00:01:49.930 --> 00:01:52.810
+Hasilnya langsung tersaring.
+
+00:02:02.980 --> 00:02:10.430
+Unduh menyimpan semua baris sesuai filter menjadi file CSV untuk Excel, dan Cetak mencetaknya.
+
+00:02:11.670 --> 00:02:14.630
+Tabel ini berisi kolom No.
+
+00:02:14.630 --> 00:02:19.630
+Agenda, Surat, Pengirim, dan Diteruskan.
+
+00:02:19.630 --> 00:02:23.770
+Setiap baris adalah satu data dari database.
+
+00:02:24.740 --> 00:02:27.370
+Tautan Disposisikan.
+
+00:02:27.370 --> 00:02:31.820
+Membuka formulir disposisi pertama untuk satu surat.
+
+00:02:32.630 --> 00:02:38.170
+Di bawah tabel, kita bisa mengatur jumlah baris dan pindah halaman.
+
+00:02:39.260 --> 00:02:44.580
+Sekarang tekan Disposisikan untuk membuka Formulir Beri Disposisi.
+
+00:02:55.710 --> 00:02:58.610
+Formulir Kirim Disposisi.
+
+00:02:58.610 --> 00:03:03.820
+Isiannya: Instruksi, Prioritas, dan Tenggat.
+
+00:03:03.820 --> 00:03:07.760
+Mengirim disposisi dari satu surat ke bawahan.
+
+00:03:07.760 --> 00:03:15.730
+Datanya ditulis ke tabel incoming letters, letter dispositions, dan letter disposition updates.
+
+00:03:15.730 --> 00:03:20.370
+Membuka formulir untuk meneruskan disposisi ke bawahan.
+
+00:03:29.730 --> 00:03:33.730
+Sekarang kita lihat kodenya di halaman belajar.
+
+00:03:35.180 --> 00:03:40.860
+Saat menu dibuka, alamat halamannya dicocokkan dengan daftar rute.
+
+00:03:40.860 --> 00:03:45.650
+Rute menu ini ditulis di folder routes, file pejabat.
+
+00:03:45.650 --> 00:03:50.950
+Rute itu menjalankan DispositionController, fungsi index.
+
+00:03:51.890 --> 00:03:56.610
+Halaman ini hanya untuk Kepala Bagian dan Super Admin.
+
+00:03:57.470 --> 00:04:02.120
+Menyiapkan pencarian surat yang menunggu disposisi orang ini.
+
+00:04:02.960 --> 00:04:07.560
+Membaca pilihan tingkat kesegeraan dari alamat halaman.
+
+00:04:09.060 --> 00:04:13.290
+Mengambil suratnya beserta tujuan dan pencatatnya.
+
+00:04:13.290 --> 00:04:17.530
+Kalau kesegeraan dipilih, hasilnya disaring.
+
+00:04:18.780 --> 00:04:23.820
+Sebelum fungsi itu berjalan, permintaan diperiksa penjaga.
+
+00:04:23.820 --> 00:04:34.170
+Harus sudah login, akunnya harus aktif, dan harus punya role yang boleh, yaitu Super Admin, Kepala Bagian, dan Kasubbag.
+
+00:04:34.170 --> 00:04:38.450
+Kalau gagal, controllernya tidak dijalankan.
+
+00:04:39.580 --> 00:04:45.370
+Datanya disimpan di database MySQL, di tabel incoming letters.
+
+00:04:45.370 --> 00:04:47.990
+Surat yang diterima kantor.
+
+00:04:47.990 --> 00:04:52.210
+Tabel ini dibaca dan ditulis lewat sebuah model.
+
+00:04:53.180 --> 00:05:03.000
+Tabel ini menunjuk ke users, organizational units, dan users, dan ditunjuk oleh letter dispositions dan outgoing letters.
+
+00:05:03.000 --> 00:05:07.830
+Tanda panahnya adalah kolom yang menyimpan nomor id tabel lain.
+
+00:05:10.930 --> 00:05:12.680
+Selesai.
+
+00:05:12.680 --> 00:05:18.650
+Penjelasan lengkap setiap tombol ada di halaman belajar Surat Menunggu Disposisi.

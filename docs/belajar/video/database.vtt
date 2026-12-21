@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.270 --> 00:00:03.910
+Video ini menjelaskan alur database.
+
+00:00:03.910 --> 00:00:11.540
+Kita lihat ke mana data pergi saat tombol ditekan, dan bagaimana satu tabel terhubung dengan tabel lain.
+
+00:00:13.890 --> 00:00:19.550
+Semua data SIM-BangUM disimpan di database MySQL bernama sim bangum.
+
+00:00:19.550 --> 00:00:26.380
+Nama dan alamatnya ditulis di file .env, lalu dibaca oleh file config database.
+
+00:00:28.920 --> 00:00:32.000
+Database berisi banyak tabel.
+
+00:00:32.000 --> 00:00:44.200
+Di katalog ini, tabelnya dikelompokkan menurut bagian: akun, kepegawaian, ruangan, aset, persuratan, kendaraan, dan seterusnya.
+
+00:00:44.970 --> 00:00:51.970
+Kita ambil satu contoh: tabel room bookings, tempat semua booking ruangan disimpan.
+
+00:00:52.640 --> 00:00:55.340
+Tabel mirip lembar Excel.
+
+00:00:55.340 --> 00:01:04.240
+Setiap kolom adalah satu jenis keterangan, misalnya nomor booking, ruangan, waktu mulai, dan status.
+
+00:01:04.240 --> 00:01:07.560
+Setiap baris adalah satu booking.
+
+00:01:08.310 --> 00:01:14.150
+Kolom id adalah kunci utama, yaitu nomor unik setiap baris.
+
+00:01:14.150 --> 00:01:17.880
+Tidak ada dua baris dengan id yang sama.
+
+00:01:18.720 --> 00:01:21.990
+Sekarang kita lihat isinya langsung.
+
+00:01:21.990 --> 00:01:27.550
+Ini tabel room bookings di database contoh, sebelum ada booking baru.
+
+00:01:27.550 --> 00:01:29.900
+Ada lima baris.
+
+00:01:30.600 --> 00:01:35.580
+Kita masuk sebagai Budi, lalu mengajukan booking ruangan.
+
+00:01:36.990 --> 00:01:42.880
+Isi waktu, jumlah peserta, ruangan, dan keperluannya.
+
+00:01:45.000 --> 00:01:47.130
+Tekan Ajukan.
+
+00:01:47.130 --> 00:01:52.370
+Controller memeriksa isiannya, lalu model RoomBooking menyimpannya.
+
+00:01:53.080 --> 00:01:59.610
+Booking terkirim, nomornya RB-2026-0006.
+
+00:02:00.250 --> 00:02:05.250
+Di database, muncul satu baris baru di room bookings.
+
+00:02:05.250 --> 00:02:10.100
+Statusnya submitted, artinya menunggu persetujuan.
+
+00:02:11.820 --> 00:02:16.220
+Perhatikan kolom requester user id. Isinya empat.
+
+00:02:16.220 --> 00:02:21.720
+Itu bukan nama, melainkan nomor id Budi di tabel users.
+
+00:02:23.050 --> 00:02:26.840
+Ini baris nomor empat di tabel users.
+
+00:02:26.840 --> 00:02:35.020
+Dengan menyimpan nomornya saja, nama Budi cukup ditulis sekali, dan semua tabel lain tinggal menunjuk ke sini.
+
+00:02:35.740 --> 00:02:40.660
+Sekarang Siti, Kasubbag, menyetujui booking itu.
+
+00:02:57.680 --> 00:03:04.710
+Di Inbox Persetujuan, tekan Setujui, lalu Setujui lagi di kotak konfirmasi.
+
+00:03:06.560 --> 00:03:10.560
+Kali ini tidak ada baris baru di room bookings.
+
+00:03:10.560 --> 00:03:19.820
+Baris yang sama diubah: statusnya menjadi approved, dan kolom approved by berisi tiga, yaitu nomor id Siti.
+
+00:03:20.790 --> 00:03:30.670
+Keputusannya juga dicatat sebagai baris baru di tabel approval logs: apa yang diputuskan, siapa yang memutuskan, dan keputusannya.
+
+00:03:31.450 --> 00:03:37.220
+Subject type dan subject id menunjuk ke booking nomor enam di room bookings.
+
+00:03:37.220 --> 00:03:47.760
+Dengan dua kolom ini, satu tabel approval logs bisa mencatat keputusan untuk booking, peminjaman aset, ATK, dan pengajuan lain.
+
+00:03:48.720 --> 00:03:57.280
+Di halaman alur kerja, setiap langkah menampilkan perubahan database seperti ini, lengkap dengan arti setiap kolom.
+
+00:03:58.100 --> 00:04:01.820
+Hubungan antartabel digambar seperti ini.
+
+00:04:01.820 --> 00:04:07.040
+Room bookings menunjuk ke users dan rooms lewat kolom yang berakhiran id.
+
+00:04:08.410 --> 00:04:12.190
+Lalu, dari mana tabel ini berasal?
+
+00:04:12.190 --> 00:04:17.300
+Tabel dibuat oleh file migration di folder database migrations.
+
+00:04:17.300 --> 00:04:23.310
+Kode aplikasi membaca dan menulisnya lewat model, di sini model RoomBooking.
+
+00:04:24.260 --> 00:04:30.270
+Tabel kolomnya juga menunjukkan kapan setiap kolom terisi, di langkah mana.
+
+00:04:34.660 --> 00:04:43.300
+Ringkasnya: tombol ditekan, controller memeriksa isian, lalu model menulis atau mengubah baris di tabel.
+
+00:04:43.300 --> 00:04:47.680
+Tabel saling menunjuk lewat kolom yang berisi nomor id.
+
+00:04:47.680 --> 00:04:51.850
+Semua tabel bisa dilihat di katalog database.
